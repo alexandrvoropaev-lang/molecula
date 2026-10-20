@@ -1,0 +1,399 @@
+---
+import { problemCards, tabs } from '../data/problemCards';
+
+const groups = tabs.map((t) => ({
+  id: t.id,
+  label: t.label,
+  items: t.id === 'all' ? problemCards : problemCards.filter((p) => p.category === t.id),
+}));
+---
+
+<section class="prob-grid" x-data="{ activeTab: 'all' }">
+  <div class="prob-grid__container">
+    
+    <!-- Табы -->
+    <div class="prob-grid__tabs">
+      {groups.map((group) => (
+        <button
+          type="button"
+          class="prob-grid__tab"
+          x-bind:class={`activeTab === '${group.id}' ? 'is-active' : ''`}
+          x-on:click={`activeTab = '${group.id}'`}
+        >
+          {group.label}
+        </button>
+      ))}
+    </div>
+
+    <!-- Панели -->
+    {groups.map((group) => (
+      <div class="prob-grid__panel" x-show={`activeTab === '${group.id}'`} x-cloak>
+        {group.items.length > 0 ? (
+          <div class="prob-grid__list">
+            {group.items.map((card) => (
+              <div class="prob-card">
+                <img src={card.image} alt={card.title} class="prob-card__bg" loading="lazy" />
+                <div class="prob-card__bg-overlay"></div>
+
+                <div class="prob-card__content">
+                  <!-- Верхний блок с описанием и кнопкой -->
+                  <div class="prob-card__info">
+                    <h3 class="prob-card__title">
+                      <a href={`/problemy/${card.slug}/`}>{card.title}</a>
+                    </h3>
+                    <p class="prob-card__desc">{card.description}</p>
+                    <a href={`/problemy/${card.slug}/`} class="prob-card__btn">Подробнее</a>
+                  </div>
+
+                  <!-- Нижний выезжающий блок с процедурами -->
+                  <div class="prob-card__services-wrap">
+                    <div class="prob-card__services-inner">
+                      <h4 class="prob-card__services-title">Рекомендуемые процедуры</h4>
+                      <ul class="prob-card__services">
+                        {card.services.map((s) => (
+                          <li>
+                            <span class="prob-card__dash">—</span>
+                            <a href={s.href}>{s.title}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p class="prob-grid__empty">Скоро добавим проблемы в эту категорию</p>
+        )}
+      </div>
+    ))}
+
+  </div>
+</section>
+
+<style is:global>
+  /* ================= СЕКЦИЯ ================= */
+  .prob-grid {
+    padding: 60px 0 80px;
+    background: #fff;
+  }
+  .prob-grid__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  /* ================= ТАБЫ ================= */
+  .prob-grid__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 40px;
+  }
+  .prob-grid__tab {
+    padding: 10px 24px;
+    border-radius: 100px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    color: #5a6b7a;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'Montserrat', sans-serif;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
+    white-space: nowrap;
+  }
+  .prob-grid__tab:hover {
+    background: #f5f7fa;
+    color: #2c3e50;
+  }
+  .prob-grid__tab.is-active {
+    background: #a0b9e4;
+    border-color: #a0b9e4;
+    color: #fff;
+  }
+
+  /* ================= СЕТКА ================= */
+  .prob-grid__list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .prob-grid__empty {
+    text-align: center;
+    color: #5a6b7a;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px;
+    padding: 60px 0;
+  }
+
+  /* ================= КАРТОЧКА ================= */
+  .prob-card {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+    background: #2c3e50;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .prob-card:hover {
+    box-shadow: 0 12px 30px rgba(44,62,80,0.15);
+  }
+
+  /* Фоновое изображение */
+  .prob-card__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    transition: transform 0.5s ease;
+  }
+  .prob-card:hover .prob-card__bg {
+    transform: scale(1.05);
+  }
+
+  /* Градиент снизу */
+  .prob-card__bg-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(255,255,255,1) 0%, rgba(255,255,255,0.9) 25%, transparent 55%);
+    z-index: 1;
+    transition: opacity 0.3s ease;
+  }
+  .prob-card:hover .prob-card__bg-overlay {
+    opacity: 0;
+  }
+
+  /* Контент */
+  .prob-card__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  /* Блок с заголовком, текстом и кнопкой */
+  .prob-card__info {
+    padding: 30px 30px 20px;
+    background: transparent;
+    transition: background-color 0.3s ease;
+  }
+  .prob-card:hover .prob-card__info {
+    background-color: #e1c4a8;
+  }
+
+  .prob-card__title {
+    margin: 0 0 12px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.3;
+    color: #2c3e50;
+  }
+  .prob-card__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .prob-card__desc {
+    margin: 0 0 24px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #2c3e50;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .prob-card__btn {
+    display: inline-block;
+    padding: 12px 32px;
+    background: #e1c4a8;
+    color: #2c3e50;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .prob-card:hover .prob-card__btn {
+    background: #fff;
+  }
+
+  /* Список процедур (выезжает при наведении) */
+  .prob-card__services-wrap {
+    background: #fff;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease-in-out;
+  }
+  .prob-card:hover .prob-card__services-wrap {
+    max-height: 400px;
+  }
+
+  .prob-card__services-inner {
+    padding: 20px 30px 30px;
+  }
+
+  .prob-card__services-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #8a94a0;
+    margin: 0 0 16px;
+  }
+
+  .prob-card__services {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 200px;
+    overflow-y: auto;
+    padding-right: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(44, 62, 80, 0.25) transparent;
+    overscroll-behavior: contain;
+  }
+  .prob-card__services::-webkit-scrollbar { width: 4px; }
+  .prob-card__services::-webkit-scrollbar-track { background: transparent; }
+  .prob-card__services::-webkit-scrollbar-thumb {
+    background: rgba(44, 62, 80, 0.25);
+    border-radius: 2px;
+  }
+  .prob-card__services::-webkit-scrollbar-thumb:hover {
+    background: rgba(44, 62, 80, 0.4);
+  }
+
+  .prob-card__services li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .prob-card__services li:last-child {
+    margin-bottom: 0;
+  }
+  .prob-card__dash {
+    color: #b5bdc7;
+    flex-shrink: 0;
+  }
+  .prob-card__services a {
+    color: #2c3e50;
+    text-decoration: none;
+    transition: color .2s ease;
+  }
+  .prob-card__services a:hover {
+    color: #e1c4a8;
+  }
+
+  /* ================= ПЛАНШЕТ ================= */
+  @media (max-width: 1200px) {
+    .prob-grid__list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  /* ================= МОБИЛЬНЫЙ ================= */
+  @media (max-width: 768px) {
+    .prob-grid {
+      padding: 30px 0 50px;
+    }
+    .prob-grid__container {
+      padding: 0 24px;
+    }
+    .prob-grid__tabs {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      justify-content: flex-start;
+      margin-bottom: 24px;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .prob-grid__tabs::-webkit-scrollbar { display: none; }
+    .prob-grid__tab {
+      padding: 8px 18px;
+      font-size: 13px;
+    }
+    
+    .prob-grid__list {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+
+    /* Перестройка на вертикальную карточку */
+    .prob-card {
+      aspect-ratio: auto;
+      height: auto;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+    }
+    
+    .prob-card__bg {
+      position: relative;
+      width: 100%;
+      height: 260px;
+    }
+    
+    .prob-card__bg-overlay {
+      display: none;
+    }
+
+    .prob-card__content {
+      position: relative;
+    }
+
+    /* Всегда бежевый фон */
+    .prob-card__info {
+      background-color: #e1c4a8;
+      padding: 24px 20px;
+      text-align: center;
+    }
+    .prob-card__title {
+      font-size: 20px;
+    }
+    .prob-card__desc {
+      font-size: 14px;
+      text-align: center;
+    }
+    
+    /* Кнопку на мобилке скрываем */
+    .prob-card__btn {
+      display: none;
+    }
+
+    /* Список процедур всегда открыт */
+    .prob-card__services-wrap {
+      max-height: none;
+      background: #fff;
+    }
+    .prob-card__services-inner {
+      padding: 20px;
+    }
+    .prob-card__services {
+      max-height: none;
+      overflow: visible;
+      padding-right: 0;
+    }
+    .prob-card__services li {
+      justify-content: flex-start;
+      text-align: left;
+    }
+  }
+</style>

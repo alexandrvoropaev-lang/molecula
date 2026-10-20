@@ -1,0 +1,107 @@
+---
+---
+
+<div id="cookieBanner" class="cookie-banner" style="display: none;">
+  <div class="cookie-banner__content">
+        <p class="cookie-banner__text">
+      Мы используем файлы cookie и сервис Яндекс.Метрика для улучшения работы сайта.
+      Продолжая пользоваться сайтом, вы соглашаетесь с&nbsp;<a href="/license/" target="_blank">политикой конфиденциальности</a>.
+    </p>
+    <button type="button" id="cookieAcceptBtn" class="cookie-banner__btn">
+      Принять
+    </button>
+  </div>
+</div>
+
+<style is:global>
+  .cookie-banner {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 40px);
+    max-width: 800px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(44, 62, 80, 0.15);
+    padding: 20px;
+    z-index: 9999;
+    border: 1px solid #e5e7eb;
+  }
+  .cookie-banner__content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .cookie-banner__text {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    color: #5a6b7a;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .cookie-banner__text a {
+    color: #a0b9e4;
+    text-decoration: underline;
+  }
+  .cookie-banner__btn {
+    flex-shrink: 0;
+    padding: 10px 24px;
+    background: #a0b9e4;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .cookie-banner__btn:hover {
+    background: #8ba7d6;
+  }
+
+  @media (max-width: 768px) {
+    .cookie-banner {
+      bottom: 80px; /* Поднимаем над мобильной плашкой телефона */
+      padding: 16px;
+    }
+    .cookie-banner__content {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .cookie-banner__btn {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  function initCookieBanner() {
+    const banner = document.getElementById('cookieBanner');
+    const acceptBtn = document.getElementById('cookieAcceptBtn');
+    
+    if (!banner || !acceptBtn) return;
+
+    // Проверяем, давал ли пользователь согласие
+    if (!localStorage.getItem('cookieAccepted')) {
+      // Небольшая задержка, чтобы баннер не выскакивал мгновенно при загрузке
+      setTimeout(() => {
+        banner.style.display = 'block';
+      }, 1500);
+    }
+
+    acceptBtn.addEventListener('click', () => {
+      localStorage.setItem('cookieAccepted', 'true');
+      banner.style.display = 'none';
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCookieBanner);
+  } else {
+    initCookieBanner();
+  }
+</script>

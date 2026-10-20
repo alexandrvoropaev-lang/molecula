@@ -1,0 +1,39 @@
+{
+  "display_override": ["window-controls-overlay", "standalone"],
+  "name": "Молекула",
+  "short_name": "Молекула",
+  "description": "Клиника косметологии «Молекула» в Курске — инновационные процедуры для вашей красоты! Инъекции, лазерные технологии, уходовые программы.",
+  "start_url": "/",
+  "background_color": "#a0b9e4",
+  "theme_color": "#a0b9e4",
+  "color_scheme": "light",
+  "theme_color_light": "#a0b9e4",
+  "theme_color_dark": "#1a2b3c",
+  "theme_color_mask": "#a0b9e4",
+  "icons": [
+    {
+      "src": "/manifest192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/manifest512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshot-mobile.png",
+      "sizes": "375x812",
+      "type": "image/png",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "/screenshot-desktop.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide"
+    }
+  ]
+}

@@ -1,0 +1,241 @@
+---
+const accessKey = '101f5b78-6175-4c65-9df4-1a6ecc91dd54';
+const services = [
+  'Лазерная эпиляция',
+  'Микроигольчатый RF-лифтинг',
+  'Биоревитализация',
+  'Мезотерапия',
+  'Контурная пластика губ',
+  'Ботулинотерапия',
+  'Чистка лица',
+  'Другое',
+];
+---
+
+<form class="cform" data-form="contact" novalidate data-access-key={accessKey}>
+  <input type="hidden" name="subject" value="Сообщение с сайта Молекула (Контакты)" />
+  <input type="hidden" name="from_name" value="Сайт косметологии Молекула" />
+  <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
+
+  <div class="cform__field">
+    <label class="cform__label">Ваше имя *</label>
+    <input type="text" name="name" class="cform__input" required autocomplete="name" />
+  </div>
+
+  <div class="cform__row">
+    <div class="cform__field">
+      <label class="cform__label">Телефон *</label>
+      <input type="tel" name="phone" class="cform__input cform__input--phone" required inputmode="tel" autocomplete="tel" />
+    </div>
+    <div class="cform__field">
+      <label class="cform__label">Email</label>
+      <input type="email" name="email" class="cform__input" autocomplete="email" />
+    </div>
+  </div>
+
+  <div class="cform__field">
+    <label class="cform__label">Интересующая процедура</label>
+    <div class="cform__select-wrap">
+      <select name="service" class="cform__select">
+        <option value="">Выберите услугу (необязательно)</option>
+        {services.map((s) => (
+          <option value={s}>{s}</option>
+        ))}
+      </select>
+      <span class="cform__select-arrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </span>
+    </div>
+  </div>
+
+  <div class="cform__field">
+    <label class="cform__label">Сообщение *</label>
+    <textarea name="message" class="cform__input cform__textarea" required></textarea>
+  </div>
+
+  <label class="cform__consent">
+    <input type="checkbox" name="consent" class="cform__checkbox" required />
+    <span class="cform__checkbox-box" aria-hidden="true">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+        <path d="M20 6 9 17l-5-5"/>
+      </svg>
+    </span>
+    <span class="cform__consent-text">
+      Отправляя форму, я даю согласие на обработку персональных данных и соглашаюсь с <a href="/privacy/" target="_blank">политикой конфиденциальности</a>.
+    </span>
+  </label>
+
+  <button type="submit" class="cform__submit">Отправить</button>
+  <div class="cform__result" role="status" aria-live="polite"></div>
+</form>
+
+<style is:global>
+  /* ================= СТИЛИ ФОРМЫ ================= */
+  .cform {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .cform__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .cform__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cform__label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: #2c3e50;
+  }
+  .cform__input,
+  .cform__select {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    border: 1px solid #d1d9e2;
+    background: #fff;
+    color: #2c3e50;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    outline: none;
+    border-radius: 8px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .cform__textarea {
+    height: 120px;
+    padding: 16px;
+    resize: vertical;
+  }
+  .cform__input:focus,
+  .cform__select:focus {
+    border-color: #a0b9e4;
+    box-shadow: 0 0 0 3px rgba(160, 185, 228, 0.2);
+  }
+  .cform__input.is-error {
+    border-color: #e57373;
+  }
+
+  /* Select */
+  .cform__select-wrap {
+    position: relative;
+  }
+  .cform__select {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    padding-right: 44px;
+  }
+  .cform__select-arrow {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    transform: translateY(-50%);
+    color: #8a94a0;
+    pointer-events: none;
+  }
+
+  /* Чекбокс */
+  .cform__consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+    margin-top: 4px;
+  }
+  .cform__checkbox {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .cform__checkbox-box {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid #b5bdc7;
+    background: #fff;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    transition: background .2s ease, border-color .2s ease;
+    margin-top: 2px;
+  }
+  .cform__checkbox-box svg {
+    opacity: 0;
+    transition: opacity .15s ease;
+  }
+  .cform__checkbox:checked + .cform__checkbox-box {
+    background: #a0b9e4;
+    border-color: #a0b9e4;
+  }
+  .cform__checkbox:checked + .cform__checkbox-box svg {
+    opacity: 1;
+  }
+  .cform__consent-text {
+    color: #5a6b7a;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .cform__consent-text a {
+    color: #a0b9e4;
+    text-decoration: underline;
+  }
+
+  /* Кнопка */
+  .cform__submit {
+    height: 56px;
+    padding: 0 30px;
+    border: none;
+    background: #a0b9e4;
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background .25s ease;
+    margin-top: 10px;
+  }
+  .cform__submit:hover:not(:disabled) {
+    background: #8ba7d6;
+  }
+  .cform__submit:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .cform__result {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .cform__result.is-error { color: #c62828; }
+
+  @media (max-width: 768px) {
+    .cform__row {
+      grid-template-columns: 1fr;
+    }
+    .cform__input,
+    .cform__select {
+      height: 48px;
+    }
+    .cform__textarea {
+      padding: 12px;
+    }
+  }
+</style>

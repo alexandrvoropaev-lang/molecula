@@ -1,11 +1,201 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import HeroSlider from '../components/HeroSlider.astro';
+import Counters from '../components/Counters.astro';
+import Directions from '../components/Directions.astro';
+import Equipment from '../components/Equipment.astro';
+import Preparations from '../components/Preparations.astro';
+import Specialists from '../components/Specialists.astro';
+import Actions from '../components/Actions.astro';
+import { homeActions } from '../data/actions';
+import Benefits from '../components/Benefits.astro';
+import OnlineBooking from '../components/OnlineBooking.astro';
+import FAQ from '../components/FAQ.astro';
+import Blog from '../components/Blog.astro';
+import Reviews from '../components/Reviews.astro';
+import Gallery from '../components/Gallery.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import SpecialistsSlider from '../components/SpecialistsSlider.astro';
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="Главная — Косметологическая клиника «Молекула»">
+  <HeroSlider />
+
+<section class="py-16 md:py-20 px-6">
+  <div class="max-w-[1200px] mx-auto text-center">
+    <h1>Врачебная косметология в Курске — клиника «Молекула»</h1>
+	<p class="text-long max-w-[900px] mx-auto mt-6">
+     «Молекула» — место, где рождается ваша уверенность. Мы создали пространство полной заботы, чтобы вы могли расслабиться, восстановить силы и довериться экспертам. Наша философия заключается в том, что истинная красота — это отражение внутренней гармонии и любви к себе. Здесь вы обретете не только желанные перемены, которые подчеркнут вашу уникальную привлекательность, но и чувство благополучия, которое останется с вами навсегда!
+    </p>
+ <p class="text-long max-w-[900px] mx-auto mt-6">
+      Однажды вы решаетесь на это. И будущее — ваш выбор. Синергия современных научных
+      методик позволяет нашим пациентам выглядеть превосходно в 40, 50 лет и в более
+      старшем возрасте!
+    </p>
+  </div>
+</section>
+
+  <Counters />
+
+  <section class="pb-20 px-6">
+    <div class="max-w-[1200px] mx-auto text-center">
+      <a
+        href="/about/"
+        class="inline-block text-[13px] font-semibold tracking-[0.1em] uppercase text-[#a0b9e4] border-b border-[#a0b9e4] pb-2 hover:text-[#7f9cd6] hover:border-[#7f9cd6] transition-colors"
+      >
+        Узнать больше о клинике Молекула
+      </a>
+    </div>
+  </section>
+
+    <Directions />
+	<Equipment />
+	<Preparations />
+	<Specialists />
+	<Actions items={homeActions} />
+	<Benefits />
+	<OnlineBooking />
+	<FAQ
+  title="Часто задаваемые вопросы"
+  intro="Потеря близкого человека — всегда тяжелое испытание..." 
+  items={[
+    {
+      q: 'Как выбрать надежную клинику косметологии?',
+      a: 'При выборе клиники обращайте внимание на лицензию, опыт врачей, наличие современного оборудования и отзывы пациентов. Мы работаем с 2015 года, все наши специалисты имеют профильное медицинское образование.'
+    },
+    {
+      q: 'Есть ли противопоказания к процедурам?',
+      a: 'Да, у каждой процедуры есть свои противопоказания. На первичной консультации врач собирает анамнез и оценивает возможные риски. Беременность, онкология, обострение хронических заболеваний — частые поводы отложить процедуру.'
+    },
+    {
+      q: 'Сколько стоит консультация врача?',
+      a: 'Первичная консультация косметолога — 1000 рублей. Если после консультации вы записываетесь на процедуру, стоимость консультации вычитается из её цены.'
+    },
+    {
+      q: 'Как проходит запись на приём?',
+      a: 'Записаться можно через форму на сайте, по телефону или в нашей группе ВКонтакте. Администратор подтвердит запись и напомнит о визите за день до приёма.'
+    },
+    {
+      q: 'Можно ли вернуть деньги, если процедура не подошла?',
+      a: 'Да, если процедура не была проведена или оказана некачественно — мы вернём стоимость. Все спорные ситуации решаются в индивидуальном порядке.'
+    },
+    {
+      q: 'Работаете ли вы с мужчинами?',
+      a: 'Да, у нас есть отдельное направление мужской косметологии. Мужчины обращаются за чисткой лица, лазерной эпиляцией, борьбой с выпадением волос и уходовыми процедурами.'
+    },
+  ]}
+/>
+<Blog
+  title="Новости и полезные статьи"
+  categories={[
+    { value: 'all', label: 'Все' },
+    { value: 'news', label: 'Новости' },
+    { value: 'articles', label: 'Статьи' },
+    { value: 'promo', label: 'Акции' },
+  ]}
+  posts={[
+    {
+      title: 'В Курске открылся первый колумбарий',
+      excerpt: 'Новый вид похоронных услуг недавно появился в Курске. Наша ритуальная компания «В последний путь...» построила и открыла первый в Курске колумбарий.',
+      image: '/images/news/news-1.jpg',
+      date: '24 сентября 2026',
+      category: 'news',
+      href: '/blog/columbariy/',
+    },
+    {
+      title: 'Поддерживаем благотворительные обеды',
+      excerpt: 'Вместе с волонтёрами «Домика Добрых Дел» мы помогли провести два благотворительных обеда для тех, кому особенно нужна поддержка.',
+      image: '/images/news/news-2.jpg',
+      date: '22 сентября 2026',
+      category: 'news',
+      href: '/blog/charity/',
+      linkText: 'Подробнее',
+    },
+    {
+      title: 'Тренинг «Управление энергией в ритуальной сфере»',
+      excerpt: 'Работа в ритуальной сфере — это ежедневное сопровождение людей в один из самых трудных моментов их жизни. Мы провели тренинг для команды.',
+      image: '/images/news/news-3.jpg',
+      date: '18 сентября 2026',
+      category: 'articles',
+      href: '/blog/trening-energy/',
+    },
+    {
+      title: 'Рассказ о старинных кладбищах Курска',
+      excerpt: 'Недалеко от входа на Никитское кладбище сохранилась могила Анны Федоровны Гладковой, потомственной почётной гражданки, купчихи 2-й гильдии.',
+      image: '/images/news/news-4.jpg',
+      date: '30 июня 2026',
+      category: 'articles',
+      href: '/blog/gladkova/',
+    },
+    {
+      title: 'Как выбрать надёжную ритуальную службу',
+      excerpt: 'Разбираем ключевые критерии выбора: лицензия, прозрачный прейскурант, опыт на рынке города и наличие полного пакета документов.',
+      image: '/images/news/news-5.jpg',
+      date: '15 июня 2026',
+      category: 'articles',
+      href: '/blog/vybor-sluzhby/',
+    },
+    {
+      title: 'Акция: скидка 10% на организацию похорон',
+      excerpt: 'Для родственников, обратившихся впервые, — скидка 10% на полный комплекс ритуальных услуг при заключении договора онлайн.',
+      image: '/images/news/news-6.jpg',
+      date: '10 июня 2026',
+      category: 'promo',
+      href: '/actions/10-percent/',
+    },
+  ]}
+/>
+<Reviews title="Отзывы наших пациентов" />
+<Gallery
+  title="Лицензии и сертификаты"
+  items={[
+    { image: '/images/gallery/license1.jpg', full: '/images/gallery/license1.jpg', alt: 'Лицензия 1' },
+    { image: '/images/gallery/license2.jpg', full: '/images/gallery/license2.jpg', alt: 'Лицензия 2' },
+    { image: '/images/gallery/license3.jpg', full: '/images/gallery/license3.jpg', alt: 'Лицензия 3' },
+	  { image: '/images/gallery/license3.jpg', full: '/images/gallery/license3.jpg', alt: 'Лицензия 3' },
+  ]}
+/>
+<BeforeAfter
+  title="До и после"
+  cases={[
+    {
+      before: '/images/do-posle/71-1.jpg',
+      after: '/images/do-posle/71-2.jpg',
+      description: 'Ботулинотерапия, SMAS лифтинг Ultraformer MPT',
+      services: [
+        { title: 'Ботулинотерапия', href: '/uslugi/inekcionnaya/botox/' },
+        { title: 'SMAS лифтинг Ultraformer MPT', href: '/uslugi/apparatnaya/smas-lifting/' }
+      ],
+      specialists: [
+        { name: 'Томс А. В.', href: '/doctors/toms/' }
+      ]
+    },
+    {
+      before: '/images/do-posle/20-1.jpg',
+      after: '/images/do-posle/20-2.jpg',
+      description: 'Микроигольчатый RF-лифтинг',
+      services: [
+        { title: 'Микроигольчатый RF-лифтинг', href: '/uslugi/apparatnaya/lifting-inus/' }
+      ],
+      specialists: [
+        { name: 'Сумина Д. С.', href: '/doctors/sumina/' }
+      ]
+    },
+    {
+      before: '/images/do-posle/21-1.jpg',
+      after: '/images/do-posle/21-2.jpg',
+      description: 'Микроигольчатый RF-лифтинг',
+      services: [
+        { title: 'Микроигольчатый RF-лифтинг', href: '/uslugi/apparatnaya/lifting-inus/' }
+      ],
+      specialists: [
+        { name: 'Сумина Д. С.', href: '/doctors/sumina/' }
+      ]
+    }
+  ]}
+/>
+<SpecialistsSlider 
+  title="Специалисты" 
+  intro="Наши врачи — эксперты в области эстетической медицины с многолетним опытом."
+/>
 </Layout>

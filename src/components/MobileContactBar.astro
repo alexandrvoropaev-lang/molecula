@@ -1,0 +1,151 @@
+---
+import { siteConfig } from '../data/site';
+---
+
+<div class="fixed-contact-bar-wrapper">
+  <div class="fixed-contact-bar-container">
+    <!-- Поле с телефоном -->
+    <a href={siteConfig.phoneHref} class="fixed-contact-bar-item fixed-contact-bar-phone" aria-label="Позвонить">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="fixed-contact-bar-icon">
+        <path d="M6.62 10.79C8.06 13.62 10.38 15.94 13.21 17.38L15.41 15.18C15.68 14.91 16.08 14.82 16.43 14.94C17.55 15.31 18.76 15.51 20 15.51C20.55 15.51 21 15.96 21 16.51V20C21 20.55 20.55 21 20 21C10.61 21 3 13.39 3 4C3 3.45 3.45 3 4 3H7.5C8.05 3 8.5 3.45 8.5 4C8.5 5.24 8.7 6.45 9.07 7.57C9.18 7.92 9.1 8.31 8.82 8.59L6.62 10.79Z" fill="currentColor"/>
+      </svg>
+    </a>
+
+    <!-- Поле с мессенджером MAX -->
+    <a href={siteConfig.socials.max} target="_blank" class="fixed-contact-bar-item fixed-contact-bar-messenger" aria-label="Написать в MAX">
+      <svg width="24" height="24" viewBox="0 0 42 42" fill="none" class="fixed-contact-bar-icon">
+        <path clip-rule="evenodd" d="M21.47 41.88c-4.11 0-6.02-.6-9.34-3-2.1 2.7-8.75 4.81-9.04 1.2 0-2.71-.6-5-1.28-7.5C1 29.5.08 26.07.08 21.1.08 9.23 9.82.3 21.36.3c11.55 0 20.6 9.37 20.6 20.91a20.6 20.6 0 0 1-20.49 20.67Zm.17-31.32c-5.62-.29-10 3.6-10.97 9.7-.8 5.05.62 11.2 1.83 11.52.58.14 2.04-1.04 2.95-1.95a10.4 10.4 0 0 0 5.08 1.81 10.7 10.7 0 0 0 11.19-9.97 10.7 10.7 0 0 0-10.08-11.1Z" fill="currentColor" fill-rule="evenodd"/>
+      </svg>
+    </a>
+
+    <!-- Поле с ОНЛАЙН-ЗАПИСЬЮ (открывает нашу модалку) -->
+    <a href="#" data-open-modal="modal-appointment" class="fixed-contact-bar-item fixed-contact-bar-booking">
+      <div class="fixed-contact-bar-booking-content">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="fixed-contact-bar-icon" style="stroke: #fff; fill: none;">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+          <polyline points="22,6 12,13 2,6"></polyline>
+        </svg>
+        <span class="fixed-contact-bar-booking-text">ОНЛАЙН-ЗАПИСЬ</span>
+      </div>
+    </a>
+  </div>
+</div>
+
+<style>
+  /* Показываем панель только до 1000px */
+  .fixed-contact-bar-wrapper {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 9999;
+    padding: 12px;
+    display: none;
+  }
+
+  .fixed-contact-bar-container {
+    background-color: #edf0f2;
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    gap: 8px;
+    max-width: 400px;
+    margin: 0 auto;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+
+  .fixed-contact-bar-item {
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    text-decoration: none;
+    transition: box-shadow 0.2s ease, opacity 0.2s ease;
+    cursor: pointer;
+  }
+
+  .fixed-contact-bar-item:active {
+    opacity: 0.8;
+  }
+
+  .fixed-contact-bar-icon {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .fixed-contact-bar-phone,
+  .fixed-contact-bar-messenger {
+    background-color: white;
+    flex: 0 0 auto;
+    width: 56px;
+    min-width: 56px;
+    color: #a0b9e4;
+  }
+
+  .fixed-contact-bar-booking {
+    background-color: #a0b9e4;
+    flex: 1 1 auto;
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+  }
+
+  .fixed-contact-bar-booking-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .fixed-contact-bar-booking-text {
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  /* Анимация переливания */
+  .fixed-contact-bar-booking::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -100%;
+    width: 80px;
+    height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+    transform: skewX(-25deg);
+    animation: booking-shimmer 4s ease-in-out infinite;
+    animation-delay: 1s;
+    filter: blur(4px);
+  }
+
+  @keyframes booking-shimmer {
+    0% { left: -100%; }
+    20% { left: 150%; }
+    100% { left: 150%; }
+  }
+
+  /* Показываем на мобильных и планшетах */
+  @media screen and (max-width: 1000px) {
+    .fixed-contact-bar-wrapper {
+      display: block;
+    }
+  }
+
+  /* На очень маленьких экранах */
+  @media screen and (max-width: 380px) {
+    .fixed-contact-bar-wrapper { padding: 8px; }
+    .fixed-contact-bar-container { padding: 6px; gap: 6px; }
+    .fixed-contact-bar-phone, .fixed-contact-bar-messenger { width: 48px; min-width: 48px; padding: 8px; }
+    .fixed-contact-bar-booking-text { font-size: 11px; }
+    .fixed-contact-bar-icon { width: 20px; height: 20px; }
+  }
+</style>

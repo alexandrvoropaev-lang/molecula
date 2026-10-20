@@ -1,0 +1,341 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+
+import { allDoctors } from '../../data/doctors';
+
+// Генерируем страницы для всех врачей из базы
+export function getStaticPaths() {
+  return allDoctors.map((doctor) => ({
+    params: { id: doctor.id },
+    props: { doctor },
+  }));
+}
+
+const { doctor } = Astro.props;
+---
+
+<Layout
+  title={`${doctor.firstName} ${doctor.lastName} — Клиника «Молекула»`}
+  description={`Врач ${doctor.firstName} ${doctor.lastName}. ${doctor.role}`}
+>
+  <PageHero
+    title={`${doctor.firstName} ${doctor.lastName}`}
+    image="/images/page-hero/specialists.jpg"
+  />
+
+  <section class="doctor">
+    <div class="doctor__container">
+      
+      <!-- ================= ВЕРХНИЙ БЛОК ================= -->
+      <div class="doctor__top">
+        <div class="doctor__info">
+          {doctor.experience && (
+            <div class="doctor__exp">
+             
+              Опыт работы: <span>{doctor.experience}</span>
+            </div>
+          )}
+          
+          <div class="doctor__role">{doctor.role}</div>
+          
+          {doctor.description && (
+            <p class="doctor__desc">{doctor.description}</p>
+          )}
+        </div>
+
+             <div class="doctor__photo">
+          <img src={doctor.photoSlider || doctor.photo} alt={`${doctor.firstName} ${doctor.lastName}`} />
+        </div>
+      </div>
+
+      <!-- ================= АККОРДЕОНЫ ================= -->
+      <div class="doc-acc">
+        
+        {doctor.directions && (
+          <div class="doc-acc__item is-open" data-acc>
+            <div class="doc-acc__head" data-acc-head>
+              <span>Основные направления</span>
+              <svg class="doc-acc__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </div>
+            <div class="doc-acc__body" data-acc-body>
+              <div class="doc-acc__content" set:html={doctor.directions} />
+            </div>
+          </div>
+        )}
+
+        {doctor.education && (
+          <div class="doc-acc__item" data-acc>
+            <div class="doc-acc__head" data-acc-head>
+              <span>Образование</span>
+              <svg class="doc-acc__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </div>
+            <div class="doc-acc__body" data-acc-body>
+              <div class="doc-acc__content" set:html={doctor.education} />
+            </div>
+          </div>
+        )}
+
+        {doctor.courses && (
+          <div class="doc-acc__item" data-acc>
+            <div class="doc-acc__head" data-acc-head>
+              <span>Курсы, тренинги</span>
+              <svg class="doc-acc__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </div>
+            <div class="doc-acc__body" data-acc-body>
+              <div class="doc-acc__content" set:html={doctor.courses} />
+            </div>
+          </div>
+        )}
+
+      </div>
+
+
+    </div>
+  </section>
+</Layout>
+
+<style is:global>
+  /* ================= СЕКЦИЯ ================= */
+  .doctor {
+    padding: 40px 0 80px;
+    background: #fff;
+  }
+  .doctor__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  /* ================= ВЕРХНИЙ БЛОК ================= */
+  .doctor__top {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 60px;
+    margin-bottom: 60px;
+  }
+  .doctor__info {
+    padding-top: 20px;
+  }
+  .doctor__exp {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 26px; /* Увеличили */
+    color: #2c3e50;
+    margin-bottom: 32px; /* Увеличили отступ */
+  }
+  .doctor__exp svg { color: #a0b9e4; }
+  .doctor__exp span { font-weight: 700; color: #a0b9e4; }
+  
+  .doctor__role {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 22px; /* Увеличили */
+    font-weight: 600;
+    line-height: 1.5;
+    color: #2c3e50;
+    margin-bottom: 32px; /* Увеличили отступ */
+  }
+  .doctor__desc {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 17px; /* Увеличили */
+    line-height: 1.6;
+    color: #5a6b7a;
+    margin: 0;
+  }
+  .doctor__photo {
+    border-radius: 20px;
+    overflow: hidden;
+    background: #f5f0eb;
+    aspect-ratio: 3 / 4;
+  }
+  .doctor__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  /* ================= АККОРДЕОНЫ ================= */
+  .doc-acc {
+    margin-bottom: 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .doc-acc__item {
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .doc-acc__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 30px;
+    background: #f6f8fb; /* Цвет полоски футера */
+    color: #2c3e50;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .2s ease;
+    user-select: none;
+  }
+  .doc-acc__head:hover {
+    background: #eef2fa; /* Чуть темнее при наведении */
+  }
+  .doc-acc__icon {
+    transition: transform .3s ease;
+    color: #2c3e50;
+  }
+  .doc-acc__item.is-open .doc-acc__icon {
+    transform: rotate(180deg);
+  }
+  
+  .doc-acc__body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .4s ease;
+  }
+  .doc-acc__item.is-open .doc-acc__body {
+    grid-template-rows: 1fr;
+  }
+  .doc-acc__content {
+    overflow: hidden;
+    padding: 0 30px; /* Добавили отступы по бокам */
+  }
+  /* И добавим отступы сверху/снизу для контента */
+  .doc-acc__content > *:first-child {
+    margin-top: 20px;
+  }
+  .doc-acc__content > *:last-child {
+    margin-bottom: 30px;
+  }
+  
+  /* Внутренние стили для контента аккордеона */
+  .doc-acc__content-inner {
+    padding: 20px 30px 30px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #2c3e50;
+  }
+  .doc-acc__content p { margin: 0 0 10px; }
+  .doc-acc__content ul {
+    padding-left: 20px;
+    margin: 0 0 20px;
+  }
+  .doc-acc__content li {
+    margin-bottom: 6px;
+  }
+  .doc-acc__content li::marker {
+    color: #2c3e50;
+  }
+  .doc-acc__content strong {
+    font-weight: 600;
+  }
+
+ 
+
+  /* ================= МОБИЛЬНЫЙ ================= */
+  @media (max-width: 1024px) {
+    .doctor__top {
+      grid-template-columns: 1fr 300px;
+      gap: 40px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .doctor {
+      padding: 20px 0 50px;
+    }
+    .doctor__container {
+      padding: 0 24px;
+    }
+    .doctor__top {
+      grid-template-columns: 1fr;
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+    .doctor__info { padding-top: 0; }
+    .doctor__exp {
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+    .doctor__role {
+      font-size: 18px;
+      margin-bottom: 20px;
+    }
+    .doctor__desc { font-size: 14px; }
+    .doctor__photo {
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+    }
+
+    .doc-acc { margin-bottom: 40px; gap: 10px; }
+    .doc-acc__head { padding: 16px 20px; font-size: 15px; }
+    
+    .doctor__bottom {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding-top: 40px;
+    }
+    .doctor__form-title { font-size: 20px; }
+    .map__iframe { height: 250px; }
+  }
+</style>
+
+<script>
+  // Аккордеоны
+  function initDocAccordions() {
+    document.querySelectorAll('[data-acc]').forEach((item) => {
+      const head = item.querySelector('[data-acc-head]');
+      const body = item.querySelector('[data-acc-body]');
+      
+      head.addEventListener('click', () => {
+        const isOpen = item.classList.contains('is-open');
+        
+        // Закрываем все остальные (если нужно, чтобы открыт был только один)
+        document.querySelectorAll('[data-acc]').forEach((other) => {
+          other.classList.remove('is-open');
+          other.querySelector('[data-acc-body]').style.maxHeight = '0';
+        });
+
+        if (!isOpen) {
+          item.classList.add('is-open');
+          // Используем scrollHeight для плавной анимации
+          body.style.maxHeight = body.scrollHeight + 'px';
+        }
+      });
+    });
+  }
+
+  // Чтобы плавно открывать, нужно немного поправить CSS (добавить max-height)
+  // Перепишем логику с использованием grid-template-rows, которая сейчас в CSS.
+  // В CSS уже используется grid-template-rows: 0fr -> 1fr. Это работает без JS.
+  // Оставим только переключение класса.
+  function initAccordionsSimple() {
+    document.querySelectorAll('[data-acc-head]').forEach((head) => {
+      head.addEventListener('click', () => {
+        const item = head.closest('[data-acc]');
+        item.classList.toggle('is-open');
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAccordionsSimple);
+  } else {
+    initAccordionsSimple();
+  }
+
+
+</script>

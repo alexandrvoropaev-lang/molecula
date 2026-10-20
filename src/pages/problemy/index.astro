@@ -1,0 +1,20 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProblemsGrid from '../../components/ProblemsGrid.astro';
+import OnlineBooking from '../../components/OnlineBooking.astro';
+---
+
+<Layout
+  title="Решение проблем — Клиника «Молекула» в Курске"
+  description="Решение косметологических проблем в клинике «Молекула»: коррекция морщин, комедоны, пятна, объём губ, овал лица и другие."
+>
+  <PageHero
+    title="Решение проблем"
+    image="/images/page-hero/problems.jpg"
+  />
+
+  <ProblemsGrid />
+
+  <OnlineBooking />
+</Layout>

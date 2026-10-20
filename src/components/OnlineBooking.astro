@@ -1,0 +1,685 @@
+---
+import { siteConfig } from '../data/site';
+const { phone, phoneHref } = siteConfig;
+---
+
+<section class="online" id="online-booking">
+  <div class="online__bg" data-parallax-bg></div>
+  <div class="online__overlay"></div>
+
+  <div class="online__container">
+    <div class="online__content">
+      <h2 class="online__title">Онлайн запись</h2>
+
+      <p class="online__intro">
+        Доверьте свою красоту клинике «Молекула» и мы вместе вернем вашей коже свежесть.
+        Мы подберем идеальный план омоложения, и вы будете выглядеть великолепно!
+      </p>
+
+      <div class="online__doctor">
+        <div class="online__doctor-name">Сумина Дарья Сергеевна</div>
+        <div class="online__doctor-position">
+          Главный врач клиники, к.м.н., врач косметолог, пластический хирург, дерматолог, трихолог.
+        </div>
+      </div>
+
+      <!-- ================= ФОРМА ================= -->
+           <form
+        class="online__form"
+        id="online-form"
+        novalidate
+        data-access-key="101f5b78-6175-4c65-9df4-1a6ecc91dd54"
+      >
+              <input type="hidden" name="subject" value="Заявка с сайта Молекула" />
+        <input type="hidden" name="from_name" value="Сайт косметологии Молекула" />
+        <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
+        <div class="online__form-row">
+          <input
+            type="text"
+            name="name"
+            class="online__input"
+            placeholder="Ваше имя *"
+            required
+            autocomplete="name"
+          />
+          <input
+            type="tel"
+            name="phone"
+            class="online__input online__input--phone"
+            placeholder="+7 (___) ___-__-__"
+            required
+            inputmode="tel"
+            autocomplete="tel"
+          />
+          <button type="submit" class="online__submit">Отправить</button>
+        </div>
+
+        <label class="online__consent">
+          <input type="checkbox" name="consent" class="online__checkbox" required />
+          <span class="online__checkbox-box" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+          </span>
+          <span class="online__consent-text">
+            Даю согласие на обработку своих персональных данных, согласие на обработку данных сервисом Яндекс Метрика.
+            <a href="/privacy/" target="_blank" rel="noopener">Ознакомиться с политикой конфиденциальности</a>
+          </span>
+        </label>
+
+        <!-- Сообщение о результате -->
+        <div class="online__result" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+
+
+</section>
+
+<!-- ================= МОДАЛКА СПАСИБО ================= -->
+<div class="thanks-modal" id="thanks-modal" role="dialog" aria-modal="true" aria-labelledby="thanks-title">
+  <div class="thanks-modal__box">
+    <div class="thanks-modal__icon">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="m8 12 3 3 5-6"/>
+      </svg>
+    </div>
+    <h3 class="thanks-modal__title" id="thanks-title">Спасибо!</h3>
+    <p class="thanks-modal__text">Наши администраторы свяжутся с вами.</p>
+    <button type="button" class="thanks-modal__close" data-modal-close aria-label="Закрыть">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<style is:global>
+  .online {
+    position: relative;
+    padding: 90px 0 100px;
+    overflow: hidden;
+    background: #eef2fa;
+  }
+
+  /* ============ ФОН С ПАРАЛЛАКСОМ ============ */
+  .online__bg {
+    position: absolute;
+    top: -15%;
+    left: 0;
+    right: 0;
+    height: 130%;
+    background-image: url('/images/online-bg.jpg');
+    background-size: cover;
+    background-position: center right;
+    background-repeat: no-repeat;
+    z-index: 0;
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  /* Лёгкое светлое затемнение, чтобы текст читался */
+  .online__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(238, 242, 250, 0.92) 0%,
+      rgba(238, 242, 250, 0.82) 40%,
+      rgba(238, 242, 250, 0.35) 70%,
+      rgba(238, 242, 250, 0) 100%
+    );
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* ============ КОНТЕНТ ============ */
+  .online__container {
+    position: relative;
+    z-index: 2;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .online__content {
+    max-width: 720px;
+  }
+  .online__title {
+    margin: 0 0 30px;
+  }
+  .online__intro {
+    font-family: 'Philosopher', serif;
+    font-style: italic;
+    color: #2c3e50;
+    font-size: 20px;
+    line-height: 1.55;
+    margin: 0 0 36px;
+    max-width: 640px;
+  }
+  .online__doctor {
+    margin-bottom: 40px;
+  }
+  .online__doctor-name {
+    color: #2c3e50;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .online__doctor-position {
+    color: #5a6b7a;
+    font-size: 15px;
+    line-height: 1.5;
+    max-width: 640px;
+  }
+
+  /* ============ ФОРМА ============ */
+  .online__form {
+    margin-top: 8px;
+  }
+  .online__form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .online__input {
+    width: 100%;
+    height: 62px;
+    padding: 0 24px;
+    border: none;
+    background: #fff;
+    color: #2c3e50;
+    font-size: 16px;
+    font-family: 'Montserrat', sans-serif;
+    outline: none;
+    transition: box-shadow .25s ease;
+  }
+  .online__input::placeholder {
+    color: #9ca6b0;
+  }
+  .online__input:focus {
+    box-shadow: 0 0 0 2px #a0b9e4 inset;
+  }
+  .online__input.is-error {
+    box-shadow: 0 0 0 2px #e57373 inset;
+  }
+
+  .online__submit {
+    height: 62px;
+    padding: 0 30px;
+    border: none;
+    background: #a0b9e4;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-family: 'Montserrat', sans-serif;
+    cursor: pointer;
+    transition: background .25s ease;
+  }
+  .online__submit:hover:not(:disabled) {
+    background: #8ba7d6;
+  }
+  .online__submit:disabled {
+    opacity: .6;
+    cursor: default;
+  }
+
+  /* ============ ЧЕКБОКС ============ */
+  .online__consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+    max-width: 760px;
+  }
+  .online__checkbox {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .online__checkbox-box {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid #b5bdc7;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    transition: background .2s ease, border-color .2s ease;
+    margin-top: 2px;
+  }
+  .online__checkbox-box svg {
+    opacity: 0;
+    transition: opacity .15s ease;
+  }
+  .online__checkbox:checked + .online__checkbox-box {
+    background: #a0b9e4;
+    border-color: #a0b9e4;
+  }
+  .online__checkbox:checked + .online__checkbox-box svg {
+    opacity: 1;
+  }
+  .online__checkbox:focus-visible + .online__checkbox-box {
+    box-shadow: 0 0 0 2px #a0b9e4;
+  }
+  .online__consent.is-error .online__checkbox-box {
+    border-color: #e57373;
+  }
+  .online__consent-text {
+    color: #5a6b7a;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .online__consent-text a {
+    color: #5a6b7a;
+    text-decoration: underline;
+    transition: color .2s ease;
+  }
+  .online__consent-text a:hover {
+    color: #a0b9e4;
+  }
+
+  /* ============ СООБЩЕНИЕ О РЕЗУЛЬТАТЕ ============ */
+  .online__result {
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 20px;
+  }
+  .online__result.is-success { color: #2e7d32; }
+  .online__result.is-error { color: #c62828; }
+
+
+  /* ============ ПЛАНШЕТ ============ */
+  @media (max-width: 1024px) {
+    .online {
+      padding: 70px 0 80px;
+    }
+    .online__intro { font-size: 18px; }
+  }
+  
+
+  /* ============ МОБИЛЬНЫЙ ============ */
+  @media (max-width: 768px) {
+    .online {
+      padding: 50px 0 60px;
+    }
+    .online__container {
+      padding: 0 24px;
+    }
+    .online__bg {
+      background-position: center center;
+      top: -10%;
+      height: 120%;
+    }
+    .online__overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(238, 242, 250, 0.94) 0%,
+        rgba(238, 242, 250, 0.88) 60%,
+        rgba(238, 242, 250, 0.7) 100%
+      );
+    }
+    .online__content { max-width: 100%; }
+    .online__title { margin-bottom: 22px; }
+    .online__intro {
+      font-size: 16px;
+      margin-bottom: 26px;
+    }
+    .online__doctor { margin-bottom: 30px; }
+    .online__doctor-name { font-size: 15px; }
+    .online__doctor-position { font-size: 14px; }
+        .online__form-row {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .online__input {
+      height: 56px;
+      padding: 0 18px;
+      font-size: 15px;
+    }
+    .online__submit {
+      height: 56px;
+    }
+    .online__consent {
+      gap: 10px;
+    }
+    .online__consent-text {
+      font-size: 11px;
+    }
+  }
+    /* ================= МОДАЛКА СПАСИБО ================= */
+  .thanks-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(44, 62, 80, 0.55);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s ease, visibility .3s ease;
+    z-index: 1000;
+  }
+  .thanks-modal.is-open {
+    opacity: 1;
+    visibility: visible;
+  }
+  .thanks-modal__box {
+    position: relative;
+    background: #fff;
+    border-radius: 20px;
+    padding: 44px 40px 38px;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(44, 62, 80, 0.25);
+    transform: translateY(20px) scale(0.96);
+    transition: transform .35s cubic-bezier(0.34, 1.2, 0.64, 1);
+  }
+  .thanks-modal.is-open .thanks-modal__box {
+    transform: translateY(0) scale(1);
+  }
+  .thanks-modal__icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    background: #eef2fa;
+    color: #a0b9e4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .thanks-modal__title {
+    font-family: 'Philosopher', serif;
+    font-weight: 400;
+    color: #2c3e50;
+    font-size: 28px;
+    margin: 0 0 12px;
+    line-height: 1.2;
+  }
+  .thanks-modal__text {
+    color: #5a6b7a;
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .thanks-modal__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: #8a94a0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+  }
+  .thanks-modal__close:hover {
+    background: #f5f5f5;
+    color: #2c3e50;
+  }
+
+  @media (max-width: 768px) {
+    .thanks-modal__box {
+      padding: 36px 26px 30px;
+      border-radius: 16px;
+    }
+    .thanks-modal__icon {
+      width: 60px;
+      height: 60px;
+      margin-bottom: 20px;
+    }
+    .thanks-modal__title { font-size: 24px; }
+    .thanks-modal__text { font-size: 15px; }
+  }
+</style>
+
+<script>
+  function initParallax() {
+    const bg = document.querySelector('[data-parallax-bg]');
+    if (!bg) return;
+
+    const section = bg.closest('.online');
+    if (!section) return;
+
+    // Отключаем на мобильных для производительности
+    const isMobile = () => window.matchMedia('(max-width: 768px)').matches;
+
+    let ticking = false;
+
+    function update() {
+      if (isMobile()) {
+        bg.style.transform = '';
+        ticking = false;
+        return;
+      }
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight;
+
+      // Прогресс прохождения секции: 0 (только входит) → 1 (полностью вышла)
+      // Игнорируем, если секция вне вьюпорта
+      if (rect.bottom < 0 || rect.top > vh) {
+        ticking = false;
+        return;
+      }
+
+      const total = vh + rect.height;
+      const passed = vh - rect.top;
+      const progress = Math.max(0, Math.min(1, passed / total));
+
+      // Сдвиг от -60px до +60px
+      const shift = (progress - 0.5) * 120;
+
+      bg.style.transform = `translate3d(0, ${shift}px, 0)`;
+      ticking = false;
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        window.requestAnimationFrame(update);
+        ticking = true;
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    update();
+  }
+
+  /* ================= ФОРМА ================= */
+  function initOnlineForm() {
+    const form = document.getElementById('online-form');
+    if (!form) return;
+
+    const nameInput = form.querySelector('input[name="name"]');
+    const phoneInput = form.querySelector('input[name="phone"]');
+    const consentInput = form.querySelector('input[name="consent"]');
+    const consentLabel = form.querySelector('.online__consent');
+    const submitBtn = form.querySelector('.online__submit');
+    const resultEl = form.querySelector('.online__result');
+
+    // ============ МАСКА ТЕЛЕФОНА ============
+    const digitsOf = (val) => val.replace(/\D/g, '');
+
+    function formatPhone(value) {
+      let d = digitsOf(value);
+      // Убираем начальную 7 или 8 — используем только 10 цифр после +7
+      if (d.startsWith('7') || d.startsWith('8')) d = d.slice(1);
+      d = d.slice(0, 10);
+
+      let out = '+7';
+      if (d.length > 0) out += ' (' + d.slice(0, 3);
+      if (d.length >= 3) out += ')';
+      if (d.length > 3) out += ' ' + d.slice(3, 6);
+      if (d.length > 6) out += '-' + d.slice(6, 8);
+      if (d.length > 8) out += '-' + d.slice(8, 10);
+      return out;
+    }
+
+    phoneInput.addEventListener('focus', () => {
+      if (!phoneInput.value) phoneInput.value = '+7 (';
+    });
+
+    phoneInput.addEventListener('input', (e) => {
+      const posAtEnd = e.target.selectionStart === e.target.value.length;
+      phoneInput.value = formatPhone(phoneInput.value);
+      if (posAtEnd) {
+        phoneInput.setSelectionRange(phoneInput.value.length, phoneInput.value.length);
+      }
+    });
+
+    phoneInput.addEventListener('blur', () => {
+      if (digitsOf(phoneInput.value).length <= 1) phoneInput.value = '';
+    });
+
+    // ============ ВАЛИДАЦИЯ И ОТПРАВКА ============
+    function clearErrors() {
+      nameInput.classList.remove('is-error');
+      phoneInput.classList.remove('is-error');
+      consentLabel.classList.remove('is-error');
+      resultEl.textContent = '';
+      resultEl.classList.remove('is-success', 'is-error');
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearErrors();
+
+      const name = nameInput.value.trim();
+      const phoneDigits = digitsOf(phoneInput.value);
+      const consent = consentInput.checked;
+
+      let valid = true;
+      let message = '';
+
+      if (name.length < 2) {
+        nameInput.classList.add('is-error');
+        valid = false;
+        message = 'Пожалуйста, укажите ваше имя.';
+      }
+      if (phoneDigits.length !== 11) {
+        phoneInput.classList.add('is-error');
+        valid = false;
+        if (!message) message = 'Пожалуйста, укажите телефон.';
+      }
+      if (!consent) {
+        consentLabel.classList.add('is-error');
+        valid = false;
+        if (!message) message = 'Для продолжения поставьте галочку.';
+      }
+
+      if (!valid) {
+        resultEl.textContent = message;
+        resultEl.classList.add('is-error');
+        return;
+      }
+
+      // ============ ОТПРАВКА ============
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Отправка...';
+
+      const accessKey = form.dataset.accessKey;
+      const data = new FormData(form);
+      data.append('access_key', accessKey);
+
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: data,
+      })
+        .then((res) => res.json())
+        .then((json) => {
+          if (json.success) {
+            openThanksModal();
+            form.reset();
+            phoneInput.value = '';
+          } else {
+            resultEl.textContent = 'Ошибка отправки. Попробуйте позвонить нам по телефону.';
+            resultEl.classList.add('is-error');
+          }
+        })
+        .catch(() => {
+          resultEl.textContent = 'Ошибка соединения. Проверьте интернет и попробуйте снова.';
+          resultEl.classList.add('is-error');
+        })
+        .finally(() => {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Отправить';
+        });
+    });
+
+    // Убираем ошибку при вводе
+    nameInput.addEventListener('input', () => nameInput.classList.remove('is-error'));
+    phoneInput.addEventListener('input', () => phoneInput.classList.remove('is-error'));
+    consentInput.addEventListener('change', () => consentLabel.classList.remove('is-error'));
+  }
+
+  /* ================= МОДАЛКА СПАСИБО ================= */
+  function openThanksModal() {
+    const modal = document.getElementById('thanks-modal');
+    if (!modal) return;
+
+    modal.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+
+    // Закрытие через 10 секунд
+    clearTimeout(window.__thanksTimer);
+    window.__thanksTimer = setTimeout(() => closeThanksModal(), 10000);
+  }
+
+  function closeThanksModal() {
+    const modal = document.getElementById('thanks-modal');
+    if (!modal) return;
+
+    modal.classList.remove('is-open');
+    document.body.style.overflow = '';
+    clearTimeout(window.__thanksTimer);
+  }
+
+  function initThanksModal() {
+    const modal = document.getElementById('thanks-modal');
+    if (!modal) return;
+
+    // Закрытие по клику на фон или по кнопке
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal || e.target.closest('[data-modal-close]')) {
+        closeThanksModal();
+      }
+    });
+
+    // Закрытие по Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+        closeThanksModal();
+      }
+    });
+  }
+
+  function onReady() {
+    initParallax();
+    initOnlineForm();
+    initThanksModal();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onReady);
+  } else {
+    onReady();
+  }
+</script>

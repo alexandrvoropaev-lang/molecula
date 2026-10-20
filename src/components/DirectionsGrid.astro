@@ -1,0 +1,293 @@
+---
+import { directionsList } from '../data/directions';
+---
+
+<section class="dir-grid">
+  <div class="dir-grid__container">
+    <div class="dir-grid__list">
+      {directionsList.map((dir) => (
+        <article class="dir-card group">
+          
+          <img src={dir.image} alt={dir.title} class="dir-card__bg" loading="lazy" />
+          
+          <!-- Затемнение для читаемости текста по умолчанию -->
+          <div class="dir-card__bg-overlay"></div>
+
+          <!-- Контентная часть -->
+          <div class="dir-card__content">
+            
+            <!-- Верхний блок (инфо) -->
+            <div class="dir-card__info">
+              <h2 class="dir-card__title">
+                <a href={`/uslugi/${dir.slug}/`}>{dir.title}</a>
+              </h2>
+              <p class="dir-card__desc">{dir.description}</p>
+              
+              <a href={`/uslugi/${dir.slug}/`} class="dir-card__btn">Подробнее</a>
+            </div>
+
+            <!-- Список услуг (скрыт на десктопе, открывается при наведении) -->
+            <div class="dir-card__services-wrap">
+              <ul class="dir-card__services">
+                {dir.services.map((s) => (
+                  <li>
+                    <span class="dir-card__dash">—</span>
+                    <a href={s.href}>{s.title}</a>
+                  </li>
+                ))}
+              </ul>
+              <a href={`/uslugi/${dir.slug}/`} class="dir-card__more">
+                Больше услуг направления (ещё {dir.moreCount})
+              </a>
+            </div>
+
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /* ================= СЕТКА ================= */
+  .dir-grid {
+    padding: 60px 0 80px;
+    background: #fff;
+  }
+  .dir-grid__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .dir-grid__list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  /* ================= КАРТОЧКА (ДЕСКТОП) ================= */
+  .dir-card {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+    background: #2c3e50;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end; /* Контент прижат вниз */
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .dir-card:hover {
+    box-shadow: 0 12px 30px rgba(44,62,80,0.15);
+  }
+
+  /* Фоновое изображение */
+  .dir-card__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    transition: transform 0.5s ease;
+  }
+  .dir-card:hover .dir-card__bg {
+    transform: scale(1.05);
+  }
+  
+  /* Градиент снизу (по умолчанию) */
+  .dir-card__bg-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(255,255,255,1) 0%, rgba(255,255,255,0.9) 25%, transparent 55%);
+    z-index: 1;
+    transition: opacity 0.3s ease;
+  }
+  .dir-card:hover .dir-card__bg-overlay {
+    opacity: 0; /* Прячем при ховере, так как фон станет сплошным */
+  }
+
+  /* Контентный блок */
+  .dir-card__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  /* Блок с заголовком и кнопкой */
+  .dir-card__info {
+    padding: 30px 30px 20px;
+    background: transparent;
+    transition: background-color 0.3s ease;
+  }
+  .dir-card:hover .dir-card__info {
+    background-color: #e1c4a8; /* Бежевый фон при наведении */
+  }
+
+  .dir-card__title {
+    margin: 0 0 12px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.3;
+    color: #2c3e50;
+  }
+  .dir-card__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .dir-card__desc {
+    margin: 0 0 24px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #2c3e50;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .dir-card__btn {
+    display: inline-block;
+    padding: 12px 32px;
+    background: #e1c4a8;
+    color: #2c3e50;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .dir-card:hover .dir-card__btn {
+    background: #fff;
+  }
+
+  /* Список услуг (скрыт по умолчанию на десктопе) */
+  .dir-card__services-wrap {
+    background: #fff;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease-in-out;
+  }
+  .dir-card:hover .dir-card__services-wrap {
+    max-height: 300px; /* Раскрываем при наведении */
+  }
+
+  .dir-card__services {
+    list-style: none;
+    padding: 20px 30px 10px;
+    margin: 0;
+  }
+  .dir-card__services li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .dir-card__dash {
+    color: #b5bdc7;
+    flex-shrink: 0;
+  }
+  .dir-card__services a {
+    color: #2c3e50;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .dir-card__services a:hover {
+    color: #e1c4a8;
+  }
+
+  .dir-card__more {
+    display: block;
+    padding: 0 30px 24px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #e1c4a8;
+    text-decoration: none;
+  }
+  .dir-card__more:hover {
+    text-decoration: underline;
+  }
+
+  /* ================= ПЛАНШЕТ ================= */
+  @media (max-width: 1024px) {
+    .dir-grid__list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  /* ================= МОБИЛЬНЫЙ ================= */
+  @media (max-width: 768px) {
+    .dir-grid {
+      padding: 40px 0 60px;
+    }
+    .dir-grid__container {
+      padding: 0 24px;
+    }
+    .dir-grid__list {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+
+    /* Сбрасываем абсолютное позиционирование на мобилке */
+    .dir-card {
+      aspect-ratio: auto;
+      height: auto;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+    }
+    
+    .dir-card__bg {
+      position: relative;
+      width: 100%;
+      height: 260px;
+    }
+    
+    .dir-card__bg-overlay {
+      display: none;
+    }
+
+    .dir-card__content {
+      position: relative;
+    }
+
+    /* На мобилке фон всегда бежевый */
+    .dir-card__info {
+      background-color: #e1c4a8;
+      padding: 24px 20px;
+    }
+    .dir-card__title {
+      font-size: 20px;
+    }
+    .dir-card__desc {
+      font-size: 14px;
+    }
+    
+    /* Кнопка на мобилке скрыта (по скрину её нет) */
+    .dir-card__btn {
+      display: none; 
+    }
+
+    /* Список услуг всегда открыт на мобилке */
+    .dir-card__services-wrap {
+      max-height: none;
+      overflow: visible;
+      background: #f5f5f5; /* Слегка серый фон под услуги */
+    }
+    .dir-card__services {
+      padding: 20px;
+    }
+    .dir-card__more {
+      padding: 0 20px 24px;
+    }
+  }
+</style>

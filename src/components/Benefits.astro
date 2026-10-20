@@ -1,0 +1,316 @@
+---
+const intro = 'Скорректируйте любые недостатки вашей внешности и доверьтесь эффективным косметологическим решениям в Курске от врачей с многолетним опытом!';
+
+const items = [
+  {
+    number: '1',
+    icon: '/images/benefits/33.png',
+    title: 'Врачи экспертного уровня',
+    text: 'Наша клиника косметологии в Курске гордится командой высококвалифицированных врачей косметологов.',
+  },
+  {
+    number: '2',
+    icon: '/images/benefits/icon-2.png',
+    title: 'Инновационные технологии',
+    text: 'Мы используем самое современное оборудование от мировых производителей косметологических систем.',
+  },
+  {
+    number: '3',
+    icon: '/images/benefits/icon-3.png',
+    title: 'Современные препараты',
+    text: 'В работе мы используем исключительно оригинальные препараты от ведущих мировых производителей.',
+  },
+  {
+    number: '4',
+    icon: '/images/benefits/icon-1.png',
+    title: 'Премиальный сервис',
+    text: 'Мы создали атмосферу премиального сервиса, где каждая деталь продумана для вашего удобства.',
+  },
+  {
+    number: '5',
+    icon: '/images/benefits/icon-2.png',
+    title: 'Индивидуальный подход',
+    text: 'На консультации наши врачи подберут оптимальный комплекс решений, который даст максимальный результат.',
+  },
+  {
+    number: '6',
+    icon: '/images/benefits/icon-3.png',
+    title: 'Полная конфиденциальность',
+    text: 'Врачи косметологии строго соблюдают медицинскую этику и гарантируют вам полную конфиденциальность.',
+  },
+];
+---
+
+<section class="benefits">
+  <div class="benefits__container">
+    <h2 class="benefits__title">Наши преимущества</h2>
+    <p class="benefits__intro">{intro}</p>
+  </div>
+
+  <!-- Десктоп/планшет: сетка -->
+  <div class="benefits__container benefits__grid-wrap">
+    <div class="benefits__grid">
+      {items.map((b) => (
+        <article class="benefits__card">
+          <div class="benefits__number">{b.number}</div>
+          <div class="benefits__icon">
+            <img src={b.icon} alt="" loading="lazy" />
+          </div>
+          <h3 class="benefits__card-title">{b.title}</h3>
+          <div class="benefits__divider">
+            <span class="benefits__divider-dot"></span>
+          </div>
+          <p class="benefits__card-text">{b.text}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <!-- Мобильный: слайдер -->
+  <div class="benefits__slider swiper">
+    <div class="swiper-wrapper">
+      {items.map((b) => (
+        <div class="swiper-slide">
+          <article class="benefits__card">
+            <div class="benefits__number">{b.number}</div>
+            <div class="benefits__icon">
+              <img src={b.icon} alt="" loading="lazy" />
+            </div>
+            <h3 class="benefits__card-title">{b.title}</h3>
+            <div class="benefits__divider">
+              <span class="benefits__divider-dot"></span>
+            </div>
+            <p class="benefits__card-text">{b.text}</p>
+          </article>
+        </div>
+      ))}
+    </div>
+    <div class="benefits__pagination swiper-pagination"></div>
+  </div>
+</section>
+
+<style is:global>
+  /* ================= СЕКЦИЯ ================= */
+  .benefits {
+    padding: 70px 0 80px;
+    background: #fff;
+  }
+  .benefits__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .benefits__title {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .benefits__intro {
+    text-align: center;
+    color: #5a6b7a;
+    font-size: 16px;
+    line-height: 1.55;
+    max-width: 720px;
+    margin: 0 auto 50px;
+  }
+
+  /* ================= СЕТКА ================= */
+  .benefits__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  /* ================= КАРТОЧКА ================= */
+  .benefits__card {
+    position: relative;
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 14px;
+    padding: 30px 30px 34px;
+    box-shadow: 0 2px 12px rgba(44, 62, 80, 0.04);
+    overflow: hidden;
+    transition: box-shadow .3s ease, transform .3s ease;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+  }
+  .benefits__card:hover {
+    box-shadow: 0 8px 26px rgba(44, 62, 80, 0.09);
+    transform: translateY(-2px);
+  }
+
+  /* Цифра на фоне */
+  .benefits__number {
+    position: absolute;
+    top: 18px;
+    left: 26px;
+    font-family: 'Philosopher', serif;
+    font-weight: 400;
+    font-size: 84px;
+    line-height: 1;
+    color: #e8ecef;
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+    padding-bottom: 20px;
+  }
+
+  /* Иконка */
+  .benefits__icon {
+    position: absolute;
+    top: 22px;
+    left: 36px;
+    z-index: 1;
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+  }
+  .benefits__icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* Заголовок */
+  .benefits__card-title {
+    position: relative;
+    z-index: 1;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    color: #2c3e50;
+    font-size: 17px;
+    line-height: 1.35;
+    margin: 0 0 16px;
+    min-height: 46px;
+    padding-left: 80px;
+  }
+
+  /* Линия с точкой */
+  .benefits__divider {
+    position: relative;
+    height: 2px;
+    background: #f28b2d;
+    margin: 18px 0 20px;
+    z-index: 1;
+  }
+  .benefits__divider-dot {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #f28b2d;
+    transform: translate(0, -50%);
+  }
+
+  /* Описание */
+  .benefits__card-text {
+    position: relative;
+    z-index: 1;
+    color: #5a6b7a;
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  /* Мобильный слайдер скрыт на десктопе */
+  .benefits__slider { display: none; }
+
+  /* ================= ПЛАНШЕТ ================= */
+  @media (max-width: 1024px) {
+    .benefits__grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .benefits__card {
+      padding: 24px 24px 28px;
+      min-height: 250px;
+    }
+    .benefits__number { font-size: 76px; left: 24px; }
+    .benefits__icon { margin-bottom: 32px; width: 48px; height: 48px; }
+    .benefits__card-title { font-size: 16px; min-height: 42px; }
+  }
+
+  /* ================= МОБИЛЬНЫЙ ================= */
+  @media (max-width: 768px) {
+    .benefits {
+      padding: 40px 0 50px;
+    }
+    .benefits__container {
+      padding: 0 32px;
+    }
+    .benefits__intro {
+      font-size: 14px;
+      margin-bottom: 30px;
+    }
+    .benefits__grid-wrap { display: none; }
+    .benefits__slider {
+      display: block;
+      padding: 0 32px;
+      overflow: hidden;
+    }
+    .benefits__slider .swiper-slide {
+      height: auto;
+      display: flex;
+    }
+    .benefits__card {
+      width: 100%;
+      min-height: 240px;
+      padding: 24px 22px 28px;
+    }
+    .benefits__number { font-size: 72px; left: 22px; }
+    .benefits__icon { width: 48px; height: 48px; margin-bottom: 30px; }
+    .benefits__card-title { font-size: 16px; min-height: 0; }
+    .benefits__pagination {
+      position: static !important;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 30px;
+    }
+    .benefits__pagination .swiper-pagination-bullet {
+      width: 12px;
+      height: 12px;
+      background: transparent;
+      border: 1.5px solid #a0b9e4;
+      opacity: 1;
+      margin: 0 !important;
+      transition: border-color .25s ease, background .25s ease;
+    }
+    .benefits__pagination .swiper-pagination-bullet-active {
+      background: #a0b9e4;
+      border-color: #a0b9e4;
+    }
+  }
+</style>
+
+<script>
+  function initBenefits() {
+    const el = document.querySelector('.benefits__slider');
+    if (!el || typeof window.Swiper === 'undefined') return;
+
+    const root = el.closest('.benefits');
+
+    new window.Swiper(el, {
+      slidesPerView: 1,
+      spaceBetween: 16,
+      speed: 500,
+      grabCursor: true,
+      pagination: {
+        el: root.querySelector('.benefits__pagination'),
+        clickable: true,
+      },
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBenefits);
+  } else {
+    initBenefits();
+  }
+</script>

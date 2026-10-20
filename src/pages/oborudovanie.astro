@@ -1,0 +1,315 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import OnlineBooking from '../components/OnlineBooking.astro';
+import { equipmentList } from '../data/equipment';
+---
+
+<Layout
+  title="Оборудование — Клиника «Молекула» в Курске"
+  description="Современное оборудование для косметологии в клинике «Молекула»: александритовый лазер, аппараты для RF-лифтинга и фотоомоложения."
+>
+  <PageHero
+    title="Оборудование косметологии «Молекула»"
+    image="/images/page-hero/oborudovanie.jpg"
+  />
+
+  <section class="eq-page">
+    <div class="eq-page__container">
+      <h2 class="eq-page__section-title">Аппараты</h2>
+
+      <div class="eq-list">
+        {equipmentList.map((item) => (
+          <article class="eq-item" id={item.id}>
+            
+            <!-- Левая колонка: Фото -->
+            <div class="eq-item__image-col">
+              <div class="eq-item__image-wrap">
+                <img src={item.image} alt={item.title} loading="lazy" />
+              </div>
+            </div>
+
+            <!-- Правая колонка: Текст -->
+            <div class="eq-item__content-col">
+              <h3 class="eq-item__title">{item.title}</h3>
+              
+              <div class="eq-item__text" data-eq-text>
+                <!-- Вставляем HTML из данных -->
+                <div set:html={item.descriptionHtml} />
+              </div>
+
+              <!-- Кнопка для мобильных -->
+              <button type="button" class="eq-item__read-more" data-eq-more>
+                Показать полностью
+              </button>
+            </div>
+            
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <OnlineBooking />
+</Layout>
+
+<style is:global>
+  /* ================= СЕКЦИЯ ================= */
+  .eq-page {
+    padding: 40px 0 60px;
+    background: #fff;
+  }
+  .eq-page__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .eq-page__section-title {
+    font-size: 28px;
+    margin-bottom: 40px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  /* ================= СПИСОК ================= */
+  .eq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 60px;
+  }
+
+  /* ================= БЛОК АППАРАТА ================= */
+  .eq-item {
+    display: flex;
+    /* align-items: flex-start; — УБРАЛИ ЭТО, чтобы колонки были одинаковой высоты */
+    gap: 50px;
+    scroll-margin-top: 120px; 
+  }
+
+  /* ================= ЛЕВАЯ КОЛОНКА (ФОТО) ================= */
+  .eq-item__image-col {
+    width: 400px;
+    flex-shrink: 0;
+    align-self: stretch;
+  }
+  .eq-item__image-wrap {
+    position: sticky;
+    top: 120px; /* Отступ от верха экрана при прилипании (под хедером) */
+    background: #f9fafb;
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid #ececec;
+  }
+  .eq-item__image-wrap img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    mix-blend-mode: multiply; /* Опционально: если у картинок белый фон, это поможет им слиться с фоном блока */
+  }
+
+  /* ================= ПРАВАЯ КОЛОНКА (ТЕКСТ) ================= */
+  .eq-item__content-col {
+    flex: 1;
+    padding-top: 20px;
+  }
+  .eq-item__title {
+    font-family: 'Philosopher', serif;
+    font-weight: 400;
+    font-size: 32px;
+    color: #2c3e50;
+    margin: 0 0 24px;
+    line-height: 1.2;
+  }
+
+  /* Стили для HTML внутри текста */
+  .eq-item__text {
+    font-family: 'Montserrat', sans-serif;
+    color: #5a6b7a;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .eq-item__text p {
+    margin: 0 0 16px;
+  }
+  .eq-item__text a {
+    color: #a0b9e4;
+    text-decoration: underline;
+    transition: color .2s ease;
+  }
+  .eq-item__text a:hover {
+    color: #7f9cd6;
+  }
+  .eq-item__text h4 {
+    font-family: 'Montserrat', sans-serif;
+    color: #2c3e50;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 30px 0 16px;
+  }
+  .eq-item__text strong {
+    color: #2c3e50;
+    font-weight: 600;
+  }
+  .eq-item__text ul {
+    margin: 0 0 20px;
+    padding-left: 20px;
+  }
+  .eq-item__text li {
+    margin-bottom: 8px;
+  }
+  .eq-item__text li span {
+    color: #2c3e50;
+    font-weight: 500;
+  }
+
+  /* ================= КНОПКА "ЧИТАТЬ ДАЛЕЕ" ================= */
+  .eq-item__read-more {
+    display: none; /* Скрыта на десктопе */
+  }
+
+  /* ================= ПЛАНШЕТ ================= */
+  @media (max-width: 1024px) {
+    .eq-item {
+      gap: 30px;
+    }
+    .eq-item__image-col {
+      width: 300px;
+    }
+    .eq-item__title {
+      font-size: 26px;
+    }
+    .eq-item__image-wrap {
+      top: 100px;
+    }
+  }
+
+  /* ================= МОБИЛЬНЫЙ ================= */
+  @media (max-width: 768px) {
+    .eq-page {
+      padding: 20px 0 40px;
+    }
+    .eq-page__container {
+      padding: 0 24px;
+    }
+    .eq-page__section-title {
+      font-size: 22px;
+      margin-bottom: 24px;
+    }
+    
+    .eq-list {
+      gap: 40px;
+    }
+
+    /* Перестраиваем в колонку */
+    .eq-item {
+      flex-direction: column;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .eq-item__image-col {
+      width: 100%;
+    }
+    .eq-item__image-wrap {
+      position: relative;
+      top: 0;
+      padding: 10px;
+    }
+    
+    .eq-item__content-col {
+      padding-top: 0;
+    }
+    .eq-item__title {
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+    .eq-item__text {
+      font-size: 14px;
+    }
+    .eq-item__text h4 {
+      font-size: 16px;
+      margin-top: 24px;
+    }
+
+    /* Ограничиваем высоту текста на мобильных */
+    .eq-item__text {
+      position: relative;
+      max-height: 250px; /* Показываем только начало */
+      overflow: hidden;
+      transition: max-height 0.5s ease-in-out;
+    }
+    
+    /* Градиент затухания снизу */
+    .eq-item__text::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 80px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1));
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    /* Состояние "развернуто" */
+    .eq-item__text.is-expanded {
+      max-height: 5000px; /* Достаточно большое значение */
+    }
+    .eq-item__text.is-expanded::after {
+      opacity: 0;
+    }
+
+    /* Показываем кнопку */
+    .eq-item__read-more {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 10px 24px;
+      background: #a0b9e4;
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+    .eq-item__read-more:hover {
+      background: #8ba7d6;
+    }
+  }
+</style>
+
+<script>
+  function initEquipmentPage() {
+    const buttons = document.querySelectorAll('[data-eq-more]');
+    
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const contentCol = btn.closest('.eq-item__content-col');
+        const textEl = contentCol?.querySelector('[data-eq-text]');
+        
+        if (!textEl) return;
+        
+        const isExpanded = textEl.classList.toggle('is-expanded');
+        
+        if (isExpanded) {
+          btn.textContent = 'Скрыть';
+        } else {
+          btn.textContent = 'Показать полностью';
+          // Опционально: скролл к началу текста при сворачивании
+          // textEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initEquipmentPage);
+  } else {
+    initEquipmentPage();
+  }
+</script>

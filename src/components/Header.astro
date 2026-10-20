@@ -1,0 +1,524 @@
+---
+import { siteConfig } from '../data/site';
+import { services, menu } from '../data/menu';
+const { phone, phoneHref, address, hours } = siteConfig;
+---
+
+<header class="relative font-[Montserrat,sans-serif]" @mouseleave="servicesOpen = false">
+  
+  <!-- ================= ВЕРХНЯЯ СТРОКА ================= -->
+  <div class="hidden lg:block border-b border-gray-100">
+    <div class="max-w-[1400px] mx-auto px-6 py-5 flex items-center gap-4 xl:gap-7">
+      
+      <!-- Логотип -->
+      <a href="/" class="flex-shrink-0 flex items-center">
+        <img src="/logo.svg" alt="МОЛЕКУЛА — клиника врачебной косметологии" class="h-[46px] w-auto" />
+      </a>
+
+      <!-- Бейдж (только на широких экранах) -->
+      <a href="#" class="hidden xl:flex flex-shrink-0 items-center gap-2 px-5 py-2.5 rounded-full bg-[#fbeff5] text-[#a0b9e4] text-[15px] hover:bg-[#f5e3ec] transition">
+        <span class="text-[#59d904]">✦</span>
+        <span>Александритовый лазер</span>
+      </a>
+
+      <!-- Адрес -->
+      <div class="flex items-center gap-2.5 text-[14px] xl:text-[15px] ml-2 min-w-0">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="text-[#a0b9e4] flex-shrink-0" stroke="currentColor" stroke-width="2">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        <div class="leading-tight min-w-0">
+          <a href="/contacts/" class="block text-[#2c3e50] hover:text-[#a0b9e4] transition whitespace-nowrap">{address}</a>
+          <div class="hidden xl:block text-[13px] text-gray-400 mt-0.5 whitespace-nowrap">{hours}</div>
+        </div>
+      </div>
+
+      <!-- Поиск (по центру свободного места) -->
+      <div class="flex-1 flex justify-center">
+
+
+      <!-- Наша родная кнопка -->
+      <button id="my-custom-search-btn" type="button" aria-label="Поиск" class="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-[#2c3e50] bg-[#f6f8fb] hover:bg-[#eef2fa] hover:text-[#a0b9e4] transition-colors cursor-pointer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+      </button>
+      </div>
+
+      <!-- Соцсети -->
+      <div class="hidden xl:flex items-center gap-2">
+        <a href="https://t.me/molecula_kursk" target="_blank" rel="noopener noreferrer" aria-label="Telegram" class="w-10 h-10 rounded-full bg-[#e5f4fb] hover:bg-[#229ED9] text-[#229ED9] hover:text-white flex items-center justify-center transition-colors">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+          </svg>
+        </a>
+        <a href="https://max.ru/u/f9LHodD0cOJli-t8EHj2D8qtnI8mUbbziQyvW065eZmwdjG3oswXOfUGc8o" target="_blank" rel="noopener noreferrer" aria-label="MAX" class="w-10 h-10 rounded-full bg-[#f2ecfd] hover:bg-[#7230e3] text-[#7230e3] hover:text-white flex items-center justify-center transition-colors">
+          <svg width="20" height="20" viewBox="0 0 42 42" fill="currentColor">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M21.47 41.88c-4.11 0-6.02-.6-9.34-3-2.1 2.7-8.75 4.81-9.04 1.2 0-2.71-.6-5-1.28-7.5C1 29.5.08 26.07.08 21.1.08 9.23 9.82.3 21.36.3c11.55 0 20.6 9.37 20.6 20.91a20.6 20.6 0 0 1-20.49 20.67Zm.17-31.32c-5.62-.29-10 3.6-10.97 9.7-.8 5.05.62 11.2 1.83 11.52.58.14 2.04-1.04 2.95-1.95a10.4 10.4 0 0 0 5.08 1.81 10.7 10.7 0 0 0 11.19-9.97 10.7 10.7 0 0 0-10.08-11.1Z"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Телефон -->
+      <div class="flex-shrink-0 flex items-start gap-3 ml-4">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="text-[#a0b9e4] mt-1" stroke="currentColor" stroke-width="2">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+        <div class="leading-tight">
+          <a href={phoneHref} class="block text-[#2c3e50] text-[16px] xl:text-[19px] font-semibold hover:text-[#a0b9e4] transition whitespace-nowrap">{phone}</a>
+          <a href="#" data-open-modal="modal-callback" class="text-[13px] text-[#a0b9e4] underline hover:no-underline">заказать звонок</a>
+        </div>
+      </div>
+
+      <!-- Кнопка "Записаться" для средних экранов -->
+      <a href="#" data-open-modal="modal-appointment" class="hidden lg:inline-flex xl:hidden flex-shrink-0 px-4 py-2.5 bg-[#a0b9e4] hover:bg-[#8ba7d6] text-white text-[12px] font-semibold tracking-[0.08em] uppercase transition ml-4 w-auto whitespace-nowrap rounded">
+        Записаться
+      </a>
+
+    </div>
+  </div>
+
+
+
+  <!-- ================= МОБИЛЬНАЯ (FIXED, transparent → white) ================= -->
+  <div
+    class="lg:hidden fixed top-0 left-0 right-0 z-[60] h-[72px] transition-all duration-200"
+    :class="(scrolled || mobileOpen) ? 'bg-white shadow-[0_2px_12px_rgba(0,0,0,0.08)]' : 'bg-transparent'"
+  >
+    <div class="px-4 h-full flex items-center justify-between gap-3">
+      <!-- Реальный логотип -->
+      <a href="/" class="flex items-center">
+        <img src="/logo.svg" alt="МОЛЕКУЛА" class="h-9 w-auto" />
+      </a>
+
+      <div class="flex items-center gap-2">
+        <!-- Телефон в белом кружке (только когда хедер прозрачный) -->
+        <a
+          href={phoneHref}
+          aria-label="Позвонить"
+          class="w-11 h-11 flex items-center justify-center text-[#a0b9e4] rounded-full transition-all duration-200"
+          :class="(!scrolled && !mobileOpen) ? 'bg-white shadow-[0_2px_8px_rgba(0,0,0,0.06)]' : ''"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+        </a>
+
+        <!-- Бургер в белом кружке (только когда хедер прозрачный) -->
+        <button
+          type="button"
+          @click="mobileOpen = !mobileOpen"
+          aria-label="Меню"
+          class="w-11 h-11 flex items-center justify-center text-[#2c3e50] rounded-full transition-all duration-200"
+          :class="(!scrolled && !mobileOpen) ? 'bg-white shadow-[0_2px_8px_rgba(0,0,0,0.06)]' : ''"
+        >
+          <svg x-show="!mobileOpen" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 6h18M3 12h18M3 18h18"/>
+          </svg>
+          <svg x-show="mobileOpen" x-cloak width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+    <!-- ================= ВЫПАДАЮЩЕЕ МЕНЮ (DRILL-DOWN, direction-aware) ================= -->
+  <div
+    x-show="mobileOpen"
+    x-transition:enter="transition ease-out duration-200"
+    x-transition:enter-start="opacity-0"
+    x-transition:enter-end="opacity-100"
+    x-transition:leave="transition ease-in duration-150"
+    x-transition:leave-start="opacity-100"
+    x-transition:leave-end="opacity-0"
+    x-cloak
+    x-effect="if (!mobileOpen) { mobileScreen = 'main'; mobileCatIndex = 0; mobileCatTitle = ''; }"
+    class="lg:hidden fixed inset-0 pt-[72px] bg-white z-50 overflow-y-auto"
+  >
+    <nav class="pb-8">
+
+      <!-- Шапка панели: назад + заголовок -->
+      <div
+        x-show="mobileScreen !== 'main'"
+        x-transition:enter="transition ease-out duration-250"
+        x-transition:enter-start="-translate-y-2 opacity-0"
+        x-transition:enter-end="translate-y-0 opacity-100"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="translate-y-0 opacity-100"
+        x-transition:leave-end="-translate-y-2 opacity-0"
+        x-cloak
+        class="flex items-center gap-4 bg-[#f6f8fb] px-5 py-4"
+      >
+        <button
+          type="button"
+          @click="mobileBack()"
+          aria-label="Назад"
+          class="flex items-center text-[#2c3e50] hover:text-[#a0b9e4] transition"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+        </button>
+                <div x-text="mobileTitle()" class="text-[15px] tracking-[0.02em] text-[#2c3e50]"></div>
+      </div>
+
+      <!-- Стек панелей: все в одной grid-ячейке, двигаются через transform -->
+      <div class="grid overflow-hidden">
+
+        <!-- ============ ГЛАВНЫЙ ЭКРАН ============ -->
+        <div
+                    class="col-start-1 row-start-1 px-5 pt-2 bg-white transition-transform duration-300 ease-out will-change-transform"
+          :class="mobileScreen === 'main' ? '' : 'pointer-events-none'"
+                :style="`transform: ${panelStyle('main')};`"
+        >
+          <button
+            type="button"
+            @click="mobileScreen = 'about'"
+            class="w-full flex items-center justify-between py-4 border-b border-gray-100 text-[#2c3e50] text-[15px] uppercase tracking-[0.05em] hover:text-[#a0b9e4] transition"
+          >
+            <span>О клинике</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="text-gray-400">
+              <path d="m9 18 6-6-6-6"/>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            @click="mobileScreen = 'services'"
+            class="w-full flex items-center justify-between py-4 border-b border-gray-100 text-[#2c3e50] text-[15px] uppercase tracking-[0.05em] hover:text-[#a0b9e4] transition"
+          >
+            <span>Услуги</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="text-gray-400">
+              <path d="m9 18 6-6-6-6"/>
+            </svg>
+          </button>
+
+          {menu.slice(1).map((item) => (
+            <a
+              href={item.href}
+              class="w-full flex items-center justify-between py-4 border-b border-gray-100 text-[#2c3e50] text-[15px] uppercase tracking-[0.05em] hover:text-[#a0b9e4] transition"
+            >
+              <span>{item.title}</span>
+            </a>
+          ))}
+
+          <div class="pt-8">
+            <a href={phoneHref} class="block text-[20px] text-[#2c3e50] font-medium">{phone}</a>
+            <p class="mt-2 text-[15px] text-gray-500">{address}</p>
+            <p class="text-[13px] text-gray-400 mt-1">{hours}</p>
+           <a href="#" data-open-modal="modal-appointment" class="mt-6 block text-center px-6 py-4 bg-[#a0b9e4] text-white text-[13px] font-semibold tracking-[0.08em] uppercase">
+  Записаться на приём
+</a>
+          </div>
+        </div>
+
+        <!-- ============ ЭКРАН «УСЛУГИ» ============ -->
+        <div
+                   class="col-start-1 row-start-1 px-5 pt-2 bg-white transition-transform duration-300 ease-out will-change-transform"
+          :class="mobileScreen === 'services' ? '' : 'pointer-events-none'"
+                :style="`transform: ${panelStyle('services')};`"
+        >
+          {services.map((s, i) => (
+            <button
+              type="button"
+              @click={`mobileGoCategory(${i}, '${s.title.replace(/'/g, "\\'")}')`}
+              class="w-full flex items-center justify-between py-4 border-b border-gray-100 text-[#2c3e50] text-[15px] hover:text-[#a0b9e4] transition text-left"
+            >
+              <span>{s.title}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="text-gray-400 flex-shrink-0">
+                <path d="m9 18 6-6-6-6"/>
+              </svg>
+            </button>
+          ))}
+        </div>
+
+        <!-- ============ ЭКРАН КОНКРЕТНОЙ КАТЕГОРИИ ============ -->
+        <div
+                    class="col-start-1 row-start-1 px-5 pt-2 bg-white transition-transform duration-300 ease-out will-change-transform"
+          :class="mobileScreen === 'category' ? '' : 'pointer-events-none'"
+                 :style="`transform: ${panelStyle('category')};`"
+        >
+          {services.map((s, i) => (
+            <div x-show={`mobileCatIndex === ${i}`} x-cloak>
+              {s.items.map((sub) => (
+              <a
+                href={sub.href}
+                class="block py-4 border-b border-gray-100 text-[#2c3e50] text-[15px] font-medium hover:text-[#a0b9e4] transition"
+              >
+                {sub.title}
+              </a>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        <!-- ============ ЭКРАН «О КЛИНИКЕ» ============ -->
+        <div
+                    class="col-start-1 row-start-1 px-5 pt-2 bg-white transition-transform duration-300 ease-out will-change-transform"
+          :class="mobileScreen === 'about' ? '' : 'pointer-events-none'"
+               :style="`transform: ${panelStyle('about')};`"
+        >
+          {menu[0].submenu.map((sub) => (
+                       <a
+              href={sub.href}
+              class="block py-4 border-b border-gray-100 text-[#2c3e50] text-[15px] font-medium hover:text-[#a0b9e4] transition"
+            >
+              {sub.title}
+            </a>
+          ))}
+        </div>
+
+      </div>
+    </nav>
+  </div>
+</header>
+  <!-- ================= НИЖНЯЯ СТРОКА (STICKY) ================= -->
+  <div
+    class="hidden lg:block sticky top-0 z-40 bg-white transition-shadow duration-200"
+    :class="scrolled ? 'shadow-[0_2px_12px_rgba(0,0,0,0.06)]' : 'border-b border-gray-100'"
+  >
+        <div class="max-w-[1400px] mx-auto px-6 flex items-center gap-3 xl:gap-4 h-[80px] relative">
+
+      <!-- Все услуги -->
+           <button
+        type="button"
+        @click="servicesOpen = !servicesOpen"
+        @mouseenter="servicesOpen = true"
+        class="flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-[#eef2fa] text-[#2c3e50] text-[15px] hover:bg-[#e0e7f5] transition flex-shrink-0 min-w-[190px] cursor-pointer"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" x-show="!servicesOpen">
+          <path d="M3 6h18M3 12h18M3 18h18"/>
+        </svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" x-show="servicesOpen" x-cloak>
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+        <span x-text="servicesOpen ? 'Закрыть' : 'Все услуги'"></span>
+      </button>
+
+      <!-- Навигация -->
+                <nav class="flex items-center gap-0.5 flex-1 justify-center">
+        <a href="/" class="px-2.5 py-2 text-[15px] font-medium text-[#2c3e50] hover:text-[#a0b9e4] transition whitespace-nowrap">
+          Главная
+        </a>
+        
+        {
+          menu.map((item) =>
+            item.submenu ? (
+              <div class="relative group shrink-0">
+                <a href={item.href} class="px-2.5 py-2 text-[15px] font-medium text-[#2c3e50] hover:text-[#a0b9e4] transition inline-flex items-center gap-1 whitespace-nowrap">
+                  {item.title}
+                </a>
+                <div class="absolute left-0 top-full pt-3 hidden group-hover:block z-40">
+                  <div class="bg-white shadow-lg rounded border border-gray-100 py-2 min-w-[240px]">
+                    {item.submenu.map((sub) => (
+                      <a href={sub.href} class="block px-5 py-2.5 text-[14px] font-medium text-[#2c3e50] hover:bg-[#f6f8fb] hover:text-[#a0b9e4] transition whitespace-nowrap">
+                        {sub.title}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <a href={item.href} class="px-2.5 py-2 text-[15px] font-medium text-[#2c3e50] hover:text-[#a0b9e4] transition whitespace-nowrap shrink-0">
+                {item.title}
+              </a>
+            )
+          )
+        }
+      </nav>
+
+
+
+      <!-- Записаться -->
+      <a href="#" data-open-modal="modal-appointment" class="hidden xl:flex flex-shrink-0 px-5 py-4 bg-[#a0b9e4] hover:bg-[#8ba7d6] text-white text-[13px] font-semibold tracking-[0.08em] uppercase transition whitespace-nowrap">
+        Записаться на приём
+      </a>
+
+      <!-- ============ МЕГА-МЕНЮ ============ -->
+      <div
+        x-show="servicesOpen"
+        @mouseleave="servicesOpen = false"
+        x-transition.opacity.duration.200ms
+        x-cloak
+        class="absolute left-0 right-0 top-full bg-white shadow-xl border-t border-gray-100 z-30"
+      >
+                <div class="max-w-[1400px] mx-auto px-6 py-10 grid grid-cols-12 gap-10 h-[520px]">
+
+          <!-- Категории -->
+                 <div class="col-span-4 border-r border-gray-100 pr-8">
+            {services.map((s, i) => (
+              <a
+                href={s.href}
+                @mouseenter={`servicesActive = ${i}`}
+                x-bind:class={`servicesActive === ${i} ? 'text-[#a0b9e4]' : 'text-[#2c3e50]'`}
+                class="svc-cat w-full flex items-center gap-4 px-2 py-4 text-left transition hover:text-[#a0b9e4]"
+              >
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d={s.icon}/>
+                </svg>
+                                <span class="text-[15px] font-medium">{s.title}</span>
+              </a>
+            ))}
+          </div>
+
+          <!-- Подкатегории -->
+                                                        <div class="col-span-4 border-r border-gray-100 pr-8 h-full">
+            {services.map((s, i) => (
+              <div
+                x-show={`servicesActive === ${i}`}
+                x-cloak
+                x-data="{
+                  thumbTop: 0,
+                  thumbH: 100,
+                  needScroll: false,
+                  refresh() {
+                    const el = this.$refs.sc;
+                    if (!el) return;
+                    // Порог 4px на субпиксельные погрешности
+                    const hasOverflow = el.scrollHeight > el.clientHeight + 4;
+                    this.needScroll = hasOverflow;
+                    if (hasOverflow) {
+                      const visible = el.clientHeight / el.scrollHeight;
+                      this.thumbH = Math.max(visible * 100, 8);
+                      const maxScroll = el.scrollHeight - el.clientHeight;
+                      this.thumbTop = maxScroll > 0
+                        ? (el.scrollTop / maxScroll) * (100 - this.thumbH)
+                        : 0;
+                    }
+                  }
+                }"
+                x-effect={`servicesActive === ${i}; $nextTick(() => refresh())`}
+                class="relative -mr-8"
+              >
+                <ul x-ref="sc" @scroll="refresh()" class="subcat-scroll">
+                  {s.items.map((sub) => (
+                    <li>
+                                         <a href={sub.href} class="block text-[15px] font-medium text-[#2c3e50] hover:text-[#a0b9e4] transition py-2.5">
+                      {sub.title}
+                    </a>
+                    </li>
+                  ))}
+                </ul>
+                <div
+                  x-show="needScroll"
+                  x-cloak
+                  x-transition.opacity.duration.150ms
+                  class="absolute right-0 w-px bg-[#cfd8e8] pointer-events-none"
+                  :style="`height: ${thumbH}%; top: ${thumbTop}%;`"
+                ></div>
+              </div>
+            ))}
+          </div>
+
+                   <!-- Контакты -->
+          <div class="col-span-4 text-center flex flex-col justify-center">
+            <!-- Логотип -->
+            <a href="/" class="flex justify-center mb-6">
+              <img src="/logo.svg" alt="МОЛЕКУЛА" class="h-12 w-auto" />
+            </a>
+            <a href={phoneHref} class="block text-[26px] font-medium text-[#2c3e50] hover:text-[#a0b9e4] transition">
+              {phone}
+            </a>
+            <p class="mt-3 text-[15px] text-gray-500">{address}</p>
+
+            <div class="mt-6 flex items-center justify-center gap-3">
+              <a href="#" aria-label="Instagram" class="w-11 h-11 rounded-full bg-[#f6f8fb] flex items-center justify-center text-[#2c3e50] hover:bg-[#eef2fa] transition">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="3" width="18" height="18" rx="5"/>
+                  <circle cx="12" cy="12" r="4"/>
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
+                </svg>
+              </a>
+              <a href="#" aria-label="YouTube" class="w-11 h-11 rounded-full bg-[#f6f8fb] flex items-center justify-center text-[#2c3e50] hover:bg-[#eef2fa] transition">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg>
+              </a>
+              <a href="#" aria-label="ВКонтакте" class="w-11 h-11 rounded-full bg-[#f6f8fb] flex items-center justify-center text-[#2c3e50] hover:bg-[#eef2fa] transition">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13.16 17.5c-5.85 0-9.18-4-9.32-10.66h2.93c.1 4.88 2.25 6.95 3.95 7.38V6.84h2.76v4.2c1.68-.18 3.44-2.09 4.04-4.2h2.76c-.46 2.6-2.38 4.5-3.74 5.28 1.36.63 3.54 2.29 4.37 5.38h-3.04c-.65-2.03-2.26-3.6-4.39-3.81v3.81h-.32z"/></svg>
+              </a>
+              <a href="mailto:klinikamolekula@yandex.ru" aria-label="Email" class="w-11 h-11 rounded-full bg-[#f6f8fb] flex items-center justify-center text-[#2c3e50] hover:bg-[#eef2fa] transition">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="2" y="4" width="20" height="16" rx="2"/>
+                  <path d="m2 6 10 7 10-7"/>
+                </svg>
+              </a>
+            </div>
+
+                     <a href="#" data-open-modal="modal-appointment" class="mt-7 self-center inline-block px-9 py-4 bg-[#a0b9e4] hover:bg-[#8ba7d6] text-white text-[13px] font-semibold tracking-[0.08em] uppercase transition">
+              Записаться на приём
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<style>
+  /* ---- Анимация подчёркивания категорий (второй уровень) ---- */
+  .svc-cat {
+    position: relative;
+    border-bottom: 1px solid #f3f4f6;
+  }
+  .svc-cat::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 1px;
+    width: 100%;
+    background: #a0b9e4;
+    transform: scaleX(0) translateZ(0);
+    transform-origin: left center;
+    transition: transform .35s ease;
+    will-change: transform;
+    backface-visibility: hidden;
+    pointer-events: none;
+  }
+  .svc-cat:hover::after {
+    transform: scaleX(1) translateZ(0);
+  }
+
+  /* ---- Скролл у подкатегорий (третий уровень) ---- */
+  .subcat-scroll {
+    max-height: 440px;
+    overflow-y: auto;
+    padding-right: 12px;
+    scrollbar-width: none;      /* Firefox */
+    -ms-overflow-style: none;   /* IE/Edge legacy */
+  }
+  .subcat-scroll::-webkit-scrollbar {
+    display: none;              /* Chrome, Safari, Edge */
+  }
+
+</style>
+
+<script>
+  // Открытие модалки Pagefind
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('#my-custom-search-btn');
+    if (!btn) return;
+
+    const modal = document.querySelector('pagefind-modal');
+    
+    // Выведем в консоль, что мы нашли (для отладки)
+    console.log('Найдена модалка:', modal);
+
+    if (modal) {
+      // Пробуем разные методы открытия
+      if (typeof modal.open === 'function') {
+        modal.open();
+      } else if (typeof modal.showModal === 'function') {
+        modal.showModal();
+      } else if (typeof modal.show === 'function') {
+        modal.show();
+      } else {
+        // Если методов нет, пробуем найти внутри диалог и открыть его
+        const dialog = modal.querySelector('dialog');
+        if (dialog) dialog.showModal();
+        else modal.setAttribute('open', '');
+      }
+    } else {
+      console.error('pagefind-modal не найден в DOM!');
+    }
+  });
+</script>

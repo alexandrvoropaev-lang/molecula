@@ -1,0 +1,198 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import ServiceCards from '../../../components/ServiceCards.astro';
+import OnlineBooking from '../../../components/OnlineBooking.astro';
+import { getServicesByDirection } from '../../../data/services';
+
+// Данные для карточек (взяты из Directions.astro)
+const services = getServicesByDirection('apparatnaya-cosmetologia');
+---
+
+<Layout
+  title="Аппаратная косметология — Клиника «Молекула» в Курске"
+  description="Аппаратная косметология в клинике «Молекула»: RF-лифтинг, микротоки, чистка лица, лимфодренаж и другие процедуры."
+>
+  <PageHero
+    title="Аппаратная косметология"
+    image="/images/page-hero/apparatnaya.jpg"
+  />
+
+  <section class="direction-page">
+    <div class="direction-page__container">
+      
+      <!-- Сетка карточек (без moreLink, чтобы убрать карточку "Подробнее") -->
+      <ServiceCards services={services} />
+
+      <!-- Текстовый блок с логикой раскрытия -->
+      <div class="direction-text">
+        <h2 class="direction-text__title">Аппаратная косметология</h2>
+        
+        <!-- Контейнер с текстом, который будет сворачиваться -->
+        <div class="direction-text__content" data-expand-content>
+          <p class="direction-text__desc">
+            Сегодня необязательно при появлении признаков старения обращаться к пластическому хирургу. С такими проблемами отлично справятся современные аппаратные методики. Воздействие специальным оборудованием устраняет дряблость, морщины, пигментацию. В нашей клинике работают настоящие волшебники, которые вернут вашему лицу молодость и привлекательность!
+          </p>
+          <!-- Рандомный текст для проверки раскрытия -->
+          <p class="direction-text__desc">
+            Аппаратная косметология — это безопасный и эффективный способ улучшить состояние кожи без операции. С помощью микротоков, ультразвука и радиочастотных технологий мы стимулируем естественные процессы регенерации в глубоких слоях дермы. Это позволяет не только разгладить мелкие морщины, но и значительно улучшить контур лица и избавиться от локальных жировых отложений.
+          </p>
+          <p class="direction-text__desc">
+            Дополнительный рандомный текст (скрыт по умолчанию). Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+          </p>
+        </div>
+
+        <!-- Кнопка-ссылка раскрытия -->
+        <button type="button" class="direction-text__link" data-expand-btn>
+          Читать полностью
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <OnlineBooking />
+</Layout>
+
+<style is:global>
+  /* ================= СЕКЦИЯ ================= */
+  .direction-page {
+    padding: 40px 0 60px;
+    background: #fff;
+  }
+  .direction-page__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  /* ================= ТЕКСТОВЫЙ БЛОК ================= */
+  .direction-text {
+    max-width: 900px;
+    margin-top: 50px;
+  }
+  .direction-text__title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 32px;
+    color: #2c3e50;
+    margin: 0 0 20px;
+    letter-spacing: -0.02em;
+  }
+
+  /* Обертка для текста (для плавного раскрытия) */
+  .direction-text__content {
+    position: relative;
+    max-height: 120px; /* Высота видимой части по умолчанию */
+    overflow: hidden;
+    transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 24px;
+  }
+
+  /* Градиент внизу, чтобы текст плавно исчезал */
+  .direction-text__content::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 70px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1));
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  /* Состояние "раскрыто" */
+  .direction-text__content.is-expanded {
+    max-height: 2000px; /* Достаточно большое значение, чтобы влез весь текст */
+  }
+  .direction-text__content.is-expanded::after {
+    opacity: 0;
+  }
+
+  .direction-text__desc {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #5a6b7a;
+    margin: 0 0 16px;
+  }
+  .direction-text__desc:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Ссылка-кнопка */
+  .direction-text__link {
+    display: inline-block;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    color: #2c3e50;
+    text-decoration: none;
+    border-bottom: 1px solid #2c3e50;
+    padding-bottom: 2px;
+    cursor: pointer;
+    transition: color .2s ease, border-color .2s ease;
+  }
+  .direction-text__link:hover {
+    color: #a0b9e4;
+    border-color: #a0b9e4;
+  }
+
+  /* ================= МОБИЛЬНЫЙ ================= */
+  @media (max-width: 768px) {
+    .direction-page {
+      padding: 20px 0 40px;
+    }
+    .direction-page__container {
+      padding: 0 24px;
+    }
+    .direction-text {
+      margin-top: 30px;
+    }
+    .direction-text__title {
+      font-size: 24px;
+      margin-bottom: 16px;
+    }
+    .direction-text__content {
+      max-height: 90px; /* Меньше текста на мобилке по умолчанию */
+    }
+    .direction-text__desc {
+      font-size: 14px;
+    }
+    .direction-text__link {
+      font-size: 14px;
+    }
+  }
+</style>
+
+<script>
+  function initTextExpand() {
+    const buttons = document.querySelectorAll('[data-expand-btn]');
+    
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Находим контейнер с текстом (следующий элемент перед кнопкой)
+        const content = btn.previousElementSibling;
+        
+        if (!content) return;
+        
+        const isExpanded = content.classList.toggle('is-expanded');
+        
+        if (isExpanded) {
+          btn.textContent = 'Скрыть';
+        } else {
+          btn.textContent = 'Читать полностью';
+        }
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTextExpand);
+  } else {
+    initTextExpand();
+  }
+</script>

@@ -1,23 +1,491 @@
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+---
+import '../styles/global.css';
+import { siteConfig } from '../data/site';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Modal from '../components/Modal.astro';
+import CallbackForm from '../components/CallbackForm.astro';
+import AppointmentForm from '../components/AppointmentForm.astro';
+import SocialWidget from '../components/SocialWidget.astro';
+import ScrollTop from '../components/ScrollTop.astro';
+import QuickPick from '../components/QuickPick.astro';
+import CookieBanner from '../components/CookieBanner.astro';
+import MobileContactBar from '../components/MobileContactBar.astro';
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+
+import { seoData } from '../data/seo';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+}
+
+// Получаем текущий путь (со слешем на конце, как у нас в конфиге)
+const currentPath = Astro.url.pathname.endsWith('/') 
+  ? Astro.url.pathname 
+  : Astro.url.pathname + '/';
+
+// Ищем данные для текущей страницы в файле seo.ts
+const pageSeo = seoData[currentPath] || {};
+
+// Приоритет: 1. Пропс (если передан из страницы) -> 2. Данные из seo.ts -> 3. Дефолтные
+const {
+  title = pageSeo.title || 'Клиника «Молекула» в Курске',
+  description = pageSeo.description || 'Клиника врачебной косметологии «Молекула» в Курске.',
+  ogImage = '/og-default.jpg',
+} = Astro.props;
+
+const siteName = 'Клиника «Молекула»';
+const baseUrl = Astro.site || new URL('https://example.com');
+const canonical = new URL(Astro.url.pathname, baseUrl).toString();
+const ogImageUrl = new URL(ogImage, baseUrl).toString();
+---
+
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <!-- Schema.org: MedicalClinic -->
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "MedicalClinic",
+      "name": "Клиника «Молекула»",
+      "url": Astro.site?.toString() || 'https://xn--80aaokakccdecijs2f.xn--p1ai',
+      "telephone": siteConfig.phone,
+      "email": siteConfig.email,
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "2-й Запольный пер., 30",
+        "addressLocality": "Курск",
+        "addressCountry": "RU"
+      },
+      "openingHours": "Mo-Fr 10:00-19:00, Sa 09:00-18:00",
+      "priceRange": "₽₽"
+    })} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="ru_RU" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+       <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Philosopher:wght@400;700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+        {import.meta.env.PROD && (
+      <>
+        <link rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />
+        <script src="/pagefind/pagefind-component-ui.js" type="module"></script>
+      </>
+    )}
+    <style is:global>
+      body { font-family: 'Montserrat', sans-serif; }
+      [x-cloak] { display: none !important; }
+    </style>
+        <!-- Yandex.Metrika counter -->
+    <script type="text/javascript" is:inline>
+      (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+      })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=62076658', 'ym');
+      ym(62076658, 'init', {ssr:true, webvisor:true, clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/62076658" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <!-- /Yandex.Metrika counter -->
+  </head>
+  <body class="min-h-screen">
+    <div
+      x-data="{
+        mobileOpen: false,
+        servicesOpen: false,
+        servicesActive: 0,
+        scrolled: false,
+
+        mobileScreen: 'main',
+        mobileCatIndex: 0,
+        mobileCatTitle: '',
+
+        mobileGoCategory(i, title) {
+          this.mobileCatIndex = i;
+          this.mobileCatTitle = title;
+          this.mobileScreen = 'category';
+        },
+        mobileBack() {
+          if (this.mobileScreen === 'category') this.mobileScreen = 'services';
+          else this.mobileScreen = 'main';
+        },
+        mobileTitle() {
+          if (this.mobileScreen === 'services') return 'Услуги';
+          if (this.mobileScreen === 'about') return 'О клинике';
+          if (this.mobileScreen === 'category') return this.mobileCatTitle;
+          return '';
+        },
+        panelStyle(s) {
+          const paths = {
+            main: [],
+            services: ['services'],
+            about: ['about'],
+            category: ['services', 'category'],
+          };
+          const my = paths[s] || [];
+          const active = paths[this.mobileScreen] || [];
+          let common = 0;
+          while (common < my.length && common < active.length && my[common] === active[common]) common++;
+          let offset = 0;
+          if (common === my.length && common === active.length) offset = 0;
+          else if (common === my.length && my.length < active.length) offset = -(active.length - my.length) * 100;
+          else offset = 100;
+          return `translateX(${offset}%)`;
+        },
+      }"
+      @scroll.window.passive="scrolled = window.scrollY > 10"
+      x-cloak
+    >
+      <Header />
+      <main>
+        <slot />
+      </main>
+      <Footer />
+      <SocialWidget />
+      <QuickPick />
+      <ScrollTop />
+      <MobileContactBar />
+            <CookieBanner />
+
+      <Modal id="modal-callback" title="Заказать звонок" subtitle="Оставьте номер — мы перезвоним в течение 15 минут.">
+        <CallbackForm />
+      </Modal>
+
+      <Modal id="modal-appointment" title="Записаться на приём" subtitle="Заполните форму — администратор подберёт удобное время.">
+        <AppointmentForm />
+      </Modal>
+
+      <Modal id="modal-thanks" title="Спасибо!" subtitle="Наши администраторы свяжутся с вами.">
+        <div style="text-align: center; padding: 10px 0;">
+          <div style="width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; background: #eef2fa; color: #a0b9e4; display: flex; align-items: center; justify-content: center;">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="m8 12 3 3 5-6"/>
+            </svg>
+          </div>
+        </div>
+      </Modal>
+           
+    </div>
+
+    <script>
+      /* ================= УНИВЕРСАЛЬНЫЕ МОДАЛКИ ================= */
+      function openModal(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeModal(modal) {
+        if (!modal) return;
+        modal.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+      function closeAllModals() {
+        document.querySelectorAll('.modal.is-open').forEach((m) => closeModal(m));
+      }
+
+      document.addEventListener('click', (e) => {
+        const opener = e.target.closest('[data-open-modal]');
+        if (opener) {
+          e.preventDefault();
+          const targetId = opener.getAttribute('data-open-modal') || opener.getAttribute('href')?.replace('#', '');
+          if (targetId) openModal(targetId);
+          return;
+        }
+        if (e.target.classList.contains('modal')) {
+          closeModal(e.target);
+        }
+        if (e.target.closest('[data-modal-close]')) {
+          closeModal(e.target.closest('.modal'));
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllModals();
+      });
+
+      window.openThanksModal = function () {
+        const modal = document.getElementById('modal-thanks');
+        if (!modal) return;
+        modal.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        clearTimeout(window.__thanksTimer);
+        window.__thanksTimer = setTimeout(() => closeModal(modal), 10000);
+      };
+
+      /* ================= МАСКА ТЕЛЕФОНА ================= */
+      function initPhoneMask(input) {
+        const digitsOf = (v) => v.replace(/\D/g, '');
+        function format(value) {
+          let d = digitsOf(value);
+          if (d.startsWith('7') || d.startsWith('8')) d = d.slice(1);
+          d = d.slice(0, 10);
+          let out = '+7';
+          if (d.length > 0) out += ' (' + d.slice(0, 3);
+          if (d.length >= 3) out += ')';
+          if (d.length > 3) out += ' ' + d.slice(3, 6);
+          if (d.length > 6) out += '-' + d.slice(6, 8);
+          if (d.length > 8) out += '-' + d.slice(8, 10);
+          return out;
+        }
+        input.addEventListener('focus', () => {
+          if (!input.value) input.value = '+7 (';
+        });
+        input.addEventListener('input', (e) => {
+          const atEnd = e.target.selectionStart === e.target.value.length;
+          input.value = format(input.value);
+          if (atEnd) input.setSelectionRange(input.value.length, input.value.length);
+        });
+        input.addEventListener('blur', () => {
+          if (digitsOf(input.value).length <= 1) input.value = '';
+        });
+      }
+
+      /* ================= ОТПРАВКА ФОРМ ================= */
+      function initForm(form) {
+        const accessKey = form.dataset.accessKey;
+        if (!accessKey) return;
+
+        const nameInput = form.querySelector('input[name="name"]');
+        const phoneInput = form.querySelector('input[name="phone"]');
+        const consentInput = form.querySelector('input[name="consent"]');
+        const consentLabel = form.querySelector('[class$="__consent"]');
+        const submitBtn = form.querySelector('[type="submit"]');
+        const resultEl = form.querySelector('[class$="__result"]');
+
+        if (phoneInput) initPhoneMask(phoneInput);
+
+        function clearErrors() {
+          if (nameInput) nameInput.classList.remove('is-error');
+          if (phoneInput) phoneInput.classList.remove('is-error');
+          if (consentLabel) consentLabel.classList.remove('is-error');
+          if (resultEl) {
+            resultEl.textContent = '';
+            resultEl.classList.remove('is-success', 'is-error');
+          }
+        }
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          clearErrors();
+
+          const name = nameInput ? nameInput.value.trim() : '';
+          const phoneDigits = phoneInput ? phoneInput.value.replace(/\D/g, '') : '';
+          const consent = consentInput ? consentInput.checked : true;
+
+          let valid = true;
+          let message = '';
+
+          if (nameInput && name.length < 2) {
+            nameInput.classList.add('is-error');
+            valid = false;
+            message = 'Пожалуйста, укажите ваше имя.';
+          }
+          if (phoneInput && phoneDigits.length !== 11) {
+            phoneInput.classList.add('is-error');
+            valid = false;
+            if (!message) message = 'Пожалуйста, укажите телефон.';
+          }
+          if (consentInput && !consent) {
+            consentLabel.classList.add('is-error');
+            valid = false;
+            if (!message) message = 'Для продолжения поставьте галочку.';
+          }
+
+          if (!valid) {
+            if (resultEl) {
+              resultEl.textContent = message;
+              resultEl.classList.add('is-error');
+            }
+            return;
+          }
+
+          submitBtn.disabled = true;
+          const originalText = submitBtn.textContent;
+          submitBtn.textContent = 'Отправка...';
+
+          const data = new FormData(form);
+          data.append('access_key', accessKey);
+
+          fetch('https://api.web3forms.com/submit', { method: 'POST', body: data })
+            .then((r) => r.json())
+            .then((json) => {
+              if (json.success) {
+                form.reset();
+                if (phoneInput) phoneInput.value = '';
+                const modal = form.closest('.modal');
+                if (modal) closeModal(modal);
+                if (window.openThanksModal) window.openThanksModal();
+              } else {
+                if (resultEl) {
+                  resultEl.textContent = 'Ошибка отправки. Попробуйте позвонить нам по телефону.';
+                  resultEl.classList.add('is-error');
+                }
+              }
+            })
+            .catch(() => {
+              if (resultEl) {
+                resultEl.textContent = 'Ошибка соединения. Проверьте интернет.';
+                resultEl.classList.add('is-error');
+              }
+            })
+            .finally(() => {
+              submitBtn.disabled = false;
+              submitBtn.textContent = originalText;
+            });
+        });
+
+        if (nameInput) nameInput.addEventListener('input', () => nameInput.classList.remove('is-error'));
+        if (phoneInput) phoneInput.addEventListener('input', () => phoneInput.classList.remove('is-error'));
+        if (consentInput) consentInput.addEventListener('change', () => consentLabel.classList.remove('is-error'));
+      }
+
+      function initAllForms() {
+        document.querySelectorAll('[data-form]').forEach(initForm);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAllForms);
+      } else {
+        initAllForms();
+      }
+    </script>
+
+	<script>
+		      /* ================= АНИМАЦИИ ПРИ СКРОЛЛЕ ================= */
+      function initScrollAnimations() {
+        // Список селекторов, которые будем анимировать
+        const selectors = [
+          'h1', 'h2', // Заголовки
+          '.benefits__card',
+          '.directions__grid .directions__card',
+          '.spec-card',
+          '.spec-grid__featured',
+          '.bgrid__card',
+          '.prep-item',
+          '.actions__card',
+          '.equipment__card',
+          '.faq__item'
+        ];
+        
+        const elements = document.querySelectorAll(selectors.join(', '));
+        
+        elements.forEach((el) => {
+          // Исключаем хедер, подвал и элементы внутри уже видимых баннеров (чтобы не было мигания)
+          if (el.closest('header') || el.closest('footer') || el.closest('.hero-slider') || el.closest('.page-hero') || el.closest('.modal')) {
+            return;
+          }
+          
+          el.classList.add('reveal');
+          
+          // Добавляем задержку для элементов внутри сеток (каскадный эффект)
+          const parent = el.parentElement;
+          if (parent && (parent.classList.contains('spec-grid__list') || 
+                         parent.classList.contains('bgrid__grid') || 
+                         parent.classList.contains('directions__grid') || 
+                         parent.classList.contains('benefits__grid'))) {
+            const indexInParent = Array.from(parent.children).indexOf(el);
+            // Задержка: 0s, 0.1s, 0.2s, 0.3s и т.д.
+            el.style.transitionDelay = `${(indexInParent % 4) * 0.1}s`;
+          }
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              // Сбрасываем задержку после появления, чтобы избежать багов при ресайзе
+              setTimeout(() => {
+                entry.target.style.transitionDelay = '';
+              }, 1000);
+              observer.unobserve(entry.target);
+            }
+          });
+        }, {
+          threshold: 0.15, // Срабатывает, когда видно 15% элемента
+          rootMargin: '0px 0px -40px 0px' // Чуть раньше, чем элемент полностью покажется
+        });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initScrollAnimations);
+      } else {
+        initScrollAnimations();
+      }
+	</script>
+  <script>
+               // Регистрация Service Worker для PWA (только в production)
+      if ('serviceWorker' in navigator && import.meta.env.PROD) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {
+            // Тихо игнорируем ошибку, если SW не зарегистрировался
+          });
+        });
+      }
+  </script>
+  <script>
+      // Внедряем подсветку mark внутрь shadowRoot Pagefind
+      function injectPagefindMarkStyle() {
+        const modal = document.querySelector('pagefind-modal');
+        if (!modal) return;
+
+        const root = modal.shadowRoot;
+        if (!root) return; // shadowRoot ещё не создан
+
+        // Если стиль уже добавлен — не дублируем
+        if (root.querySelector('#custom-mark-style')) return;
+
+        const style = document.createElement('style');
+        style.id = 'custom-mark-style';
+        style.textContent = `
+          mark {
+            background-color: #fef08a !important;
+            color: #1f2937 !important;
+            padding: 0 2px !important;
+            border-radius: 3px !important;
+          }
+        `;
+        root.appendChild(style);
+      }
+
+      // Проверяем каждые 300мс — ждём, когда Pagefind создаст shadowRoot
+      setInterval(injectPagefindMarkStyle, 300);
+
+  </script>
+
+  <pagefind-modal></pagefind-modal>
+  </body>
+</html>

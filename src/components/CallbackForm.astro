@@ -1,0 +1,184 @@
+---
+const accessKey = '101f5b78-6175-4c65-9df4-1a6ecc91dd54';
+---
+
+<form class="cform" data-form="callback" novalidate data-access-key={accessKey}>
+  <input type="hidden" name="subject" value="Заявка на обратный звонок с сайта Молекула" />
+  <input type="hidden" name="from_name" value="Сайт косметологии Молекула" />
+  <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
+
+  <div class="cform__field">
+    <input
+      type="text"
+      name="name"
+      class="cform__input"
+      placeholder="Ваше имя *"
+      required
+      autocomplete="name"
+    />
+  </div>
+
+  <div class="cform__field">
+    <input
+      type="tel"
+      name="phone"
+      class="cform__input cform__input--phone"
+      placeholder="+7 (___) ___-__-__ *"
+      required
+      inputmode="tel"
+      autocomplete="tel"
+    />
+  </div>
+
+  <label class="cform__consent">
+    <input type="checkbox" name="consent" class="cform__checkbox" required />
+    <span class="cform__checkbox-box" aria-hidden="true">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+        <path d="M20 6 9 17l-5-5"/>
+      </svg>
+    </span>
+    <span class="cform__consent-text">
+      Даю согласие на обработку своих персональных данных.
+      <a href="/privacy/" target="_blank" rel="noopener">Ознакомиться с политикой конфиденциальности</a>
+    </span>
+  </label>
+
+  <button type="submit" class="cform__submit">Отправить</button>
+
+  <div class="cform__result" role="status" aria-live="polite"></div>
+</form>
+
+<style is:global>
+  /* ================= ОБЩИЕ СТИЛИ ФОРМ ================= */
+  .cform {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .cform__field {
+    position: relative;
+  }
+  .cform__input {
+    width: 100%;
+    height: 58px;
+    padding: 0 22px;
+    border: 1.5px solid #e0e5ec;
+    background: #fff;
+    color: #2c3e50;
+    font-size: 15px;
+    font-family: 'Montserrat', sans-serif;
+    outline: none;
+    border-radius: 10px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .cform__input::placeholder {
+    color: #9ca6b0;
+  }
+  .cform__input:focus {
+    border-color: #a0b9e4;
+    box-shadow: 0 0 0 3px rgba(160, 185, 228, 0.18);
+  }
+  .cform__input.is-error {
+    border-color: #e57373;
+    box-shadow: 0 0 0 3px rgba(229, 115, 115, 0.15);
+  }
+
+  .cform__consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+    margin-top: 4px;
+  }
+  .cform__checkbox {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .cform__checkbox-box {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid #b5bdc7;
+    background: #fff;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    transition: background .2s ease, border-color .2s ease;
+    margin-top: 2px;
+  }
+  .cform__checkbox-box svg {
+    opacity: 0;
+    transition: opacity .15s ease;
+  }
+  .cform__checkbox:checked + .cform__checkbox-box {
+    background: #a0b9e4;
+    border-color: #a0b9e4;
+  }
+  .cform__checkbox:checked + .cform__checkbox-box svg {
+    opacity: 1;
+  }
+  .cform__checkbox:focus-visible + .cform__checkbox-box {
+    box-shadow: 0 0 0 2px #a0b9e4;
+  }
+  .cform__consent.is-error .cform__checkbox-box {
+    border-color: #e57373;
+  }
+  .cform__consent-text {
+    color: #5a6b7a;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .cform__consent-text a {
+    color: #5a6b7a;
+    text-decoration: underline;
+    transition: color .2s ease;
+  }
+  .cform__consent-text a:hover {
+    color: #a0b9e4;
+  }
+
+  .cform__submit {
+    margin-top: 8px;
+    height: 58px;
+    padding: 0 30px;
+    border: none;
+    border-radius: 10px;
+    background: #a0b9e4;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-family: 'Montserrat', sans-serif;
+    cursor: pointer;
+    transition: background .25s ease;
+  }
+  .cform__submit:hover:not(:disabled) {
+    background: #8ba7d6;
+  }
+  .cform__submit:disabled {
+    opacity: .6;
+    cursor: default;
+  }
+
+  .cform__result {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 18px;
+  }
+  .cform__result.is-success { color: #2e7d32; }
+  .cform__result.is-error { color: #c62828; }
+
+  /* ============ МОБИЛЬНЫЙ ============ */
+  @media (max-width: 768px) {
+    .cform__input { height: 54px; font-size: 15px; }
+    .cform__submit { height: 54px; }
+  }
+</style>

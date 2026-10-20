@@ -1,0 +1,301 @@
+---
+interface CaseItem {
+  before: string;
+  after: string;
+  description: string;
+  services: { title: string; href: string }[];
+  specialists: { name: string; href: string }[];
+}
+
+interface Props {
+  title?: string;
+  cases: CaseItem[];
+}
+
+const { title = 'До и после', cases } = Astro.props;
+---
+
+<section class="ba" data-ba>
+  <div class="ba__container">
+    {title && (
+      <h2 class="ba__title">{title}</h2>
+    )}
+
+    <div class="ba__slider swiper">
+      <div class="swiper-wrapper">
+        {cases.map((c) => (
+          <div class="swiper-slide ba__slide">
+            <article class="ba__card">
+              <!-- Фото До/После -->
+              <div class="ba__images">
+                <img src={c.before} alt="До" loading="lazy" />
+                <img src={c.after} alt="После" loading="lazy" />
+              </div>
+
+              <!-- Информация -->
+              <div class="ba__info">
+                <div class="ba__desc">{c.description}</div>
+                
+                <div class="ba__meta-row">
+                  <span class="ba__meta-label">Оказываемая услуга</span> 
+                  <span class="ba__meta-sep">–</span>
+                  <span class="ba__meta-links">
+                    {c.services.map((s, i) => (
+                      <span>
+                        <a href={s.href}>{s.title}</a>{i !== c.services.length - 1 ? ', ' : ''}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+                
+                <div class="ba__meta-row">
+                  <span class="ba__meta-label">Специалисты</span> 
+                  <span class="ba__meta-sep">–</span>
+                  <span class="ba__meta-links">
+                    {c.specialists.map((s, i) => (
+                      <span>
+                        <a href={s.href}>{s.name}</a>{i !== c.specialists.length - 1 ? ', ' : ''}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+              </div>
+            </article>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="ba__controls">
+      <button type="button" class="ba__arrow ba__arrow--prev" aria-label="Назад">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+      </button>
+      <div class="ba__progress">
+        <div class="ba__progress-bar"></div>
+      </div>
+      <button type="button" class="ba__arrow ba__arrow--next" aria-label="Вперёд">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /* ================= СЕКЦИЯ ================= */
+  .ba {
+    padding: 70px 0 80px;
+    background: #fff;
+  }
+  .ba__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .ba__title {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  /* ================= СЛАЙДЕР ================= */
+  .ba__slider {
+    overflow: hidden;
+    padding-bottom: 10px; 
+  }
+  .ba__slide {
+    height: auto;
+  }
+
+  /* ================= КАРТОЧКА ================= */
+  .ba__card {
+    display: flex;
+    flex-direction: column;
+    background: #f7f9fc;
+    border: 1px solid #ececec;
+    height: 100%;
+  }
+
+  /* Фото До/После */
+  .ba__images {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: #000;
+  }
+  .ba__images img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Текстовая часть */
+  .ba__info {
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+  }
+  .ba__desc {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px;
+    color: #2c3e50;
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+
+  /* Строки с мета-данными */
+  .ba__meta-row {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #5a6b7a;
+  }
+  .ba__meta-label {
+    font-weight: 700;
+    color: #2c3e50;
+  }
+  .ba__meta-sep {
+    margin: 0 6px;
+  }
+  .ba__meta-links a {
+    color: #5a6b7a;
+    text-decoration: none;
+    border-bottom: 1px solid #5a6b7a;
+    transition: color .2s ease, border-color .2s ease;
+  }
+  .ba__meta-links a:hover {
+    color: #a0b9e4;
+    border-color: #a0b9e4;
+  }
+
+  /* ================= КОНТРОЛЫ ================= */
+  .ba__controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 40px;
+  }
+  .ba__arrow {
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: transparent;
+    color: #a0b9e4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    transition: color .2s ease, opacity .2s ease;
+  }
+  .ba__arrow:hover { color: #7f9cd6; }
+  .ba__arrow.swiper-button-disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .ba__progress {
+    position: relative;
+    height: 2px;
+    flex: 1;
+    background: #e8e2d8;
+    overflow: hidden;
+    border-radius: 1px;
+  }
+  .ba__progress-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 0;
+    background: #2c3e50;
+    transition: left .35s ease, width .35s ease;
+  }
+
+  /* ================= МОБИЛЬНЫЙ ================= */
+  @media (max-width: 768px) {
+    .ba {
+      padding: 40px 0 50px;
+    }
+    .ba__container {
+      padding: 0 24px;
+    }
+    .ba__title {
+      margin-bottom: 24px;
+    }
+    .ba__info {
+      padding: 20px;
+      gap: 12px;
+    }
+    .ba__desc {
+      font-size: 14px;
+    }
+    .ba__meta-row {
+      font-size: 13px;
+    }
+    .ba__controls {
+      margin-top: 26px;
+      gap: 12px;
+    }
+    .ba__arrow {
+      width: 32px;
+      height: 32px;
+    }
+  }
+</style>
+
+<script>
+  function initBeforeAfter() {
+    document.querySelectorAll('[data-ba]').forEach((root) => {
+      const sliderEl = root.querySelector('.ba__slider');
+      if (!sliderEl || typeof window.Swiper === 'undefined') return;
+
+      const prevBtn = root.querySelector('.ba__arrow--prev');
+      const nextBtn = root.querySelector('.ba__arrow--next');
+      const barEl = root.querySelector('.ba__progress-bar');
+
+      const swiper = new window.Swiper(sliderEl, {
+        slidesPerView: 1,
+        spaceBetween: 24,
+        speed: 600,
+        grabCursor: true,
+        watchOverflow: true,
+        navigation: { prevEl: prevBtn, nextEl: nextBtn },
+        breakpoints: {
+          1024: { slidesPerView: 2, spaceBetween: 30 },
+        },
+        on: {
+          init(sw) { updateProgress(sw); },
+          slideChange(sw) { updateProgress(sw); },
+          resize(sw) { updateProgress(sw); },
+        },
+      });
+
+      function updateProgress(sw) {
+        if (!barEl) return;
+        const spv = Number(sw.params.slidesPerView) || 1;
+        const total = sw.slides.length;
+        const maxIndex = Math.max(1, total - spv);
+        const pos = Math.min(sw.realIndex, maxIndex);
+        
+        const width = (spv / total) * 100;
+        const left = (pos / total) * 100;
+        
+        barEl.style.width = width + '%';
+        barEl.style.left = left + '%';
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBeforeAfter);
+  } else {
+    initBeforeAfter();
+  }
+</script>

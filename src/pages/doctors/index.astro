@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import SpecialistsGrid from '../../components/SpecialistsGrid.astro';
+import { allDoctors } from '../../data/doctors';
+---
+
+<Layout
+  title="Специалисты — Клиника «Молекула» в Курске"
+  description="Ведущие специалисты клиники косметологии «Молекула» в Курске: врачи-косметологи, дерматологи, трихологи."
+>
+  <PageHero
+    title="Специалисты косметологии «Молекула»"
+    image="/images/page-hero/specialists.jpg"
+  />
+
+  <SpecialistsGrid doctors={allDoctors} />
+</Layout>

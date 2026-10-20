@@ -1,0 +1,125 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import BlogGrid from '../../components/BlogGrid.astro';
+
+// ============================================================
+// ДАННЫЕ ДЛЯ БЛОГА — тут редактируешь свои статьи
+// ============================================================
+const posts = [
+  {
+    title: 'Медицинский массаж. Не просто расслабление, а здоровье и красота тела',
+    excerpt: 'Медицинский массаж — это не только приятная процедура, но и мощный инструмент для восстановления и поддержания здоровья тела.',
+    image: '/images/blog/1.jpg',
+    date: '27.09.2026',
+    category: 'massage',
+    href: '/blog/medical-massage/',
+    linkText: 'Читать далее',
+  },
+  {
+    title: 'Как избавиться от носогубных складок? Рекомендации косметологов',
+    excerpt: 'Носогубные складки — одна из главных эстетических проблем. Рассказываем, как современная косметология помогает их устранить.',
+    image: '/images/blog/2.jpg',
+    date: '18.08.2026',
+    category: 'care',
+    href: '/blog/nasolabial-folds/',
+    linkText: 'Читать далее',
+  },
+  {
+    title: 'Инъекционная коррекция формы носа — альтернатива ринопластике?',
+    excerpt: 'Современная косметология предлагает нехирургическую альтернативу ринопластике — инъекционную коррекцию формы носа.',
+    image: '/images/blog/3.jpg',
+    date: '09.07.2026',
+    category: 'injection',
+    href: '/blog/nose-correction/',
+    linkText: 'Читать далее',
+  },
+  {
+    title: 'Классический, пластифицирующий, лимфодренажный массаж лица и тела',
+    excerpt: 'Разбираемся в видах массажа и их влиянии на здоровье и внешний вид.',
+    image: '/images/blog/4.jpg',
+    date: '21.05.2026',
+    category: 'massage',
+    href: '/blog/types-of-massage/',
+    linkText: 'Читать далее',
+  },
+  {
+    title: 'Парафинотерапия лица и рук. Что она даёт?',
+    excerpt: 'Парафинотерапия — популярная процедура для увлажнения и омоложения кожи. Рассказываем о её преимуществах.',
+    image: '/images/blog/5.jpg',
+    date: '03.04.2026',
+    category: 'care',
+    href: '/blog/paraffin/',
+    linkText: 'Читать далее',
+  },
+  {
+    title: 'Коррекция пятен и темных кругов под глазами',
+    excerpt: 'Тёмные круги и пигментные пятна — частая проблема. Разбираем современные методы коррекции.',
+    image: '/images/blog/6.jpg',
+    date: '14.02.2026',
+    category: 'care',
+    href: '/blog/dark-circles/',
+    linkText: 'Читать далее',
+  },
+];
+
+const categories = [
+  { value: 'all', label: 'Все статьи' },
+  { value: 'care', label: 'Уход за кожей' },
+  { value: 'injection', label: 'Инъекции' },
+  { value: 'massage', label: 'Массаж' },
+  { value: 'laser', label: 'Лазерные процедуры' },
+];
+
+const intro = 'Статьи для пациентов по современной аппаратной, инъекционной и эстетической косметологии от специалистов косметологической клиники «Молекула».';
+---
+
+<Layout
+  title="Полезные статьи — Клиника «Молекула» в Курске"
+  description="Статьи о косметологии от специалистов клиники «Молекула»: уход за кожей, инъекции, аппаратные процедуры, лазерная эпиляция и другое."
+>
+  <PageHero
+    title="Полезные статьи"
+    image="/images/page-hero/blog.jpg"
+  />
+
+  <section class="blog-page">
+    <div class="blog-page__container">
+      <p class="blog-page__intro">{intro}</p>
+      <BlogGrid posts={posts} categories={categories} />
+    </div>
+  </section>
+</Layout>
+
+<style is:global>
+  .blog-page {
+    padding: 50px 0 80px;
+    background: #fff;
+  }
+  .blog-page__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .blog-page__intro {
+    color: #5a6b7a;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0 0 40px;
+    max-width: 820px;
+  }
+
+  @media (max-width: 768px) {
+    .blog-page {
+      padding: 30px 0 50px;
+    }
+    .blog-page__container {
+      padding: 0 24px;
+    }
+    .blog-page__intro {
+      font-size: 14px;
+      margin-bottom: 26px;
+    }
+  }
+</style>

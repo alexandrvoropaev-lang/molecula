@@ -1,0 +1,253 @@
+---
+interface PriceItem {
+  title: string;
+  columns: string[];
+  rows: string[][];
+}
+
+interface Props {
+  items: PriceItem[];
+  alwaysOpen?: boolean;
+}
+
+const { items, alwaysOpen = false } = Astro.props;
+---
+
+<section class="price">
+  <div class="price__container">
+    {items.map((item, idx) => (
+      <div class:list={['price__item', { 'is-open': alwaysOpen }]} data-price-item>
+        {!alwaysOpen && (
+          <div class="price__toggle" data-price-toggle>
+            <div class="price__title">{item.title}</div>
+            <div class="price__toggle-text" data-toggle-text>Развернуть</div>
+          </div>
+        )}
+
+        <div class:list={['price__content', { 'is-open-content': alwaysOpen }]} data-price-content>
+          <div class="price__content-inner">
+            <div class="price__table-wrap">
+              {alwaysOpen && <h3 class="price__table-title">{item.title}</h3>}
+              <table class="price__table">
+                <!-- ... таблица без изменений ... -->
+                <thead>
+                  <tr>
+                    {item.columns.map((c) => (
+                      <th set:html={c} />
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {item.rows.map((row) => (
+                    <tr>
+                      {row.map((cell) => (
+                        <td set:html={cell} />
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style is:global>
+  /* ================= СЕКЦИЯ ================= */
+  .price {
+    padding: 50px 0 80px;
+    background: #fff;
+  }
+  .price__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  /* ================= ЭЛЕМЕНТ ================= */
+  .price__item {
+    margin-bottom: 14px;
+  }
+
+  /* ================= ТОГГЛ ================= */
+  .price__toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 36px 60px;
+    background: #fff;
+    border-radius: 8px 60px 8px 60px;
+    box-shadow: 0 10px 30px rgba(208, 208, 208, 0.45);
+    cursor: pointer;
+    user-select: none;
+    transition: box-shadow .25s ease, transform .25s ease;
+  }
+  .price__toggle:hover {
+    box-shadow: 0 14px 38px rgba(180, 185, 195, 0.5);
+  }
+  .price__title {
+    color: #4b4b4b;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 24px;
+    line-height: 1.2;
+    font-weight: 700;
+    flex: 1 1 auto;
+  }
+  .price__toggle-text {
+    flex-shrink: 0;
+    color: #8b8b8b;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    transition: color .2s ease;
+  }
+  .price__item.is-open .price__toggle-text {
+    color: #a0b9e4;
+  }
+
+  /* ================= КОНТЕНТ ================= */
+  .price__content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .45s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .price__item.is-open .price__content {
+    grid-template-rows: 1fr;
+  }
+  .price__content-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+  .price__table-wrap {
+    padding: 30px 0 10px;
+    overflow-x: auto;
+  }
+
+  /* ================= ТАБЛИЦА ================= */
+  .price__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .price__table thead th {
+    background: rgba(160, 185, 228, 0.16);
+    padding: 16px 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #2c3e50;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .price__table thead th:first-child {
+    border-radius: 10px 0 0 0;
+  }
+  .price__table thead th:last-child {
+    border-radius: 0 10px 0 0;
+  }
+.price__table tbody td {
+    padding: 16px 12px;
+    font-size: 16px;
+    color: #4b4b4b;
+    text-align: center;
+    line-height: 1.5;
+    border-bottom: 1px solid #eef1f4;
+    vertical-align: middle;
+  }
+  .price__table tbody tr:nth-child(2n) td {
+    background: #f7f9fc;
+  }
+  .price__table tbody td:last-child {
+    white-space: nowrap;
+    font-weight: 600;
+    color: #2c3e50;
+  }
+
+  /* Ячейки-заголовки секций внутри таблицы */
+  .price__table tbody td strong {
+    font-weight: 700;
+    color: #2c3e50;
+  }
+  .is-open-content { grid-template-rows: 1fr !important; }
+  .price__table-title { font-size: 24px; margin-bottom: 20px; font-family: 'Montserrat'; font-weight: 500; }
+
+  /* ================= ПЛАНШЕТ ================= */
+  @media (max-width: 1024px) {
+    .price__toggle {
+      padding: 26px 40px;
+      border-radius: 6px 44px 6px 44px;
+    }
+    .price__title { font-size: 18px; }
+    .price__table tbody td { font-size: 13px; padding: 10px 8px; }
+    .price__table thead th { font-size: 12px; padding: 10px 8px; }
+  }
+
+  /* ================= МОБИЛЬНЫЙ ================= */
+  @media (max-width: 768px) {
+    .price {
+      padding: 30px 0 50px;
+    }
+    .price__container {
+      padding: 0 16px;
+    }
+    .price__item {
+      margin-bottom: 10px;
+    }
+    .price__toggle {
+      padding: 20px 22px;
+      border-radius: 4px 30px 4px 30px;
+      gap: 14px;
+    }
+    .price__title {
+      font-size: 14px;
+      line-height: 1.25;
+    }
+    .price__toggle-text {
+      display: none;
+    }
+    .price__table-wrap {
+      padding: 20px 0 4px;
+      margin: 0 -16px;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    /* Скрываем первую колонку (номенклатура) */
+    .price__table thead th:nth-child(1),
+    .price__table tbody td:nth-child(1) {
+      display: none;
+    }
+    .price__table thead th {
+      font-size: 11px;
+      padding: 8px 6px;
+    }
+    .price__table tbody td {
+      font-size: 12px;
+      padding: 8px 6px;
+    }
+  }
+</style>
+
+<script>
+  function initPriceList() {
+    document.querySelectorAll('[data-price-item]').forEach((item) => {
+      const toggle = item.querySelector('[data-price-toggle]');
+      const textEl = item.querySelector('[data-toggle-text]');
+
+      toggle.addEventListener('click', () => {
+        const isOpen = item.classList.toggle('is-open');
+        if (textEl) textEl.textContent = isOpen ? 'Свернуть' : 'Развернуть';
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPriceList);
+  } else {
+    initPriceList();
+  }
+</script>

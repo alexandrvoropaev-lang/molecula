@@ -1,0 +1,426 @@
+---
+interface EquipmentItem {
+  id?: string;
+  title: string;
+  text: string;
+  image: string;
+  href: string;
+}
+
+interface Props {
+  items?: EquipmentItem[];
+  title?: string;
+  intro?: string;
+}
+
+// Дефолтный список для главной страницы
+const defaultItems: EquipmentItem[] = [
+  {
+    title: 'Harmony XL',
+    text: 'Инновационная многофункциональная система, объединившая сразу пять передовых технологий, каждая из которых обеспечивает высокую эффективность и безопасность процедур.',
+    image: '/images/equipment/eq-1.jpg',
+    href: '/oborudovanie/harmony-xl/',
+  },
+  {
+    title: 'Scarlet RF S',
+    text: 'Медицинский косметологический аппарат Scarlet RF S — первое в мире фракционное микроигольчатое радиочастотное устройство, стимулирующее регенерацию кожи.',
+    image: '/images/equipment/eq-2.jpg',
+    href: '/oborudovanie/scarlet-rf-s/',
+  },
+  {
+    title: 'INUS',
+    text: 'Микроигольчатый RF-лифтинг для выраженного эффекта омоложения и устранения рубцов постакне.',
+    image: '/images/equipment/eq-3.jpg',
+    href: '/oborudovanie/inus/',
+  },
+  {
+    title: 'Ultraformer',
+    text: 'SMAS-лифтинг без операции. Подтяжка овала лица и коррекция второго подбородка.',
+    image: '/images/equipment/eq-4.jpg',
+    href: '/oborudovanie/ultraformer/',
+  },
+];
+
+const { 
+  items = defaultItems, 
+  title = 'Мы используем',
+  intro = 'Наша косметологическая практика неизменно ориентирована на передовые технологии и оснащена самым современным оборудованием.'
+} = Astro.props;
+
+const total = items.length;
+---
+
+<section class="equipment" x-data="{ active: 0, paused: false }">
+  <div class="equipment__container">
+    <h2 class="equipment__title">{title}</h2>
+    <p class="equipment__intro">{intro}</p>
+  </div>
+
+  <div class="equipment__slider swiper">
+    <div class="swiper-wrapper">
+      {items.map((item) => (
+        <div class="swiper-slide">
+          <article class="equipment__card">
+            <div class="equipment__card-text">
+              <h3 class="equipment__card-title">{item.title}</h3>
+              <p class="equipment__card-desc">{item.text}</p>
+              <a href={item.href} class="equipment__card-link">
+                <span class="equipment__plus">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </span>
+                <span>Подробнее</span>
+              </a>
+            </div>
+            <div class="equipment__card-image">
+              <img src={item.image} alt={item.title} loading="lazy" />
+            </div>
+          </article>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="equipment__controls">
+    <span class="equipment__current">01</span>
+    <span class="equipment__sep">/</span>
+    <span class="equipment__total">0{total}</span>
+    <div class="equipment__progress">
+      <div class="equipment__progress-bar"></div>
+    </div>
+    <button type="button" class="equipment__toggle" aria-label="Воспроизвести" data-state="paused">
+      <svg class="equipment__icon-pause" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="6" y="5" width="4" height="14" rx="1"/>
+        <rect x="14" y="5" width="4" height="14" rx="1"/>
+      </svg>
+      <svg class="equipment__icon-play" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M8 5v14l11-7z"/>
+      </svg>
+    </button>
+  </div>
+</section>
+
+<style is:global>
+  /* ================= СЕКЦИЯ ================= */
+  .equipment {
+    padding: 70px 0 80px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .equipment__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .equipment__title {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .equipment__intro {
+    text-align: center;
+    color: #5a6b7a;
+    font-size: 16px;
+    line-height: 1.55;
+    max-width: 620px;
+    margin: 0 auto 50px;
+  }
+
+  /* ================= СЛАЙДЕР ================= */
+  .equipment__slider {
+    overflow: visible;
+    padding-left: max(40px, calc((100vw - 1200px) / 2 + 40px));
+    padding-right: 40px;
+  }
+  .equipment__slider .swiper-slide {
+    height: auto;
+  }
+
+  /* ================= КАРТОЧКА (ФОН) ================= */
+  .equipment__card {
+    position: relative;
+    background: #f5f0eb;
+    border-radius: 26px;
+    overflow: hidden;
+    min-height: 400px;
+    height: 100%;
+    display: flex;
+    align-items: stretch;
+  }
+  
+  /* Картинка на фоне */
+  .equipment__card-image {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .equipment__card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+    display: block;
+  }
+
+  /* Текст поверх картинки */
+  .equipment__card-text {
+    position: relative;
+    z-index: 1;
+    max-width: 58%;
+    padding: 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    background: linear-gradient(
+      90deg,
+      rgba(245, 240, 235, 0.98) 0%,
+      rgba(245, 240, 235, 0.95) 55%,
+      rgba(245, 240, 235, 0.65) 75%,
+      rgba(245, 240, 235, 0) 100%
+    );
+  }
+
+  .equipment__card-title {
+    font-family: 'Philosopher', serif;
+    font-weight: 400;
+    color: #2c3e50;
+    font-size: 30px;
+    line-height: 1.15;
+    margin: 0;
+  }
+  .equipment__card-desc {
+    color: #5a6b7a;
+    font-size: 15px;
+    line-height: 1.55;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .equipment__card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: #a0b9e4;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: color .2s ease;
+    align-self: flex-start;
+  }
+  .equipment__card-link:hover { color: #7f9cd6; }
+  .equipment__plus {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #a0b9e4;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform .25s ease, background .2s ease;
+  }
+  .equipment__card-link:hover .equipment__plus {
+    transform: rotate(90deg);
+    background: #7f9cd6;
+  }
+
+  /* ================= ПАГИНАЦИЯ ================= */
+  .equipment__controls {
+    max-width: 1200px;
+    margin: 44px auto 0;
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #2c3e50;
+    font-size: 16px;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .equipment__current { font-weight: 700; }
+  .equipment__sep { opacity: .4; }
+  .equipment__total { opacity: .5; }
+  .equipment__progress {
+    margin-left: 30px;
+    width: 180px;
+    height: 3px;
+    background: rgba(44, 62, 80, .15);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .equipment__progress-bar {
+    height: 100%;
+    width: 25%;
+    background: #2c3e50;
+    transition: width .45s ease;
+  }
+  .equipment__toggle {
+    margin-left: 18px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(44, 62, 80, .25);
+    background: transparent;
+    color: #2c3e50;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color .2s ease, background .2s ease;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  .equipment__toggle:hover {
+    border-color: #2c3e50;
+    background: rgba(44, 62, 80, .06);
+  }
+  .equipment__toggle .equipment__icon-play { display: none; }
+  .equipment__toggle[data-state="paused"] .equipment__icon-pause { display: none; }
+  .equipment__toggle[data-state="paused"] .equipment__icon-play { display: block; }
+
+  /* ================= ПЛАНШЕТ ================= */
+  @media (max-width: 1024px) {
+    .equipment__card {
+      min-height: 340px;
+    }
+    .equipment__card-text {
+      padding: 34px;
+      max-width: 62%;
+    }
+    .equipment__card-title { font-size: 24px; }
+    .equipment__card-desc { font-size: 14px; -webkit-line-clamp: 5; }
+    .equipment__slider {
+      padding-left: 40px;
+    }
+  }
+
+  /* ================= МОБИЛЬНЫЙ (возвращаем картинку наверх) ================= */
+  @media (max-width: 768px) {
+    .equipment {
+      padding: 40px 0 60px;
+    }
+    .equipment__container {
+      padding: 0 24px;
+    }
+    .equipment__intro {
+      font-size: 14px;
+      margin-bottom: 30px;
+    }
+    .equipment__slider {
+      padding-left: 24px;
+      padding-right: 24px;
+    }
+    
+    .equipment__card {
+      flex-direction: column;
+      background: transparent;
+      border-radius: 0;
+      min-height: auto;
+      overflow: visible;
+      gap: 0;
+    }
+    .equipment__card-image {
+      position: static;
+      order: -1;
+      background: #f5f0eb;
+      border-radius: 20px;
+      padding: 30px 20px;
+      margin-bottom: 22px;
+      min-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .equipment__card-image img {
+      max-height: 240px;
+      max-width: 100%;
+      object-fit: contain;
+    }
+    .equipment__card-text {
+      position: static;
+      background: none;
+      padding: 0;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .equipment__card-title { font-size: 22px; }
+    .equipment__card-desc { font-size: 14px; -webkit-line-clamp: 5; }
+    .equipment__card-link { font-size: 12px; align-self: flex-start; }
+    .equipment__plus { width: 36px; height: 36px; }
+    
+    .equipment__controls {
+      padding: 0 24px;
+      margin-top: 30px;
+      font-size: 14px;
+      justify-content: center;
+    }
+    .equipment__progress { margin-left: 16px; width: 110px; }
+    .equipment__toggle { margin-left: 12px; width: 30px; height: 30px; }
+  }
+</style>
+
+<script>
+  function initEquipment() {
+    const el = document.querySelector('.equipment__slider');
+    if (!el || typeof window.Swiper === 'undefined') return;
+
+    const root = el.closest('.equipment');
+    const currentEl = root.querySelector('.equipment__current');
+    const totalEl = root.querySelector('.equipment__total');
+    const barEl = root.querySelector('.equipment__progress-bar');
+    const toggleBtn = root.querySelector('.equipment__toggle');
+    const total = el.querySelectorAll('.swiper-slide').length;
+
+    const swiper = new window.Swiper(el, {
+      slidesPerView: 1,
+      spaceBetween: 24,
+      speed: 700,
+      grabCursor: true,
+      autoplay: { delay: 7000, disableOnInteraction: false, enabled: false },
+      breakpoints: {
+        768: { slidesPerView: 1, spaceBetween: 24 },
+        1024: { slidesPerView: 2, spaceBetween: 26 },
+      },
+      on: {
+        init(sw) { update(sw.realIndex); },
+        slideChange(sw) { update(sw.realIndex); },
+      },
+    });
+
+    function update(i) {
+      const sw = el.swiper;
+      const spv = Math.round(Number(sw.params.slidesPerView)) || 1;
+      const current = Math.min(i + spv, total);
+      if (currentEl) currentEl.textContent = String(current).padStart(2, '0');
+      if (barEl) barEl.style.width = (current / total) * 100 + '%';
+    }
+
+    if (toggleBtn && swiper.autoplay) {
+      toggleBtn.addEventListener('click', () => {
+        const isPaused = toggleBtn.dataset.state === 'paused';
+        if (isPaused) {
+          swiper.autoplay.start();
+          toggleBtn.dataset.state = 'play';
+          toggleBtn.setAttribute('aria-label', 'Пауза');
+        } else {
+          swiper.autoplay.stop();
+          toggleBtn.dataset.state = 'paused';
+          toggleBtn.setAttribute('aria-label', 'Воспроизвести');
+        }
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initEquipment);
+  } else {
+    initEquipment();
+  }
+</script>

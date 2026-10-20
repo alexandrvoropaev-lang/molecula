@@ -1,0 +1,170 @@
+@import "tailwindcss";
+html {
+  overflow-x: clip;
+  max-width: 100vw;
+}
+body {
+  overflow-x: clip;
+}
+:root {
+  --container-width: 1200px;
+}
+/* ================= БАЗОВЫЕ СТИЛИ ЗАГОЛОВКОВ ================= */
+h1, h2, h3, h4 {
+  font-family: 'Philosopher', serif;
+  font-weight: 400;
+  color: #2c3e50;
+  line-height: 1.15;
+  margin: 0;
+}
+
+h1 {
+  font-size: 46px;
+  margin-bottom: 24px;
+}
+
+h2 {
+  font-size: 40px;
+  margin-bottom: 20px;
+}
+
+h3 {
+  font-size: 28px;
+  margin-bottom: 14px;
+}
+
+h4 {
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+/* Убираем внешние отступы у первого/последнего */
+h1:first-child, h2:first-child, h3:first-child, h4:first-child {
+  margin-top: 0;
+}
+
+/* Адаптив */
+@media (max-width: 1024px) {
+  h1 { font-size: 36px; }
+  h2 { font-size: 34px; }
+  h3 { font-size: 24px; }
+  h4 { font-size: 20px; }
+}
+
+@media (max-width: 768px) {
+  h1 { font-size: 30px; margin-bottom: 18px; }
+  h2 { font-size: 26px; margin-bottom: 16px; }
+  h3 { font-size: 22px; margin-bottom: 12px; }
+  h4 { font-size: 18px; }
+}
+
+/* ================= АНИМАЦИИ ПРИ СКРОЛЛЕ ================= */
+.reveal {
+  /* Временно отключено для отладки */
+}
+.reveal.is-visible {
+  /* Временно отключено */
+}
+
+/* ================= ДЛИННЫЕ ТЕКСТЫ ================= */
+.text-long {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #5a6b7a;
+}
+
+@media (min-width: 768px) {
+  .text-long {
+    font-size: 17px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .text-long {
+    font-size: 19px;
+  }
+}
+
+hr {
+    height: 20px;
+    margin: 30px auto;
+    width: 70%;
+    background-image: radial-gradient(farthest-side at 50% -50%, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0));
+    position: relative;
+    border: none;
+    opacity: 0.4;
+}
+hr:before {
+    height: 1px;
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    background-image: linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.75) 50%, rgba(0, 0, 0, 0));
+}
+mark {
+    background-color: #fef08a !important;
+    color: #1f2937 !important;
+    padding: 0 2px !important;
+    border-radius: 3px !important;
+}
+/* ================= ЯДЕРНЫЙ ФИКС PAGEFIND UI ================= */
+
+/* 1. Делаем обертку кнопки невидимой, чтобы работала наша верстка */
+pagefind-modal-trigger.custom-search-wrap {
+  all: unset !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer !important;
+}
+
+/* 2. Стилизуем саму модалку (центр, белый фон, тень) */
+dialog {
+  margin: auto !important;
+  padding: 30px 40px !important;
+  background: #ffffff !important;
+  border-radius: 16px !important;
+  width: calc(100% - 32px) !important;
+  max-width: 640px !important;
+  box-shadow: 0 20px 60px rgba(44, 62, 80, 0.3) !important;
+  border: none !important;
+  outline: none !important;
+}
+dialog::backdrop {
+  background: rgba(44, 62, 80, 0.6) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+/* 3. Убиваем гигантскую лупу внутри модалки */
+.pagefind-ui svg,
+.pagefind-ui__search-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+  max-width: 20px !important;
+  max-height: 20px !important;
+}
+
+/* 4. Красивый инпут ввода */
+.pagefind-ui__search-input {
+  font-family: 'Montserrat', sans-serif !important;
+  font-size: 16px !important;
+  height: 52px !important;
+  padding: 10px 16px 10px 48px !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+.pagefind-ui__search-input:focus {
+  border-color: #a0b9e4 !important;
+  outline: none !important;
+}
+
+/* 5. Прячем надписи внизу (Start typing to search, Esc, Navigate) */
+.pagefind-ui__message,
+.pagefind-ui kbd,
+.pagefind-ui__search-clear,
+.pagefind-ui .pagefind-ui__key {
+  display: none !important;
+}
+

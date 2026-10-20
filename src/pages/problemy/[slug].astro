@@ -1,0 +1,337 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ServicesSlider from '../../components/ServicesSlider.astro';
+import OnlineBooking from '../../components/OnlineBooking.astro';
+import { diseases } from '../../data/diseases';
+import { allServices } from '../../data/services';
+
+export function getStaticPaths() {
+  return diseases.map((disease) => ({
+    params: { slug: disease.slug },
+    props: { disease },
+  }));
+}
+
+const { disease } = Astro.props;
+const relatedServices = allServices.filter((s) => s.diseases?.includes(disease.slug));
+---
+
+<Layout
+  title={`${disease.title} — Клиника «Молекула» в Курске`}
+  description={`Лечение ${disease.title.toLowerCase()} в клинике «Молекула». Индивидуальный подход и эффективные процедуры.`}
+>
+  <PageHero
+    title={disease.title}
+    subtitle={disease.intro}
+    image="/images/page-hero/problems.jpg"
+  />
+
+  <!-- БЛОК: КАК ЛЕЧИТЬ -->
+  <section class="disease-how">
+    <div class="disease-how__container">
+      <div class="disease-how__left">
+        <h2 class="disease-how__title">{disease.howToTreatTitle}</h2>
+      </div>
+      <div class="disease-how__right text-long">
+        <p>{disease.howToTreatText}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- БЛОК: ПРИЧИНЫ И СИМПТОМЫ (СВАЙПЕР) -->
+  <section class="disease-causes" data-causes>
+    <div class="disease-causes__container">
+      <div class="disease-causes__slider swiper">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide">
+            <div class="disease-list">
+              <h2 class="disease-list__title">Причины</h2>
+              <ul class="disease-list__ul">
+                {disease.causes.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <div class="swiper-slide">
+            <div class="disease-list">
+              <h2 class="disease-list__title">Симптомы</h2>
+              <ul class="disease-list__ul">
+                {disease.symptoms.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- БЛОК: УСЛУГИ -->
+  {relatedServices.length > 0 && (
+    <ServicesSlider services={relatedServices} />
+  )}
+
+  <!-- БЛОК: FAQ -->
+  <section class="disease-faq">
+    <div class="disease-faq__container">
+      <div class="disease-faq__left">
+        <h2 class="disease-faq__title">Вопрос — ответ</h2>
+      </div>
+      <div class="disease-faq__right">
+        <div class="d-faq" data-d-faq>
+          {disease.faq.map((item) => (
+            <div class="d-faq__item" data-d-item>
+              <button class="d-faq__head" data-d-head>
+                <span>{item.q}</span>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+              </button>
+              <div class="d-faq__body" data-d-body>
+                <div class="d-faq__content">{item.a}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <OnlineBooking />
+</Layout>
+
+<style is:global>
+  /* ================= БЛОК: КАК ЛЕЧИТЬ ================= */
+  .disease-how {
+    padding: 60px 0 40px;
+    background: #fff;
+  }
+  .disease-how__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+  }
+  .disease-how__title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 32px;
+    color: #2c3e50;
+    margin: 0;
+    line-height: 1.25;
+    max-width: 400px;
+  }
+  .disease-how__right {
+    color: #5a6b7a;
+    font-size: 16px;
+    line-height: 1.6;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  /* ================= БЛОК: ПРИЧИНЫ И СИМПТОМЫ ================= */
+  .disease-causes {
+    padding: 20px 0 60px;
+    background: #fff;
+  }
+  .disease-causes__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .disease-causes__slider {
+    overflow: hidden;
+  }
+  .disease-causes__slider .swiper-slide {
+    height: auto;
+  }
+
+  .disease-list {
+    background: #fdfaf7;
+    border-radius: 20px;
+    padding: 30px;
+    height: 100%;
+  }
+  .disease-list__title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 22px;
+    color: #2c3e50;
+    margin: 0 0 24px;
+  }
+  .disease-list__ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .disease-list__ul li {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    color: #2c3e50;
+    padding: 16px 0;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .disease-list__ul li:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .disease-list__ul li:first-child {
+    padding-top: 0;
+  }
+
+  /* ================= БЛОК: FAQ ================= */
+  .disease-faq {
+    padding: 60px 0 80px;
+    background: #fff;
+  }
+  .disease-faq__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+  .disease-faq__title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 32px;
+    color: #2c3e50;
+    margin: 0;
+  }
+  
+  .d-faq {
+    border-top: 1px solid #e5e7eb;
+  }
+  .d-faq__item {
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .d-faq__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 24px 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 18px;
+    color: #2c3e50;
+  }
+  .d-faq__head svg {
+    flex-shrink: 0;
+    transition: transform .3s ease;
+    color: #8a94a0;
+  }
+  .d-faq__item.is-open .d-faq__head svg {
+    transform: rotate(45deg);
+    color: #a0b9e4;
+  }
+  .d-faq__body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .4s ease;
+  }
+  .d-faq__item.is-open .d-faq__body {
+    grid-template-rows: 1fr;
+  }
+  .d-faq__content {
+    overflow: hidden;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #5a6b7a;
+    padding-right: 40px;
+  }
+  .d-faq__item.is-open .d-faq__content {
+    padding-bottom: 24px;
+  }
+
+  /* ================= АДАПТИВ ================= */
+  @media (max-width: 1024px) {
+    .disease-how__container,
+    .disease-faq__container {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+    .disease-how__title {
+      max-width: 100%;
+    }
+    .disease-faq__container {
+      gap: 20px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .disease-how,
+    .disease-causes,
+    .disease-faq {
+      padding: 30px 0;
+    }
+    .disease-how__container,
+    .disease-causes__container,
+    .disease-faq__container {
+      padding: 0 24px;
+    }
+    .disease-how__title,
+    .disease-faq__title {
+      font-size: 24px;
+    }
+    .disease-list {
+      padding: 24px 20px;
+    }
+    .d-faq__head {
+      font-size: 16px;
+      padding: 20px 0;
+    }
+  }
+</style>
+
+<script>
+  // Swiper для причин/симптомов
+  function initCausesSwiper() {
+    const el = document.querySelector('.disease-causes__slider');
+    if (!el || typeof window.Swiper === 'undefined') return;
+
+    new window.Swiper(el, {
+      slidesPerView: 1.1,
+      spaceBetween: 16,
+      grabCursor: true,
+      breakpoints: {
+        768: {
+          slidesPerView: 2,
+          spaceBetween: 30,
+          allowTouchMove: false, // На десктопе ведёт себя как сетка
+        },
+      },
+    });
+  }
+
+  // FAQ аккордеон
+  function initDiseaseFaq() {
+    document.querySelectorAll('[data-d-head]').forEach(head => {
+      head.addEventListener('click', () => {
+        const item = head.closest('[data-d-item]');
+        item.classList.toggle('is-open');
+      });
+    });
+  }
+
+  function initAll() {
+    initCausesSwiper();
+    initDiseaseFaq();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAll);
+  } else {
+    initAll();
+  }
+</script>

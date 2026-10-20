@@ -1,0 +1,144 @@
+---
+interface NavItem {
+  id: string;
+  label: string;
+}
+
+interface Props {
+  items: NavItem[];
+}
+
+const { items } = Astro.props;
+---
+
+{items.length > 0 && (
+  <nav class="service-nav">
+    <div class="service-nav__container">
+      <ul class="service-nav__list">
+        {items.map(item => (
+          <li>
+            <a href={`#${item.id}`} class="service-nav__link">{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+)}
+
+<style is:global>
+  /* Липкость настраиваем под высоту нижней строки хедера (у нас там h-[80px]) */
+  .service-nav {
+    position: sticky;
+    top: 80px;
+    z-index: 30;
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    /* Учитываем, что на мобильных хедер 72px */
+  }
+  
+  .service-nav__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .service-nav__container::-webkit-scrollbar { display: none; }
+
+  .service-nav__list {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    gap: 30px;
+  }
+
+  .service-nav__link {
+    display: block;
+    padding: 20px 0;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    color: #5a6b7a;
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color .2s ease, border-color .2s ease;
+  }
+  
+  .service-nav__link:hover,
+  .service-nav__link.is-active {
+    color: #a0b9e4;
+    border-color: #a0b9e4;
+  }
+
+  @media (max-width: 768px) {
+    .service-nav { top: 72px; }
+    .service-nav__container { padding: 0 24px; }
+    .service-nav__list { gap: 20px; }
+    .service-nav__link { padding: 16px 0; font-size: 13px; }
+  }
+</style>
+
+<script>
+  function initServiceNavHighlight() {
+    const navLinks = Array.from(document.querySelectorAll('.service-nav__link'));
+    if (!navLinks.length) return;
+
+    const targets = navLinks
+      .map(link => ({ link, el: document.getElementById(link.getAttribute('href').slice(1)) }))
+      .filter(t => t.el);
+
+    if (!targets.length) return;
+
+    const OFFSET = 160; // условная "линия активации" под хедером и липким меню
+    let ticking = false;
+
+    function update() {
+      ticking = false;
+
+      let active = null;
+      let bestAbove = null;
+      let bestBelow = null;
+
+      for (const t of targets) {
+        const rect = t.el.getBoundingClientRect();
+
+        // Блок, под которым сейчас линия — он и активен
+        if (rect.top <= OFFSET && rect.bottom > OFFSET) {
+          active = t;
+          break;
+        }
+
+        if (rect.top <= OFFSET) {
+          bestAbove = t; // последний блок, чей верх уже прошёл линию
+        } else if (!bestBelow) {
+          bestBelow = t; // первый блок, чей верх ещё не дошёл до линии
+        }
+      }
+
+      // Фолбэки: линия в "зазоре" между секциями или выше первой
+      if (!active) active = bestAbove || bestBelow;
+
+      navLinks.forEach(l => l.classList.remove('is-active'));
+      if (active) active.link.classList.add('is-active');
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initServiceNavHighlight);
+  } else {
+    initServiceNavHighlight();
+  }
+</script>

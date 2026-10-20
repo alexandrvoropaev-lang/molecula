@@ -1,0 +1,82 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Services from '../../components/Services.astro';
+import DirectionsGrid from '../../components/DirectionsGrid.astro';
+
+const services = [
+  {
+    title: 'Лазерная косметология',
+    href: '/uslugi/lazernaya-cosmetologia/',
+    text: 'Лазерная косметология – передовые технологии для омоложения, эпиляции и коррекции кожи. Безопасное удаление пигментации, сосудов и нежелательных волос с гарантированным результатом.',
+    image: '/images/uslugi/servise-laser.jpg',
+    tags: [
+      { label: 'Лазерная эпиляция', href: '/uslugi/lazernaya-cosmetologia/epilyacziya/' },
+      { label: 'Фотоомоложение', href: '/uslugi/lazernaya-cosmetologia/fotoomolozhenie/' },
+      { label: 'Карбоновый пилинг', href: '/uslugi/lazernaya-cosmetologia/karbonovyj-piling/' },
+      { label: 'Удаление татуировок', href: '/uslugi/lazernaya-cosmetologia/udalenie-tatuirovok/' },
+      { label: 'Удаление перманентного макияжа', href: '/uslugi/lazernaya-cosmetologia/udalenie-permanentnogo/' },
+      { label: 'Удаление сосудов', href: '/uslugi/lazernaya-cosmetologia/udalenie-melkih-sosudov/' },
+    ],
+  },
+  {
+    title: 'Инъекционная косметология',
+    href: '/uslugi/ineczionnaya-cosmetologia/',
+    text: 'Инъекционная косметология – современные методики омоложения и коррекции возрастных изменений. Безопасные инъекционные процедуры с индивидуальным подходом.',
+    image: '/images/uslugi/bg-inekcionnaya.jpg',
+    tags: [
+      { label: 'Биоревитализация', href: '/uslugi/ineczionnaya-cosmetologia/biorevitalizacia/' },
+      { label: 'Мезотерапия', href: '/uslugi/ineczionnaya-cosmetologia/mezoterapia/' },
+      { label: 'Нитевой лифтинг', href: '/uslugi/nitevoi-lifting/' },
+      { label: 'Контурная пластика губ', href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika-gub/' },
+      { label: 'Коррекция морщин', href: '/uslugi/ineczionnaya-cosmetologia/botox/' },
+      { label: 'Биорепарация', href: '/uslugi/ineczionnaya-cosmetologia/bioreparazia/' },
+      { label: 'PRP-терапия', href: '/uslugi/ineczionnaya-cosmetologia/plazmoterapia/' },
+      { label: 'Лечение гипергидроза', href: '/uslugi/esteticheskaya-cosmetologia/hyperhydrosis/' },
+    ],
+  },
+  {
+    title: 'Аппаратная косметология',
+    href: '/uslugi/apparatnaya-cosmetologia/',
+    text: 'Аппаратная косметология – инновационные технологии для омоложения, коррекции фигуры и решения эстетических проблем. Безоперационные методики с доказанной эффективностью.',
+    image: '/images/uslugi/bg-apparatnaya.jpg',
+    tags: [
+      { label: 'Микроигольчатый RF-лифтинг', href: '/uslugi/apparatnaya-cosmetologia/lifting-inus/' },
+      { label: 'Микротоковая терапия', href: '/uslugi/apparatnaya-cosmetologia/microtoki/' },
+      { label: 'УЗ-чистка лица', href: '/uslugi/apparatnaya-cosmetologia/uz-chistka-liza/' },
+      { label: 'Аппаратный лимфодренаж', href: '/uslugi/apparatnaya-cosmetologia/limfodrenage/' },
+      { label: 'Фототерапия акне', href: '/uslugi/apparatnaya-cosmetologia/fototerapiya-akne/' },
+    ],
+  },
+  {
+    title: 'Эстетическая косметология',
+    href: '/uslugi/esteticheskaya-cosmetologia/',
+    text: 'Эстетическая косметология – современные методы коррекции и омоложения для безупречной кожи. Индивидуальные программы, безопасные технологии и видимый результат.',
+    image: '/images/uslugi/bg-esteticheskaya.jpg',
+    tags: [
+      { label: 'Чистка лица', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/' },
+      { label: 'Химические пилинги', href: '/uslugi/esteticheskaya-cosmetologia/pilingi/' },
+      { label: 'Уходовые процедуры', href: '/uslugi/esteticheskaya-cosmetologia/uhod/' },
+      { label: 'Криотерапия', href: '/uslugi/esteticheskaya-cosmetologia/krioterapia/' },
+      { label: 'Лечение акне', href: '/uslugi/esteticheskaya-cosmetologia/ugrevaya-bolezn/' },
+      { label: 'Мужская косметология', href: '/uslugi/cosmetologia-for-man/' },
+    ],
+  },
+];
+
+const intro = 'В клинике «Молекула» представлен широкий спектр процедур для возвращения коже здорового и естественного вида. Мы используем инновационные методики для омоложения, коррекции возрастных изменений и решения эстетических проблем кожи.';
+---
+
+<Layout
+  title="Услуги — Клиника «Молекула» в Курске"
+  description="Полный спектр косметологических услуг в клинике «Молекула»: лазерная, инъекционная, аппаратная и эстетическая косметология."
+>
+  <PageHero
+    title="Услуги"
+    image="/images/page-hero/uslugi.jpg"
+  />
+
+  <Services intro={intro} items={services} />
+
+
+</Layout>

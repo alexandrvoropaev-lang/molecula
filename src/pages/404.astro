@@ -1,0 +1,142 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Страница не найдена — Клиника «Молекула»"
+  description="Страница не найдена. Вернитесь на главную или воспользуйтесь меню."
+>
+  <section class="page404">
+    <div class="page404__bg"></div>
+
+    <div class="page404__container">
+      <div class="page404__inner">
+        <div class="page404__code">404</div>
+        <p class="page404__text">Такой страницы нет на нашем сайте…</p>
+        <a href="/" class="page404__btn" onclick="if (document.referrer && document.referrer !== '') { event.preventDefault(); history.back(); }">
+          Вернуться назад
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style is:global>
+  .page404 {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #f6f8fb;
+    padding: 100px 24px;
+  }
+
+  /* ================= ФОН ================= */
+  .page404__bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('/images/page-hero/404.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: 0;
+  }
+  /* Если картинки нет — покажется этот градиент */
+  .page404__bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #fdf3ef 0%, #f6f8fb 100%);
+    opacity: 0.4;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* ================= КОНТЕНТ ================= */
+  .page404__container {
+    position: relative;
+    z-index: 2;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+    text-align: center;
+  }
+  .page404__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ================= ЦИФРЫ 404 ================= */
+  .page404__code {
+    font-family: 'Philosopher', serif;
+    font-weight: 400;
+    color: #fff;
+    font-size: clamp(180px, 30vw, 380px);
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+    text-shadow:
+      0 4px 30px rgba(160, 185, 228, 0.35),
+      0 2px 8px rgba(44, 62, 80, 0.08);
+    margin: 0 0 30px;
+    user-select: none;
+  }
+
+  /* ================= ТЕКСТ ================= */
+  .page404__text {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 22px;
+    line-height: 1.4;
+    color: #2c3e50;
+    margin: 0 0 46px;
+    max-width: 560px;
+  }
+
+  /* ================= КНОПКА ================= */
+  .page404__btn {
+    display: inline-block;
+    padding: 18px 46px;
+    background: #a0b9e4;
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .25s ease, transform .2s ease;
+    border: none;
+  }
+  .page404__btn:hover {
+    background: #8ba7d6;
+    transform: translateY(-2px);
+  }
+
+  /* ================= ПЛАНШЕТ ================= */
+  @media (max-width: 1024px) {
+    .page404__text { font-size: 19px; }
+  }
+
+  /* ================= МОБИЛЬНЫЙ ================= */
+  @media (max-width: 768px) {
+    .page404 {
+      padding: 80px 24px;
+      min-height: 80vh;
+    }
+    .page404__code {
+      font-size: clamp(120px, 40vw, 200px);
+      margin-bottom: 22px;
+    }
+    .page404__text {
+      font-size: 16px;
+      margin-bottom: 32px;
+    }
+    .page404__btn {
+      padding: 15px 32px;
+      font-size: 12px;
+    }
+  }
+</style>

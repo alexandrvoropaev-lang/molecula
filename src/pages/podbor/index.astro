@@ -1,0 +1,73 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProblemFilter from '../../components/ProblemFilter.astro';
+import OnlineBooking from '../../components/OnlineBooking.astro';
+import { problems } from '../../data/problems';
+---
+
+<Layout
+  title="Подбор услуг — Клиника «Молекула» в Курске"
+  description="Не знаете, какая процедура вам нужна? Выберите желаемый результат или проблему, и мы подберем подходящие услуги."
+>
+  <PageHero
+    title="Подбор услуг"
+    image="/images/page-hero/problems.jpg"
+  >
+    <!-- Мобильный фильтр -->
+    <div class="mobile-filter-wrap">
+      <p class="mobile-filter-text">Какой результат вы хотите получить?</p>
+      <select class="mobile-filter-select" data-mobile-select>
+        <option value="">Выберите желаемый результат</option>
+        {problems.map(p => (
+          <option value={p.id}>{p.title}</option>
+        ))}
+      </select>
+    </div>
+  </PageHero>
+
+  <ProblemFilter />
+
+  <OnlineBooking />
+</Layout>
+
+<style is:global>
+  .mobile-filter-wrap {
+    display: none;
+    margin-top: 24px;
+    width: 100%;
+    max-width: 400px;
+  }
+  .mobile-filter-text {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    color: #5a6b7a;
+    margin: 0 0 12px;
+  }
+  .mobile-filter-select {
+    width: 100%;
+    height: 56px;
+    padding: 0 20px;
+    border: 1px solid #d1d9e2;
+    background: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    color: #2c3e50;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%232c3e50' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 20px center;
+    outline: none;
+    border-radius: 8px;
+  }
+  .mobile-filter-select:focus {
+    border-color: #a0b9e4;
+  }
+
+  @media (max-width: 992px) {
+    .mobile-filter-wrap {
+      display: block;
+    }
+  }
+</style>

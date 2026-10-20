@@ -1,0 +1,131 @@
+---
+const stats = [
+  { value: 96, suffix: '%', label: 'удовлетворенных пациентов' },
+  { value: 30, suffix: ' лет', label: 'общий врачебный стаж наших врачей' },
+  { value: 90, suffix: '%', label: 'пациентов возвращаются к нам' },
+  { value: 40, suffix: '', label: 'видов различных косметологических процедур' },
+];
+---
+
+<section class="counters">
+  <div class="counters__container">
+    {stats.map((s) => (
+      <div class="counters__item">
+        <div
+          class="counters__value"
+          data-target={s.value}
+          data-suffix={s.suffix}
+        >
+          0{s.suffix}
+        </div>
+        <div class="counters__label">{s.label}</div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style is:global>
+  .counters {
+    padding: 40px 0 70px;
+    background: #fff;
+  }
+  .counters__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 40px;
+  }
+  .counters__item {
+    text-align: center;
+  }
+  .counters__value {
+    font-family: 'Philosopher', serif;
+    font-weight: 400;
+    color: #2c3e50;
+    font-size: 96px;
+    line-height: 1;
+    margin-bottom: 30px;
+    white-space: nowrap;
+  }
+  .counters__label {
+    color: #5a6b7a;
+    font-size: 18px;
+    line-height: 1.35;
+    max-width: 260px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 1024px) {
+    .counters__value { font-size: 72px; }
+    .counters__label { font-size: 16px; }
+    .counters__container { gap: 30px; }
+  }
+
+  @media (max-width: 768px) {
+    .counters {
+      padding: 20px 0 50px;
+    }
+    .counters__container {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 40px 20px;
+      padding: 0 24px;
+    }
+    .counters__value {
+      font-size: 56px;
+      margin-bottom: 18px;
+    }
+    .counters__label {
+      font-size: 14px;
+      max-width: 100%;
+    }
+  }
+</style>
+
+<script>
+  function initCounters() {
+    const els = document.querySelectorAll('.counters__value');
+    if (!els.length) return;
+
+    const animate = (el) => {
+      const target = parseInt(el.dataset.target || '0', 10);
+      const suffix = el.dataset.suffix || '';
+      const duration = 1800;
+      const start = performance.now();
+
+      const step = (now) => {
+        const progress = Math.min((now - start) / duration, 1);
+        // easeOutCubic
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(target * eased);
+        el.textContent = current + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+        else el.textContent = target + suffix;
+      };
+
+      requestAnimationFrame(step);
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !entry.target.dataset.done) {
+            entry.target.dataset.done = '1';
+            animate(entry.target);
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.4 }
+    );
+
+    els.forEach((el) => io.observe(el));
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCounters);
+  } else {
+    initCounters();
+  }
+</script>

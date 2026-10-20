@@ -1,0 +1,93 @@
+---
+interface Props {
+  title?: string;
+}
+
+const { title = 'Отзывы' } = Astro.props;
+---
+
+<section class="reviews">
+  <div class="reviews__container">
+    <h2 class="reviews__title">{title}</h2>
+
+    <div class="reviews__widget">
+      <iframe
+        id="myReviews__block-widget"
+        class="reviews__iframe"
+        loading="lazy"
+      ></iframe>
+    </div>
+  </div>
+</section>
+
+<script src="https://myreviews.dev/widget/dist/index.js" defer is:inline></script>
+
+<script is:inline>
+  (function () {
+    var myReviewsInit = function () {
+      if (!window.myReviews || !window.myReviews.BlockWidget) return;
+      new window.myReviews.BlockWidget({
+        uuid: 'de37839f-9289-4fac-bd43-fff66b2dbb62',
+        name: 'g974238',
+        additionalFrame: 'none',
+        lang: 'ru',
+        widgetId: '1',
+      }).init();
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', myReviewsInit);
+    } else {
+      myReviewsInit();
+    }
+  })();
+</script>
+
+<style is:global>
+  .reviews {
+    padding: 70px 0 80px;
+    background: #fff;
+  }
+  .reviews__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .reviews__title {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .reviews__widget {
+    display: flex;
+    justify-content: center;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .reviews__iframe {
+    width: 100%;
+    max-width: 1170px;
+    min-height: 600px;
+    border: none;
+    outline: none;
+    margin: 0;
+    padding: 0;
+    display: block;
+  }
+
+  @media (max-width: 768px) {
+    .reviews {
+      padding: 40px 0 50px;
+    }
+    .reviews__container {
+      padding: 0 20px;
+    }
+    .reviews__title {
+      margin-bottom: 24px;
+    }
+    .reviews__widget {
+      border-radius: 14px;
+    }
+    .reviews__iframe {
+      min-height: 500px;
+    }
+  }
+</style>

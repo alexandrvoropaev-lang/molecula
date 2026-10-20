@@ -1,0 +1,44 @@
+---
+import { allServices } from '../data/services';
+
+// Получаем текущий URL со слешем на конце
+const currentPath = Astro.url.pathname.endsWith('/') 
+  ? Astro.url.pathname 
+  : Astro.url.pathname + '/';
+
+// Ищем услугу в базе, у которой href совпадает с текущим URL
+const service = allServices.find(s => s.href === currentPath);
+
+const schema = service && service.description ? {
+  "@context": "https://schema.org",
+  "@type": "MedicalProcedure",
+  "name": service.title,
+  "description": service.description,
+  "provider": {
+    "@type": "MedicalClinic",
+    "name": "Клиника «Молекула»",
+    "url": "https://xn--80aaakccdecijs2f.xn--p1ai",
+    "telephone": "+7 (4712) 749-800",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "2-й Запольный пер., 30",
+      "addressLocality": "Курск",
+      "addressCountry": "RU"
+    }
+  },
+  ...(service.bodyLocation && { "bodyLocation": service.bodyLocation }),
+  ...(service.duration && { "estimatedDuration": service.duration }),
+  "url": Astro.url.toString(),
+  "offers": {
+    "@type": "Offer",
+    "price": service.price || "0",
+    "priceCurrency": "RUB",
+    "availability": "https://schema.org/InStock",
+    "url": Astro.url.toString(),
+  }
+} : null;
+---
+
+{schema && (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+)}

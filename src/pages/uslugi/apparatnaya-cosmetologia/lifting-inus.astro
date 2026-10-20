@@ -1,0 +1,738 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import ServiceSchema from '../../../components/ServiceSchema.astro';
+import ServiceNav from '../../../components/ServiceNav.astro';
+import SpecialistsSlider from '../../../components/SpecialistsSlider.astro';
+import Gallery from '../../../components/Gallery.astro';
+import BeforeAfter from '../../../components/BeforeAfter.astro';
+import PriceList from '../../../components/PriceList.astro';
+import FAQ from '../../../components/FAQ.astro';
+import OnlineBooking from '../../../components/OnlineBooking.astro';
+import Equipment from '../../../components/Equipment.astro'; // <-- Импорт компонента
+import { allDoctors } from '../../../data/doctors';
+
+// Данные для компонента Equipment (только аппарат Inus)
+const inusEquipment = [
+  {
+    id: 'inus',
+    title: 'Аппарат «Inus» (MEDRO, Южная Корея)',
+    text: 'Аппарат Inus — это прорыв в технологии микроигольчатого RF-лифтинга. Он сочетает биполярную RF-энергию и изолированные позолоченные иглы, что обеспечивает максимальную безопасность, комфорт и выраженный лифтинг-эффект без длительной реабилитации.',
+    image: '/images/apparats/05.jpg',
+    href: '/oborudovanie/#inus'
+  }
+];
+
+const doctors = [allDoctors[0], allDoctors[1]];
+const faqItems = [
+  { q: 'С какого возраста рекомендована процедура?', a: 'С 18 лет. Однако по показаниям врач может назначить процедуру и раньше.' },
+  { q: 'Сколько процедур требуется?', a: 'Для выраженного результата обычно требуется курс из 3-4 процедур с интервалом в 1 месяц.' },
+  { q: 'Можно ли делать летом?', a: 'Да, RF-лифтинг не вызывает фотосенсибилизации. Но в первые 2 недели после процедуры обязательно использовать SPF.' },
+];
+
+const sectionsConfig = [
+  { id: 'about', label: 'О процедуре' },
+  { id: 'indications', label: 'Показания и противопоказания' },
+  { id: 'benefits', label: 'Преимущества' },
+  { id: 'process', label: 'Процесс' },
+  { id: 'recommendations', label: 'Рекомендации' },
+  { id: 'specialists', label: 'Специалисты' },
+  { id: 'equipment', label: 'Оборудование' },
+  { id: 'gallery', label: 'Галерея' },
+  { id: 'before-after', label: 'До/после' },
+  { id: 'prices', label: 'Цены' },
+  { id: 'faq', label: 'Вопрос/ответ' },
+];
+---
+
+<Layout
+  title="Микроигольчатый RF-лифтинг — Клиника «Молекула» в Курске"
+  description="Микроигольчатый RF-лифтинг в клинике «Молекула». Подтяжка кожи, омоложение, лечение рубцов."
+>
+  <ServiceSchema />
+  <PageHero
+    title="Микроигольчатый RF-лифтинг"
+    image="/images/page-hero/apparatnaya.jpg"
+  >
+    <p class="text-[16px] text-[#5a6b7a] max-w-[500px] mt-4">
+      Процедура проводится для подтяжки кожи, повышения её эластичности и омоложения.
+    </p>
+        <div class="flex flex-col md:flex-row items-start md:items-center gap-4 mt-6 md:mt-8">
+      <div class="text-[20px] font-semibold text-[#2c3e50]">от 16 000 рублей</div>
+      <a href="#" data-open-modal="modal-appointment" class="inline-block px-10 py-3.5 bg-[#a0b9e4] text-white text-[13px] font-semibold uppercase tracking-wider rounded text-center hover:bg-[#8ba7d6] transition">
+        Записаться
+      </a>
+    </div>
+  </PageHero>
+
+  <ServiceNav items={sectionsConfig} />
+
+  {sectionsConfig.some(s => s.id === 'about') && (
+    <section id="about" class="s-section">
+      <div class="s-container s-grid-2">
+        <div>
+          <h2 class="s-title">Биоревитализация</h2>
+        </div>
+        <div>
+          <table class="s-table">
+            <tbody>
+              <tr><td>Зона коррекции</td><td>Лицо, Шея, Веки, Декольте</td></tr>
+              <tr><td>Ожидаемый результат</td><td>Снятие всех видов, Улучшение внешнего вида кожи, Уменьшение морщин, Подтяжка контура лица</td></tr>
+              <tr><td>Оборудование</td><td>Аппарат «Inus» (MEDRO, Южная Корея)</td></tr>
+              <tr><td>Анестезия</td><td>аппликационная анестезия</td></tr>
+              <tr><td>Продолжительность</td><td>30-60 минут</td></tr>
+              <tr><td>Длительность курса</td><td>3-5 процедур</td></tr>
+              <tr><td>Восстановление</td><td>До 14 дней</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {sectionsConfig.some(s => s.id === 'indications') && (
+    <section id="indications" class="s-section">
+      <div class="s-container">
+        <div class="ind-swiper swiper">
+          <div class="swiper-wrapper">
+            <div class="swiper-slide">
+              <div class="ind-box ind-box--yes h-full">
+                <h3 class="ind-title">
+                  <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> 
+                 Показания
+                </h3>
+                <ul>
+                  <li>дряблость, низкий тонус кожи</li>
+                  <li>мимические и возрастные морщины</li>
+                  <li>признаки фотостарения</li>
+                  <li>возрастные изменения и обезвоживание кожи</li>
+                  <li>последствия хирургических вмешательств</li>
+                  <li>травмирующие кожу косметологические процедуры</li>
+                  <li>воздействие стрессов, солнечного света, вредных привычек</li>
+                </ul>
+              </div>
+            </div>
+            <div class="swiper-slide">
+              <div class="ind-box ind-box--no h-full">
+                <h3 class="ind-title">
+                  <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> 
+                  Противопоказания
+                </h3>
+                <ul>
+                  <li>кожные заболевания</li>
+                  <li>воспаления в области процедуры</li>
+                  <li>повышенная температура тела</li>
+                  <li>ослабленный иммунитет</li>
+                  <li>герпес</li>
+                  <li>склонность к образованию келоидов</li>
+                  <li>эпилепсия</li>
+                  <li>онкология</li>
+                  <li>низкая свертываемость крови</li>
+                  <li>беременность, лактация</li>
+                  <li>индивидуальная непереносимость</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {sectionsConfig.some(s => s.id === 'benefits') && (
+    <section id="benefits" class="s-section">
+      <div class="s-container">
+        <h2 class="s-title mb-8">Преимущества процедуры</h2>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8">
+          {[
+            { t: 'Улучшение цвета лица', d: 'Свежий и сияющий тон – устраняет тусклость, возвращает коже здоровое сияние.' },
+            { t: 'Глубокое увлажнение кожи', d: 'Уходит чувство стянутости, возвращается эластичность.' },
+            { t: 'Омоложение кожи лица и шеи', d: 'Лифтинг-эффект без операции – четкий овал, сокращение птоза.' },
+            { t: 'Запуск естественных процессов выработки эластина и коллагена', d: 'Стимуляция "кожного каркаса" – кожа сама восстанавливается.' },
+          ].map(b => (
+            <div class="pt-4 border-t border-gray-300">
+              <h4 class="font-semibold mb-3 text-[15px] md:text-[17px] leading-tight text-[#2c3e50]">{b.t}</h4>
+              <p class="text-[13px] md:text-[14px] text-gray-500 leading-snug">{b.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {(sectionsConfig.some(s => s.id === 'process') || sectionsConfig.some(s => s.id === 'recommendations')) && (
+    <section class="s-section">
+      <div class="s-container max-w-[1400px] mx-auto">
+        {sectionsConfig.some(s => s.id === 'process') && (
+          <div id="process" class="s-acc-item" data-acc-item>
+            <button class="s-acc-head" data-acc-head>
+              <span class="md:text-[32px] md:font-normal md:mb-6 md:block">Процесс процедуры</span>
+              <svg class="s-acc-icon md:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <div class="s-acc-body" data-acc-body>
+              <div class="s-acc-content">
+                <div class="process-grid pb-6 md:pb-0">
+                  <div class="process-step">
+                    <div class="text-gray-400 text-sm mb-2 font-mono">01</div>
+                    <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50]">Консультация</h4>
+                    <p class="text-gray-500 text-[14px] leading-relaxed">До проведения процедуры врач-косметолог проводит консультацию и сбор анамнеза, далее последует очищение кожи и нанесение анестетика.</p>
+                  </div>
+                  <div class="process-step">
+                    <div class="text-gray-400 text-sm mb-2 font-mono">02</div>
+                    <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50]">Подготовка</h4>
+                    <p class="text-gray-500 text-[14px] leading-relaxed">Врач приступит к проведению инъекций препарата в кожу сверхтонкой иглой. Глубина введения иглы составляет не более 5 мм.</p>
+                  </div>
+                  <div class="process-step">
+                    <div class="text-gray-400 text-sm mb-2 font-mono">03</div>
+                    <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50]">Процедура</h4>
+                    <p class="text-gray-500 text-[14px] leading-relaxed">Количество проделанных уколов достаточно велико, поэтому длительность процедуры от 30-60 минут. Косметолог завершит нанесением успокаивающей маски.</p>
+                  </div>
+                  <div class="process-step">
+                    <div class="text-gray-400 text-sm mb-2 font-mono">04</div>
+                    <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50]">Завершение</h4>
+                    <p class="text-gray-500 text-[14px] leading-relaxed">Восстановление кожи после сеанса происходит достаточно быстро, но необходимо придерживаться рекомендаций врача.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* РЕКОМЕНДАЦИИ */}
+        {sectionsConfig.some(s => s.id === 'recommendations') && (
+          <div id="recommendations" class="s-acc-item" data-acc-item>
+            <button class="s-acc-head" data-acc-head>
+              <span>Рекомендации после процедуры</span>
+              <svg class="s-acc-icon md:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <div class="s-acc-body" data-acc-body>
+              <div class="s-acc-content">
+                <div class="text-[15px] text-gray-500 leading-relaxed">
+                  <p class="mb-5">Биоревитализация восполняет запасы гиалуроновой кислоты, глубоко увлажняет кожу и запускает процессы ее восстановления. Позволяет подготовить кожу к аппаратным процедурам и усилить их действие.</p>
+                  <ul class="list-none p-0 m-0 space-y-2">
+                    <li>– Не посещайте баню и сауну в течение 2 дней</li>
+                    <li>– Откажитесь от кардионагрузок в течение 2 дней</li>
+                    <li>– Ограничьте потребление алкоголя в течение 2 дней</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  {sectionsConfig.some(s => s.id === 'specialists') && (
+    <section id="specialists" class="s-section !px-0">
+      <SpecialistsSlider title="Специалисты" doctors={doctors} />
+    </section>
+  )}
+
+  {sectionsConfig.some(s => s.id === 'equipment') && (
+    <section id="equipment" class="s-section !px-0">
+      <Equipment 
+        items={inusEquipment} 
+        title="Оборудование" 
+        intro="Для процедуры используется следующий аппарат:"
+      />
+    </section>
+  )}
+
+  {sectionsConfig.some(s => s.id === 'gallery') && (
+    <section id="gallery" class="s-section !px-0">
+      <Gallery 
+        title="Галерея" 
+        items={[
+          { type: 'video', image: '/images/directions/card-1.jpg', full: '/videos/placeholder.mp4', alt: 'Видео процедуры' },
+          { type: 'image', image: '/images/directions/card-2.jpg', alt: 'Фото до' },
+        ]} 
+      />
+    </section>
+  )}
+
+  {sectionsConfig.some(s => s.id === 'before-after') && (
+    <section id="before-after" class="s-section !px-0">
+      <BeforeAfter 
+        title="До и после"
+        cases={[
+          {
+            before: '/images/do-posle/rf-1-1.jpg',
+            after: '/images/do-posle/rf-1-2.jpg',
+            description: 'Результат после микроигольчатого RF-лифтинга',
+            services: [{ title: 'RF-лифтинг', href: '#' }],
+            specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
+          }
+        ]}
+      />
+    </section>
+  )}
+
+  {sectionsConfig.some(s => s.id === 'prices') && (
+    <section id="prices" class="s-section !pb-0 !mb-20">
+      <div class="s-container !pb-0">
+        <h2 class="s-title mb-6">Цены на микроигольчатый RF-лифтинг в Курске</h2>
+        <PriceList 
+          alwaysOpen={true}
+          items={[
+            {
+              title: 'Прайс-лист',
+              columns: ['Номенклатура', 'Наименование', 'Аппарат', 'Время', 'Цена'],
+              rows: [
+                ['А16.30.054', 'Игольчатый РФ-лифтинг лицо', 'Inus', '60', '24000'],
+                ['А16.30.054', 'Игольчатый РФ-лифтинг шея, декольте', 'Inus', '60', '17000'],
+                ['А16.30.054', 'Игольчатый РФ-лифтинг (лицо и шея)', 'Inus', '30', '27000'],
+              ]
+            }
+          ]} 
+        />
+      </div>
+    </section>
+  )}
+
+  {sectionsConfig.some(s => s.id === 'faq') && (
+    <section id="faq" class="s-section !pt-0 !mt-8">
+      <div class="s-container !pt-0">
+        <FAQ title="Вопрос — ответ" items={faqItems} />
+      </div>
+    </section>
+  )}
+
+ <section id="other-services" class="s-section">
+    <div class="s-container">
+      <h2 class="s-title mb-6 text-[24px] md:text-[28px]">Другие услуги направления</h2>
+      <div class="flex flex-wrap gap-2 md:gap-3">
+        {['Микротоковая терапия', 'УЗ-чистка лица', 'Аппаратный лимфодренаж', 'Фототерапия акне'].map(t => (
+          <a href="#" class="px-5 py-2.5 bg-gray-100 text-[13px] md:text-sm text-gray-700 rounded-full hover:bg-[#a0b9e4] hover:text-white transition">{t}</a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <OnlineBooking />
+</Layout>
+
+<style is:global>
+  /* ================= ГЛОБАЛЬНЫЕ НАСТРОЙКИ ================= */
+  html { 
+    scroll-behavior: smooth; 
+  }
+  
+  /* Отступ сверху при клике на якорь (чтобы липкое меню не перекрывало) */
+  .s-section, 
+  .s-acc-item { 
+    scroll-margin-top: 160px; 
+  }
+
+  /* ================= ГЛАВНЫЕ ОТСТУПЫ МЕЖДУ ВСЕМИ СЕКЦИЯМИ ================= */
+  /* Меняй эти цифры, чтобы изменить расстояние между блоками О процедуре, Показания, Преимущества, Специалисты и т.д. */
+  .s-section { 
+    padding: 40px 0; /* Мобильные: 40px сверху и 40px снизу (всего 80px между блоками) */
+  }
+  @media (min-width: 768px) { 
+    .s-section { 
+      padding: 60px 0; /* Десктоп: 60px сверху и 60px снизу (всего 120px между блоками) */
+    } 
+  }
+
+  /* Контейнер (ограничивает ширину контента) */
+  .s-container { 
+    max-width: 1400px; 
+    margin: 0 auto; 
+    padding: 0 24px; 
+  }
+  @media (min-width: 768px) { 
+    .s-container { 
+      padding: 0 40px; 
+    } 
+  }
+
+  /* ================= ОТСТУПЫ ДЛЯ БЛОКА "О ПРОЦЕДУРЕ" ================= */
+  .s-grid-2 { 
+    display: grid; 
+    grid-template-columns: 350px 1fr; /* Левая колонка 350px, правая — всё остальное */
+    gap: 60px; 
+    align-items: start; 
+  }
+  @media (max-width: 1024px) { 
+    .s-grid-2 { 
+      grid-template-columns: 1fr; 
+      gap: 30px; 
+    } 
+  }
+
+  .s-title { 
+    font-family: 'Montserrat', sans-serif; 
+    font-weight: 400; 
+    font-size: 28px; 
+    color: #2c3e50; 
+    line-height: 1.25; 
+    margin-bottom: 24px; /* Отступ от заголовка до контента */
+  }
+  @media (min-width: 768px) { 
+    .s-title { 
+      font-size: 32px; 
+    } 
+  }
+
+  /* Таблица внутри "О процедуре" */
+  .s-table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    font-size: 14px; 
+    font-family: 'Montserrat', sans-serif; 
+  }
+  .s-table td { 
+    padding: 14px 0; /* Отступы внутри ячеек таблицы */
+    border-bottom: 1px solid #e5e7eb; 
+    vertical-align: top; 
+  }
+  .s-table td:first-child { 
+    width: 1%; /* Заставляет колонку сжиматься по длине текста */
+    white-space: nowrap; /* Запрещает перенос названия на новую строку */
+    padding-right: 40px; /* Вот этот отступ задает расстояние между названиями и содержимым */
+    color: #8a94a0; 
+  }
+  .s-table td:last-child { 
+    color: #2c3e50; 
+  }
+  .s-table tr:last-child td { 
+    border-bottom: none; 
+  }
+
+  /* ================= ОТСТУПЫ ДЛЯ БЛОКА "ПОКАЗАНИЯ / ПРОТИВОПОКАЗАНИЯ" ================= */
+  .ind-swiper { 
+    overflow: hidden; 
+  }
+  .ind-box { 
+    padding: 24px; /* Внутренний отступ бежевых/красных карточек */
+    border-radius: 16px; 
+  }
+  .ind-box--yes { background: #f7f7f7; }
+  .ind-box--no { background: #fdf2f2; }
+  
+  .ind-title { 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    font-size: 18px; 
+    font-weight: 500; 
+    margin-bottom: 20px; /* Отступ от заголовка до списка */
+    color: #2c3e50; 
+  }
+  .ind-box ul { 
+    list-style: none; 
+    padding: 0; 
+    margin: 0; 
+  }
+  .ind-box ul li { 
+    padding: 12px 0; /* Отступы между пунктами списка */
+    font-family: 'Montserrat', sans-serif; 
+    font-size: 14px; 
+    color: #5a6b7a; 
+    line-height: 1.4; 
+    border-bottom: 1px solid rgba(0,0,0,0.05); 
+  }
+  .ind-box ul li:last-child { border-bottom: none; padding-bottom: 0; }
+  .ind-box ul li:first-child { padding-top: 0; }
+
+  /* ================= ОТСТУПЫ ДЛЯ БЛОКА "ПРОЦЕСС И РЕКОМЕНДАЦИИ" ================= */
+  
+  /* Расстояние между заголовком "Процесс" и "Рекомендации" на десктопе */
+  @media (min-width: 1025px) {
+    #process {
+      margin-bottom: 80px; /* <--- ВОТ ЭТА ЦИФРА ОТВЕЧАЕТ ЗА ОТСТУП МЕЖДУ ПРОЦЕССОМ И РЕКОМЕНДАЦИЯМИ НА ДЕСКТОПЕ */
+    }
+  }
+
+  /* Аккордеоны (на мобильных) */
+  .s-acc-item { 
+    border-top: 1px solid #e5e7eb; 
+  }
+  .s-acc-item:last-child { 
+    border-bottom: 1px solid #e5e7eb; 
+  }
+  .s-acc-head { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    width: 100%; 
+    padding: 24px 0; /* Отступ внутри шапки аккордеона */
+    background: transparent; 
+    border: none; 
+    cursor: pointer; 
+    text-align: left; 
+    font-family: 'Montserrat', sans-serif; 
+    font-size: 18px; 
+    color: #2c3e50; 
+  }
+  .s-acc-icon { 
+    color: #8a94a0; 
+    transition: transform .3s ease; 
+  }
+  .s-acc-item.is-open .s-acc-icon { 
+    transform: rotate(45deg); 
+  }
+  
+  .s-acc-body { 
+    display: grid; 
+    grid-template-rows: 0fr; 
+    transition: grid-template-rows .3s ease; 
+  }
+  .s-acc-item.is-open .s-acc-body { 
+    grid-template-rows: 1fr; 
+  }
+  .s-acc-content { 
+    overflow: hidden; 
+    min-height: 0; 
+  }
+
+  /* Десктопный вид */
+  @media (min-width: 1025px) {
+    
+    /* 1. САМ БЛОК (Процесс или Рекомендации) СТАНОВИТСЯ СЕТКОЙ */
+    .s-acc-item { 
+      display: grid !important;
+      grid-template-columns: 350px 1fr; /* Заголовок слева (350px), текст справа (остальное) */
+      gap: 60px; /* Расстояние между левой и правой колонкой */
+      border: none !important; 
+      margin-bottom: 80px; /* Расстояние между Процессом и Рекомендациями */
+      align-items: start;
+    }
+    .s-acc-item:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 2. ЛЕВАЯ КОЛОНКА (ЗАГОЛОВОК) */
+    .s-acc-head { 
+      grid-column: 1 !important;
+      cursor: default; 
+      pointer-events: none; 
+      padding: 0 !important; 
+      margin: 0 !important;
+      border: none !important;
+    }
+    .s-acc-head span {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 400;
+      font-size: 32px;
+      line-height: 1.25;
+      color: #2c3e50;
+      display: block;
+    }
+    .s-acc-icon { display: none; }
+
+    /* 3. ПРАВАЯ КОЛОНКА (ТЕКСТ) */
+    .s-acc-body { 
+      grid-column: 2 !important;
+      display: block !important; /* Отключаем анимацию аккордеона */
+      overflow: visible !important;
+    }
+    .s-acc-content {
+      overflow: visible !important;
+    }
+
+    /* 4. СЕТКА ДЛЯ ПРОЦЕССА (в правой колонке в 2 ряда) */
+    .process-grid { 
+      display: grid; 
+      grid-template-columns: repeat(2, 1fr); /* 2 колонки, так как места справа стало меньше */
+      gap: 30px; 
+    }
+    .process-step { 
+      border-top: 1px solid #e5e7eb; 
+      padding-top: 20px; 
+    }
+  }
+
+  /* ================= ЖЕСТКОЕ ОБНУЛЕНИЕ ОТСТУПОВ ВНУТРИ КОМПОНЕНТОВ ================= */
+  /* Эти правила убирают стандартные "толстые" отступы у галереи, цен, FAQ и т.д., чтобы они подчинялись общей сетке */
+  .price, 
+  .faq, 
+  .gallery, 
+  .ba, 
+  .equipment, 
+  .spec-slider {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Убираем лишние отступы у заголовков этих компонентов */
+  .gallery__title,
+  .ba__title,
+  .faq__title,
+  .equipment__title,
+  .price__title {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    margin-bottom: 24px !important; /* Отступ от заголовка до контента компонента */
+  }
+    /* ================= ПЕРЕОПРЕДЕЛЕНИЕ ЗАГОЛОВКОВ КОМПОНЕНТОВ (только для этой страницы) ================= */
+  #specialists .spec-slider__title,
+  #equipment .equipment__title,
+  #gallery .gallery__title,
+  #before-after .ba__title,
+  #faq .faq__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+  }
+    /* ================= РАМКА ДЛЯ БЛОКА РЕКОМЕНДАЦИИ ================= */
+  #recommendations {
+    border-top: 1px solid #e5e7eb !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    padding-top: 40px !important;    /* Отступ от верхней линии до текста */
+    padding-bottom: 40px !important; /* Отступ от текста до нижней линии */
+  }
+  /* ================= ЛИНИИ СНИЗУ (не на всю ширину) ================= */
+  #equipment,
+  #gallery,
+  #before-after,
+  #prices,
+  #faq {
+    position: relative;
+    padding-bottom: 50px;
+  }
+
+  /* Линии для компонентов с контейнером 1200px */
+  #equipment::after,
+  #gallery::after,
+  #before-after::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 80px);
+    max-width: 1120px; /* 1200px минус отступы по 40px */
+    height: 1px;
+    background: #e5e7eb;
+  }
+
+  /* Линии для секций с контейнером 1400px */
+  #prices::after,
+  #faq::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 80px);
+    max-width: 1320px; /* 1400px минус отступы по 40px */
+    height: 1px;
+    background: #e5e7eb;
+  }
+    /* ================= СТИЛИ ЗАГОЛОВКОВ ПО БЛОКАМ ================= */
+
+  /* О процедуре */
+  #about .s-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 24px;
+  }
+
+  /* Показания и противопоказания */
+  .ind-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 20px;
+  }
+
+  /* Преимущества */
+  #benefits .s-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 32px;
+  }
+
+  /* Процесс процедуры */
+  #process .s-acc-head span {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+  }
+
+  /* Рекомендации после процедуры */
+  #recommendations .s-acc-head span {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+  }
+
+  /* Специалисты */
+  #specialists .spec-slider__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 24px;
+  }
+
+  /* Оборудование */
+  #equipment .equipment__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+     margin-bottom: 64px !important;
+  }
+
+  /* Галерея */
+  #gallery .gallery__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 64px !important;
+  }
+
+  /* До и после */
+  #before-after .ba__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+     margin-bottom: 64px !important;
+  }
+
+  /* Цены */
+  #prices .s-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+     margin-bottom: 64px !important;
+  }
+
+  /* Вопрос — ответ */
+  #faq .faq__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 64px !important;
+  }
+
+  /* Другие услуги направления */
+  #other-services .s-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+     margin-bottom: 64px !important;
+  }
+</style>
+
+<script>
+  function initIndicationsSwiper() {
+    const el = document.querySelector('.ind-swiper');
+    if (!el || typeof window.Swiper === 'undefined') return;
+    new window.Swiper(el, {
+      slidesPerView: 1.1, spaceBetween: 16, grabCursor: true,
+      breakpoints: { 768: { slidesPerView: 2, spaceBetween: 30, allowTouchMove: false } },
+    });
+  }
+
+  function initProcessAccordions() {
+    document.querySelectorAll('[data-acc-head]').forEach(head => {
+      head.addEventListener('click', () => {
+        if (window.innerWidth >= 1025) return;
+        const item = head.closest('[data-acc-item]');
+        item.classList.toggle('is-open');
+      });
+    });
+  }
+
+  function initAll() {
+    initIndicationsSwiper();
+    initProcessAccordions();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAll);
+  } else {
+    initAll();
+  }
+</script>

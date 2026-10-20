@@ -1,0 +1,216 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Gallery from '../components/Gallery.astro';
+
+// ============================================================
+// СПИСОК ДОКУМЕНТОВ (ссылки на PDF)
+// ============================================================
+const documents = [
+  { title: 'Договор на оказание платных медицинских услуг', href: '/docs/dogovor.pdf' },
+  { title: 'Информация для потребителей', href: '/docs/informaciya-dlya-potrebiteley.pdf' },
+  { title: 'Регистрационная информация', href: '/docs/registracionnaya-informaciya.pdf' },
+  { title: 'Контакты надзорных органов исполнительной власти РФ', href: '/docs/kontakty-nadzornyh-organov.pdf' },
+  { title: 'Выписка из ЕГРЮЛ', href: '/docs/vypiska-egrul.pdf' },
+  { title: 'Выписка из реестра лицензий', href: '/docs/vypiska-licenziy.pdf' },
+  { title: 'Правила предоставления платных медицинских услуг', href: '/docs/pravila-platnyh-uslug.pdf' },
+  { title: 'Правила поведения пациентов', href: '/docs/pravila-povedeniya.pdf' },
+  { title: 'Программа государственных гарантий', href: '/docs/programma-gos-garantiy.pdf' },
+  { title: 'Ссылки на рекомендации и стандарты оказания помощи', href: '/docs/rekomendacii-standarty.pdf' },
+  { title: 'Политика конфиденциальности', href: '/docs/politika-konfidencialnosti.pdf' },
+  { title: 'Согласие на обработку персональных данных', href: '/docs/soglasie-pd.pdf' },
+  { title: 'Согласие на обработку персональных данных с помощью Яндекс Метрика', href: '/docs/soglasie-metrika.pdf' },
+];
+
+// ============================================================
+// ГАЛЕРЕЯ ЛИЦЕНЗИЙ (пути к картинкам)
+// ============================================================
+const galleryItems = [
+ { image: '/images/gallery/license1.jpg', full: '/images/gallery/license1.jpg', alt: 'Лицензия 1' },
+    { image: '/images/gallery/license2.jpg', full: '/images/gallery/license2.jpg', alt: 'Лицензия 2' },
+    { image: '/images/gallery/license3.jpg', full: '/images/gallery/license3.jpg', alt: 'Лицензия 3' },
+];
+---
+
+<Layout
+  title="Документы — Клиника «Молекула» в Курске"
+  description="Правовая информация, лицензии и документы клиники косметологии «Молекула»."
+>
+  <PageHero
+    title="Документы клиники врачебной косметологии МОЛЕКУЛА"
+    image="/images/page-hero/license.jpg"
+  />
+
+  <section class="license-page">
+    <div class="license-page__container">
+      
+      <div class="license-page__grid">
+        
+        <!-- ================= ЛЕВАЯ КОЛОНКА: ТЕКСТ ================= -->
+        <div class="license-page__text-col">
+          <h2 class="license-page__subtitle">Информация для пациентов клиники МОЛЕКУЛА</h2>
+
+          <div class="license-page__text">
+            <p>
+              Клиника предоставляет платные медицинские услуги на основании видов услуг (деятельности), указанных в лицензии на осуществление медицинской деятельности, выданной в установленном порядке. Все услуги оказываются в порядке оказания медицинской помощи, утвержденном Министерством здравоохранения РФ.
+            </p>
+            <p>
+              Услуги оказываются по установленному режиму работы клиники. Платные медицинские услуги оказываются штатным медицинским персоналом клиники. Сведения о конкретном медицинском работнике (его квалификация и образование), оказывающем платные медицинские услуги, предоставляется по запросу пациента в доступной и понятной для него форме.
+            </p>
+            <p>
+              Цены на платные медицинские услуги утверждаются руководителем клиники и отображаются в «Прейскуранте (прайсе) платных медицинских услуг».
+            </p>
+            <p>
+              Вопросы, предложения, замечания, связанные с деятельностью клиники, вы можете направить руководству клиники, воспользовавшись формой обратной связи.
+            </p>
+            <p>
+              График личного приема пациентов руководством клиники МОЛЕКУЛА осуществляется в клинике каждый понедельник с 11:00 до 13:00 часов.
+            </p>
+          </div>
+
+          <div class="license-page__text license-page__text--footer">
+            <p>
+              Косметология «МОЛЕКУЛА» не является участником Программы государственных гарантий бесплатного оказания гражданам медицинской помощи, не оказывает медицинские услуги бесплатно и не имеет прикрепленного населения.
+            </p>
+            <p>
+              По вопросам рекламы и PR сотрудничества просьба обращаться по адресу: <a href="mailto:klinikamolekula@yandex.ru">klinikamolekula@yandex.ru</a>
+            </p>
+          </div>
+        </div>
+
+        <!-- ================= ПРАВАЯ КОЛОНКА: ДОКУМЕНТЫ ================= -->
+        <div class="license-page__docs-col">
+          <ul class="docs-list">
+            {documents.map((doc) => (
+              <li>
+                <a href={doc.href} target="_blank" rel="noopener noreferrer">
+                  {doc.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ГАЛЕРЕЯ ЛИЦЕНЗИЙ ================= -->
+  <Gallery 
+    title="Лицензии и сертификаты" 
+    items={galleryItems} 
+    columns={3} 
+  />
+</Layout>
+
+<style is:global>
+  .license-page {
+   padding: 40px 0 0;
+    background: #fff;
+  }
+  .license-page__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .license-page__grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+  .license-page__text-col,
+  .license-page__docs-col {
+    min-width: 0;
+  }
+  .license-page__subtitle {
+    font-size: 26px;
+    margin-bottom: 30px;
+  }
+  .license-page__text {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    color: #2c3e50;
+    margin-bottom: 40px;
+  }
+  .license-page__text p {
+    margin-bottom: 20px;
+  }
+  .license-page__text a {
+    color: #a0b9e4;
+    text-decoration: underline;
+    transition: color .2s ease;
+  }
+  .license-page__text a:hover {
+    color: #7f9cd6;
+  }
+  
+  /* Список документов */
+  .docs-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 50px;
+    border-top: 1px solid #e5e7eb;
+  }
+  .docs-list li {
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .docs-list a {
+    display: block;
+    padding: 18px 0;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px;
+    color: #2c3e50;
+    text-decoration: none;
+    transition: color .2s ease, padding-left .2s ease;
+  }
+  .docs-list a:hover {
+    color: #a0b9e4;
+    padding-left: 10px; /* Легкий сдвиг при наведении */
+  }
+  .docs-list a::after {
+    content: '↗';
+    display: inline-block;
+    margin-left: 10px;
+    font-size: 14px;
+    color: #a0b9e4;
+    opacity: 0.5;
+    transition: opacity .2s ease;
+  }
+  .docs-list a:hover::after {
+    opacity: 1;
+  }
+
+  .license-page__text--footer {
+    margin-bottom: 0;
+    font-size: 15px;
+  }
+
+  @media (max-width: 768px) {
+    .license-page {
+      padding: 20px 0 40px;
+    }
+    .license-page__container {
+      padding: 0 24px;
+    }
+        .license-page__grid {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+    /* Документы наверх, текст вниз */
+    .license-page__docs-col {
+      order: -1;
+    }
+    .license-page__subtitle {
+      font-size: 22px;
+    }
+    .license-page__text {
+      font-size: 14px;
+    }
+    .docs-list a {
+      font-size: 14px;
+      padding: 14px 0;
+    }
+  }
+</style>

@@ -1,0 +1,304 @@
+---
+import type { Action } from '../data/actions';
+
+interface Props {
+  items: Action[];
+  title?: string;
+  showAllLink?: boolean;
+}
+
+const {
+  items,
+  title = 'Актуальные акции',
+  showAllLink = true,
+} = Astro.props;
+
+---
+
+<section class="actions">
+  <div class="actions__container">
+    <h2 class="actions__title">{title}</h2>
+  </div>
+
+  <div class="actions__slider swiper">
+    <div class="swiper-wrapper">
+      {items.map((a) => (
+        <div class="swiper-slide">
+          <a href={a.href} class="actions__card">
+            <div class="actions__card-image">
+              <img src={a.image} alt="" loading="lazy" />
+            </div>
+            <div class="actions__card-text">
+              <div class="actions__card-date">{a.date}</div>
+              <div class="actions__card-title">{a.title}</div>
+              <div class="actions__card-desc">{a.text}</div>
+            </div>
+          </a>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="actions__pagination swiper-pagination"></div>
+
+  {showAllLink && (
+    <div class="actions__container">
+      <div class="actions__footer">
+        <a href="/actions/" class="actions__all-link">
+          <span>Смотреть все акции</span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  )}
+</section>
+
+<style is:global>
+  /* ================= СЕКЦИЯ ================= */
+  .actions {
+    padding: 60px 0 70px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .actions__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .actions__title {
+    margin: 0 0 40px;
+    font-family: 'Philosopher', serif;
+    font-weight: 400;
+    color: #2c3e50;
+    font-size: 40px;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .actions__footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+  }
+  .actions__all-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    color: #a0b9e4;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: color .2s ease, gap .2s ease;
+    flex-shrink: 0;
+  }
+  .actions__all-link:hover {
+    color: #7f9cd6;
+    gap: 20px;
+  }
+
+  /* ================= СЛАЙДЕР ================= */
+  .actions__slider {
+    overflow: hidden;
+    padding: 0 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .actions__slider .swiper-wrapper {
+    align-items: stretch;
+  }
+  .actions__slider .swiper-slide {
+    height: auto;
+    display: flex;
+  }
+
+  /* ================= КАРТОЧКА ================= */
+  .actions__card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #f5f5f5;
+    text-decoration: none;
+    color: inherit;
+    width: 100%;
+    min-height: 240px;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: background .25s ease;
+  }
+  .actions__card:hover {
+    background: #efefef;
+  }
+  .actions__card-image {
+    position: relative;
+    overflow: hidden;
+  }
+  .actions__card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(100%);
+    transition: filter .35s ease, transform .5s ease;
+  }
+  .actions__card:hover .actions__card-image img {
+    filter: grayscale(0%);
+    transform: scale(1.04);
+  }
+  .actions__card-text {
+    padding: 30px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+  .actions__card-date {
+    color: #8a8a8a;
+    font-size: 13px;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .actions__card-title {
+    color: #8e4a8e;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .actions__card-desc {
+    color: #5a6b7a;
+    font-size: 14px;
+    line-height: 1.5;
+    font-family: 'Montserrat', sans-serif;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* ================= ПАГИНАЦИЯ ================= */
+  .actions__pagination {
+    position: static !important;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 40px;
+  }
+  .actions__pagination .swiper-pagination-bullet {
+    width: 14px;
+    height: 14px;
+    background: transparent;
+    border: 1.5px solid #a0b9e4;
+    opacity: 1;
+    margin: 0 !important;
+    transition: border-color .25s ease, background .25s ease;
+  }
+  .actions__pagination .swiper-pagination-bullet:hover {
+    border-color: #7f9cd6;
+  }
+  .actions__pagination .swiper-pagination-bullet-active {
+    background: #a0b9e4;
+    border-color: #a0b9e4;
+  }
+
+  /* ================= ПЛАНШЕТ ================= */
+  @media (max-width: 1024px) {
+    .actions__title { font-size: 32px; }
+    .actions__card-text { padding: 24px; }
+    .actions__card-title { font-size: 15px; }
+    .actions__card-desc { font-size: 13px; }
+  }
+
+  /* ================= МОБИЛЬНЫЙ ================= */
+  @media (max-width: 768px) {
+    .actions {
+      padding: 40px 0 50px;
+    }
+    .actions__container {
+      padding: 0 24px;
+    }
+    .actions__title {
+      font-size: 26px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .actions__all-link {
+      font-size: 13px;
+    }
+    .actions__footer {
+      margin-top: 30px;
+    }
+    .actions__slider {
+      padding: 0 24px;
+    }
+    .actions__card {
+      grid-template-columns: 1fr;
+    }
+    .actions__card-image {
+      aspect-ratio: 16 / 11;
+    }
+    .actions__card-text {
+      padding: 22px 22px 26px;
+    }
+    .actions__card-title {
+      font-size: 16px;
+    }
+    .actions__card-desc {
+      font-size: 13px;
+    }
+    .actions__pagination {
+      margin-top: 30px;
+    }
+    .actions__pagination .swiper-pagination-bullet {
+      width: 12px;
+      height: 12px;
+    }
+  }
+</style>
+
+<script>
+  function initActions() {
+    const el = document.querySelector('.actions__slider');
+    if (!el || typeof window.Swiper === 'undefined') return;
+
+    const root = el.closest('.actions');
+
+    new window.Swiper(el, {
+      slidesPerView: 1,
+      spaceBetween: 20,
+      speed: 600,
+      grabCursor: true,
+      grid: {
+        rows: 2,
+        fill: 'row',
+      },
+      pagination: {
+        el: root.querySelector('.actions__pagination'),
+        clickable: true,
+      },
+      breakpoints: {
+        0: {
+          slidesPerView: 1,
+          spaceBetween: 16,
+          grid: { rows: 1, fill: 'row' },
+        },
+        768: {
+          slidesPerView: 1,
+          spaceBetween: 20,
+          grid: { rows: 1, fill: 'row' },
+        },
+        1024: {
+          slidesPerView: 2,
+          spaceBetween: 20,
+          grid: { rows: 2, fill: 'row' },
+        },
+      },
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initActions);
+  } else {
+    initActions();
+  }
+</script>

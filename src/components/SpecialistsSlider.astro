@@ -1,0 +1,323 @@
+---
+import { allDoctors } from '../data/doctors';
+
+interface Props {
+  title?: string;
+  intro?: string;
+}
+
+const {
+  title = 'Специалисты',
+  intro = 'Тут будет небольшой вводный текст про специалистов.',
+} = Astro.props;
+
+// Берем данные врачей
+const doctors = allDoctors;
+---
+
+<section class="spec-slider">
+  <div class="spec-slider__container">
+    
+    <div class="spec-slider__layout">
+      
+      <!-- ЛЕВАЯ КОЛОНКА: Заголовок, текст, стрелки -->
+      <div class="spec-slider__header">
+        <h2 class="spec-slider__title">{title}</h2>
+        {intro && <p class="spec-slider__intro">{intro}</p>}
+        
+        <!-- Стрелки (на десктопе внизу, на мобилке переедут наверх через CSS) -->
+        <div class="spec-slider__nav">
+          <button type="button" class="spec-slider__arrow spec-slider__arrow--prev" aria-label="Назад">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <button type="button" class="spec-slider__arrow spec-slider__arrow--next" aria-label="Вперёд">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ПРАВАЯ КОЛОНКА: Слайдер -->
+      <div class="spec-slider__slider-wrap">
+        <div class="spec-slider__slider swiper">
+          <div class="swiper-wrapper">
+            {doctors.map((doc) => (
+              <div class="swiper-slide">
+                <div class="spec-slider__card">
+                  <a href={doc.href} class="spec-slider__img-wrap">
+                <img src={doc.photoSlider || doc.photo} alt={`${doc.firstName} ${doc.lastName}`} />
+                  </a>
+                  <div class="spec-slider__info">
+                    <h3 class="spec-slider__name">
+                      <a href={doc.href}>{doc.firstName}<br/>{doc.lastName}</a>
+                    </h3>
+                    <p class="spec-slider__role">{doc.role.split(',')[0]}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<style is:global>
+  /* ================= СЕКЦИЯ ================= */
+  .spec-slider {
+    padding: 60px 0 80px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .spec-slider__container {
+    max-width: 1400px; /* Чуть шире, чтобы влезало больше карточек */
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  /* ================= СЕТКА (Layout) ================= */
+  .spec-slider__layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 40px;
+  }
+
+  /* ================= ЛЕВАЯ КОЛОНКА ================= */
+  .spec-slider__header {
+    width: 280px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%; /* Растягиваем, чтобы стрелки были внизу */
+  }
+  .spec-slider__title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 36px;
+    color: #2c3e50;
+    margin: 0 0 24px;
+    letter-spacing: -0.02em;
+  }
+  .spec-slider__intro {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    color: #5a6b7a;
+    line-height: 1.5;
+    margin: 0 0 40px;
+    max-width: 240px;
+  }
+  
+  /* Стрелки */
+  .spec-slider__nav {
+    display: flex;
+    gap: 12px;
+    margin-top: auto; /* Прижимаем вниз */
+  }
+  .spec-slider__arrow {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    color: #2c3e50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color .2s ease, color .2s ease, background .2s ease;
+  }
+  .spec-slider__arrow:hover {
+    border-color: #a0b9e4;
+    color: #a0b9e4;
+  }
+  .spec-slider__arrow.swiper-button-disabled {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  /* ================= ПРАВАЯ КОЛОНКА (Слайдер) ================= */
+  .spec-slider__slider-wrap {
+    flex: 1;
+    min-width: 0; /* Важно для Swiper внутри flex */
+  }
+  .spec-slider__slider {
+    overflow: hidden;
+  }
+  .spec-slider__slider .swiper-slide {
+    height: auto;
+  }
+
+  /* ================= КАРТОЧКА ================= */
+  .spec-slider__card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding-left: 30px; /* Отступ для разделительной линии */
+    border-left: 1px solid #e5e7eb; /* Вертикальная линия между карточками */
+  }
+  /* Убираем линию у самой первой карточки */
+  .swiper-slide:first-child .spec-slider__card {
+    border-left: none;
+    padding-left: 0;
+  }
+
+  .spec-slider__img-wrap {
+    display: block;
+    position: relative;
+    width: 100%;
+    padding-bottom: 100%; /* Надежная альтернатива aspect-ratio для Flex/Swiper */
+    border-radius: 24px;
+    overflow: hidden;
+    background: #f5f0eb;
+    margin-bottom: 24px;
+  }
+  .spec-slider__img-wrap img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transition: transform .5s ease;
+  }
+  .spec-slider__card:hover .spec-slider__img-wrap img {
+    transform: scale(1.03);
+  }
+
+  .spec-slider__info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #e5e7eb; /* Горизонтальная линия под карточкой */
+  }
+  .spec-slider__name {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: #2c3e50;
+    line-height: 1.3;
+    margin: 0 0 16px;
+  }
+  .spec-slider__name a {
+    color: inherit;
+    text-decoration: none;
+    transition: color .2s ease;
+  }
+  .spec-slider__name a:hover {
+    color: #a0b9e4;
+  }
+  .spec-slider__role {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    color: #8a94a0;
+    margin: auto 0 0;
+  }
+
+  /* ================= МОБИЛЬНЫЙ ================= */
+  @media (max-width: 1024px) {
+    .spec-slider__layout {
+      flex-direction: column;
+      gap: 24px;
+    }
+        /* Сбрасываем flex-растягивание, чтобы блок не схлопывался в колонку */
+    .spec-slider__slider-wrap {
+      flex: none;
+      width: 100%;
+    }
+    
+    .spec-slider__header {
+      width: 100%;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .spec-slider__title {
+      font-size: 28px;
+      margin: 0;
+    }
+    .spec-slider__intro {
+      display: none; /* Скрываем интро на мобилках, как на скрине */
+    }
+    .spec-slider__nav {
+      margin-top: 0;
+    }
+    .spec-slider__arrow {
+      width: 36px;
+      height: 36px;
+    }
+    .spec-slider__arrow svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Карточки */
+    .spec-slider__card {
+      padding-left: 12px;
+    }
+    .spec-slider__img-wrap {
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+    .spec-slider__name {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+    .spec-slider__role {
+      font-size: 12px;
+    }
+    .spec-slider__info {
+      padding-bottom: 16px;
+    }
+  }
+</style>
+
+<script>
+  function initSpecSlider() {
+    document.querySelectorAll('.spec-slider__slider').forEach((el) => {
+      if (typeof window.Swiper === 'undefined') return;
+      
+      const root = el.closest('.spec-slider');
+      const prevBtn = root.querySelector('.spec-slider__arrow--prev');
+      const nextBtn = root.querySelector('.spec-slider__arrow--next');
+
+      new window.Swiper(el, {
+        slidesPerView: 2.1, // На мобилке 2 полных + кусочек
+        spaceBetween: 20,
+        grabCursor: true,
+        navigation: {
+          prevEl: prevBtn,
+          nextEl: nextBtn,
+        },
+        breakpoints: {
+          768: {
+            slidesPerView: 2.5,
+            spaceBetween: 24,
+          },
+          1024: {
+            slidesPerView: 3.2, // На десктопе 3 полных + кусочек
+            spaceBetween: 30,
+          },
+          1280: {
+            slidesPerView: 4, // На широких экранах 4
+            spaceBetween: 30,
+          }
+        }
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSpecSlider);
+  } else {
+    initSpecSlider();
+  }
+</script>
