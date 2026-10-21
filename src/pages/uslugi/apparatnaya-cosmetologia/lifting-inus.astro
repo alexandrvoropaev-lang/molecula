@@ -11,6 +11,7 @@ import FAQ from '../../../components/FAQ.astro';
 import OnlineBooking from '../../../components/OnlineBooking.astro';
 import Equipment from '../../../components/Equipment.astro'; // <-- Импорт компонента
 import { allDoctors } from '../../../data/doctors';
+import { getPriceItemsBySlug } from '../../../utils/priceParser'; // <-- ДОБАВЛЕНО: импорт парсера
 
 // Данные для компонента Equipment (только аппарат Inus)
 const inusEquipment = [
@@ -29,6 +30,9 @@ const faqItems = [
   { q: 'Сколько процедур требуется?', a: 'Для выраженного результата обычно требуется курс из 3-4 процедур с интервалом в 1 месяц.' },
   { q: 'Можно ли делать летом?', a: 'Да, RF-лифтинг не вызывает фотосенсибилизации. Но в первые 2 недели после процедуры обязательно использовать SPF.' },
 ];
+
+// <-- ДОБАВЛЕНО: получаем цены из CSV только для этой страницы
+const priceItems = getPriceItemsBySlug('lifting-inus'); 
 
 const sectionsConfig = [
   { id: 'about', label: 'О процедуре' },
@@ -274,17 +278,7 @@ const sectionsConfig = [
         <h2 class="s-title mb-6">Цены на микроигольчатый RF-лифтинг в Курске</h2>
         <PriceList 
           alwaysOpen={true}
-          items={[
-            {
-              title: 'Прайс-лист',
-              columns: ['Номенклатура', 'Наименование', 'Аппарат', 'Время', 'Цена'],
-              rows: [
-                ['А16.30.054', 'Игольчатый РФ-лифтинг лицо', 'Inus', '60', '24000'],
-                ['А16.30.054', 'Игольчатый РФ-лифтинг шея, декольте', 'Inus', '60', '17000'],
-                ['А16.30.054', 'Игольчатый РФ-лифтинг (лицо и шея)', 'Inus', '30', '27000'],
-              ]
-            }
-          ]} 
+          items={priceItems} // <-- ИЗМЕНЕНО: теперь берём данные из нашей функции
         />
       </div>
     </section>
