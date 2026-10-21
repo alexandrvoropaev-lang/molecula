@@ -29,7 +29,6 @@ const { items, alwaysOpen = false } = Astro.props;
             <div class="price__table-wrap">
               {alwaysOpen && <h3 class="price__table-title">{item.title}</h3>}
               <table class="price__table">
-                <!-- ... таблица без изменений ... -->
                 <thead>
                   <tr>
                     {item.columns.map((c) => (
@@ -38,13 +37,29 @@ const { items, alwaysOpen = false } = Astro.props;
                   </tr>
                 </thead>
                 <tbody>
-                  {item.rows.map((row) => (
-                    <tr>
-                      {row.map((cell) => (
-                        <td set:html={cell} />
-                      ))}
-                    </tr>
-                  ))}
+                  {item.rows.map((row) => {
+                    // Проверяем, является ли строка подзаголовком (только одна непустая ячейка)
+                    const nonEmptyCells = row.filter(cell => cell && cell.trim() !== '');
+                    const isSubheading = nonEmptyCells.length === 1;
+
+                    if (isSubheading) {
+                      return (
+                        <tr>
+                          <td colspan={item.columns.length} class="price__subheading">
+                            {nonEmptyCells[0]}
+                          </td>
+                        </tr>
+                      );
+                    }
+
+                    return (
+                      <tr>
+                        {row.map((cell) => (
+                          <td set:html={cell} />
+                        ))}
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -150,7 +165,7 @@ const { items, alwaysOpen = false } = Astro.props;
   .price__table thead th:last-child {
     border-radius: 0 10px 0 0;
   }
-.price__table tbody td {
+  .price__table tbody td {
     padding: 16px 12px;
     font-size: 16px;
     color: #4b4b4b;
@@ -176,6 +191,20 @@ const { items, alwaysOpen = false } = Astro.props;
   .is-open-content { grid-template-rows: 1fr !important; }
   .price__table-title { font-size: 24px; margin-bottom: 20px; font-family: 'Montserrat'; font-weight: 500; }
 
+  /* ================= СТИЛИ ДЛЯ ПОДЗАГОЛОВКОВ ================= */
+  .price__table tbody td.price__subheading {
+    background: transparent !important; /* убираем полоски зебры */
+    text-align: left; /* или center, как тебе больше нравится */
+    font-weight: 700;
+    font-size: 18px;
+    color: #2c3e50;
+    padding-top: 30px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #eef1f4; /* жирная линия под подзаголовком */
+    font-family: 'Montserrat', sans-serif;
+    letter-spacing: 0.5px;
+  }
+
   /* ================= ПЛАНШЕТ ================= */
   @media (max-width: 1024px) {
     .price__toggle {
@@ -185,6 +214,7 @@ const { items, alwaysOpen = false } = Astro.props;
     .price__title { font-size: 18px; }
     .price__table tbody td { font-size: 13px; padding: 10px 8px; }
     .price__table thead th { font-size: 12px; padding: 10px 8px; }
+    .price__table tbody td.price__subheading { font-size: 16px; padding-top: 20px; }
   }
 
   /* ================= МОБИЛЬНЫЙ ================= */
@@ -229,6 +259,7 @@ const { items, alwaysOpen = false } = Astro.props;
       font-size: 12px;
       padding: 8px 6px;
     }
+    .price__table tbody td.price__subheading { font-size: 14px; padding-top: 15px; }
   }
 </style>
 
@@ -238,7 +269,7 @@ const { items, alwaysOpen = false } = Astro.props;
       const toggle = item.querySelector('[data-price-toggle]');
       const textEl = item.querySelector('[data-toggle-text]');
 
-      toggle.addEventListener('click', () => {
+      toggle?.addEventListener('click', () => {
         const isOpen = item.classList.toggle('is-open');
         if (textEl) textEl.textContent = isOpen ? 'Свернуть' : 'Развернуть';
       });
