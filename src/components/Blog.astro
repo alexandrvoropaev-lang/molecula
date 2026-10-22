@@ -3,7 +3,7 @@ import { posts as allPosts } from '../data/blog';
 
 interface Props {
   title?: string;
-  ids?: string[]; // Массив ID (слагов) статей, которые нужно показать
+  ids?: string[];
 }
 
 const {
@@ -11,7 +11,6 @@ const {
   ids = [],
 } = Astro.props;
 
-// Если передан массив ID, берем только эти статьи. Если пусто — берем первые 6 для примера
 const displayPosts = ids.length > 0 
   ? ids.map(id => allPosts.find(p => p.slug === id)).filter(Boolean) 
   : allPosts.slice(0, 6);
@@ -27,11 +26,13 @@ const displayPosts = ids.length > 0
           <div class="swiper-slide blog__slide">
             <article class="blog__card">
               <div class="blog__card-image">
-                <img src={p.image} alt={p.title} loading="lazy" />
+                <!-- Изменено p.title на p.cardTitle -->
+                <img src={p.image} alt={p.cardTitle} loading="lazy" />
                 <div class="blog__date">{p.date}</div>
               </div>
               <div class="blog__card-body">
-                <h3 class="blog__card-title">{p.title}</h3>
+                <!-- Изменено p.title на p.cardTitle -->
+                <h3 class="blog__card-title">{p.cardTitle}</h3>
                 <p class="blog__card-excerpt">{p.excerpt}</p>
                 <a href={`/blog/${p.slug}/`} class="blog__card-link">
                   Читать дальше
@@ -173,8 +174,8 @@ const displayPosts = ids.length > 0
     gap: 10px;
     padding: 11px 22px;
     border-radius: 100px;
-    background: #2c3e50;
-    color: #fff;
+    background: #d9be88; /* <-- ИЗМЕНЕНО: Новый бежевый фон */
+    color: #333;
     font-size: 13px;
     font-weight: 500;
     text-decoration: none;

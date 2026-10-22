@@ -38,11 +38,13 @@ export const services = [
     href: '/uslugi/lazernaya-cosmetologia/',
     icon: 'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',
     items: [
-      { title: 'Лазерная эпиляция', href: '/uslugi/lazernaya-cosmetologia/epilyacziya/' },
-      { title: 'Фотоомоложение', href: '/uslugi/lazernaya-cosmetologia/fotoomolozhenie/' },
-      { title: 'Карбоновый пилинг', href: '/uslugi/lazernaya-cosmetologia/karbonovyj-piling/' },
-      { title: 'Удаление татуировок', href: '/uslugi/lazernaya-cosmetologia/udalenie-tatuirovok/' },
-      { title: 'Удаление перманентного макияжа', href: '/uslugi/lazernaya-cosmetologia/udalenie-permanentnogo/' },
+{ title: 'Лазерная эпиляция', href: '/uslugi/lazernaya-cosmetologia/epilyacziya/' },
+{ title: 'Фотоомоложение', href: '/uslugi/lazernaya-cosmetologia/fotoomolozhenie/' },
+{ title: 'Фотоэпиляция', href: '/uslugi/lazernaya-cosmetologia/fotoepilyacziya/' },
+{ title: 'Карбоновый пилинг', href: '/uslugi/lazernaya-cosmetologia/karbonovyj-piling/' },
+{ title: 'Удаление татуировок', href: '/uslugi/lazernaya-cosmetologia/udalenie-tatuirovok/' },
+{ title: 'Удаление перманентного макияжа', href: '/uslugi/lazernaya-cosmetologia/udalenie-permanentnogo/' },
+{ title: 'Удаление мелких сосудов', href: '/uslugi/lazernaya-cosmetologia/udalenie-melkih-sosudov/' },
     ],
   },
   {
@@ -50,21 +52,21 @@ export const services = [
     href: '/uslugi/esteticheskaya-cosmetologia/',
     icon: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
     items: [
-      { title: 'Косметологическая чистка лица', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/' },
-      { title: 'Химические пилинги', href: '/uslugi/esteticheskaya-cosmetologia/pilingi/' },
-      { title: 'Уходовые процедуры', href: '/uslugi/esteticheskaya-cosmetologia/uhod/' },
-      { title: 'Криотерапия', href: '/uslugi/esteticheskaya-cosmetologia/krioterapia/' },
-      { title: 'Лечение акне', href: '/uslugi/esteticheskaya-cosmetologia/ugrevaya-bolezn/' },
-      { title: 'Мужская косметология', href: '/uslugi/cosmetologia-for-man/' },
-    ],
+{ title: 'Косметологическая чистка лица', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/' },
+{ title: 'Химические пилинги', href: '/uslugi/esteticheskaya-cosmetologia/pilingi/' },
+{ title: 'Чистка лица COMODEX', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza-comodex/' },
+{ title: 'Профессиональные уходовые процедуры', href: '/uslugi/esteticheskaya-cosmetologia/uhod/' },
+{ title: 'Криотерапия жидким азотом', href: '/uslugi/esteticheskaya-cosmetologia/krioterapia/' },
+{ title: 'Комплексное лечение акне', href: '/uslugi/esteticheskaya-cosmetologia/ugrevaya-bolezn/' },
+],
   },
   {
     title: 'Дерматология',
     href: '/uslugi/dermatologiya/',
     icon: 'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z',
     items: [
-      { title: 'Лечение акне (угревой болезни)', href: '/uslugi/dermatologiya/akne/' },
-      { title: 'Дерматоскопия', href: '/uslugi/dermatologiya/dermatoskopiya/' },
+{ title: 'Лечение акне (угревой болезни)', href: '/uslugi/esteticheskaya-cosmetologia/ugrevaya-bolezn/' },
+{ title: 'Дерматоскопия', href: 'javascript:void(0)' },
     ],
   },
   {
@@ -72,8 +74,8 @@ export const services = [
     href: '/uslugi/trihologia/',
     icon: 'M12 2C8 2 5 5 5 9c0 6 7 13 7 13s7-7 7-13c0-4-3-7-7-7z',
     items: [
-      { title: 'Мезотерапия волосистой части головы', href: '/uslugi/trihologia/mezoterapia/' },
-      { title: 'Трихоскопия', href: '/uslugi/trihologia/trihoskopiya/' },
+{ title: 'Мезотерапия волосистой части головы', href: 'javascript:void(0)' },
+{ title: 'Трихоскопия', href: 'javascript:void(0)' },
     ],
   },
   {
@@ -81,9 +83,9 @@ export const services = [
     href: '/uslugi/korrektsiya-figury/',
     icon: 'M8 3v4M16 3v4M4 11h16M6 11v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8',
     items: [
-      { title: 'Антицеллюлитная инъекционная косметология', href: '/uslugi/korrektsiya-figury/anticellyulit/' },
-      { title: 'Медицинский массаж', href: '/uslugi/korrektsiya-figury/massazh/' },
-    ],
+{ title: 'Антицеллюлитная инъекционная косметология', href: 'javascript:void(0)' },
+{ title: 'Медицинский массаж', href: '/blog/massazh/' },
+],
   },
 ];
 

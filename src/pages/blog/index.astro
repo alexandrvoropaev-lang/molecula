@@ -21,7 +21,7 @@ const intro = 'Статьи для пациентов по современно�
 >
   <PageHero
     title="Полезные статьи"
-    image="/images/page-hero/blog.jpg"
+    image="/images/page-hero/fon-52.jpg"
   />
 
   <section class="blog-page">
@@ -29,7 +29,14 @@ const intro = 'Статьи для пациентов по современно�
       <p class="blog-page__intro">{intro}</p>
       <!-- Передаем ссылку, которая формируется из slug -->
       <BlogGrid 
-        posts={posts.map(p => ({ ...p, href: `/blog/${p.slug}/` }))} 
+        posts={posts.map(p => ({ 
+          title: p.cardTitle, // <-- Берем короткий заголовок для карточки
+          excerpt: p.excerpt,
+          image: p.image,
+          date: p.date,
+          category: p.category,
+          href: `/blog/${p.slug}/`
+        }))} 
         categories={categories} 
       />
     </div>

@@ -49,13 +49,14 @@ export const footerColumns: FooterColumn[] = [
   {
     title: 'Трихология',
     href: '/uslugi/trihologia/',
-    badge: 'блог',
+    // badge: 'блог',
     items: [], // Пустой массив, так как у Трихологии пункты идут в extra
     extra: [
-      { title: 'Дерматология', href: '/uslugi/dermatologiya/', badge: 'блог' },
-      { title: 'Массаж', href: '/uslugi/korrektsiya-figury/massazh/', badge: 'блог' },
+      { title: 'Дерматология', href: '/uslugi/dermatologiya/',  },
+      { title: 'Массаж', href: '/blog/massage/', badge: 'блог' },
       { title: 'Косметология для мужчин', href: '/uslugi/cosmetologia-for-man/' },
       { title: 'Решение проблем', href: '/problemy/' },
+      { title: 'Подобрать процедуры', href: '/podbor/' },
     ],
   },
 ];

@@ -49,7 +49,7 @@ const { title = 'До и после', cases } = Astro.props;
                 </div>
                 
                 <div class="ba__meta-row">
-                  <span class="ba__meta-label">Специалисты</span> 
+                  <span class="ba__meta-label">Специалист</span> 
                   <span class="ba__meta-sep">–</span>
                   <span class="ba__meta-links">
                     {c.specialists.map((s, i) => (
@@ -125,12 +125,40 @@ const { title = 'До и после', cases } = Astro.props;
     gap: 2px;
     background: #000;
   }
-  .ba__images img {
+  
+  /* НОВЫЕ СТИЛИ: Контейнер для картинки + подписи */
+  .ba__img-wrap {
+    display: flex;
+    flex-direction: column;
+    background: #f7f9fc; /* Фон под картинкой, как у карточки */
+  }
+
+  .ba__img-wrap img {
     width: 100%;
     height: auto;
     aspect-ratio: 3 / 4;
     object-fit: cover;
     display: block;
+  }
+
+  /* НОВЫЕ СТИЛИ: Подписи До/После */
+  .ba__label {
+    display: block;
+    text-align: center;
+    padding: 12px 0;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    background: #f7f9fc;
+  }
+
+  .ba__label--before {
+    color: #8ba7d6; /* Голубой цвет для "До" */
+  }
+
+  .ba__label--after {
+    color: #e15b64; /* Розово-красный цвет для "После" */
   }
 
   /* Текстовая часть */
@@ -247,11 +275,48 @@ const { title = 'До и после', cases } = Astro.props;
       width: 32px;
       height: 32px;
     }
+    .ba__label {
+      padding: 10px 0;
+      font-size: 13px;
+    }
   }
 </style>
 
 <script>
   function initBeforeAfter() {
+    // 1. Сначала динамически оборачиваем картинки и добавляем подписи (До/После)
+    document.querySelectorAll('.ba__images').forEach((container) => {
+      const imgs = container.querySelectorAll('img');
+      if (imgs.length !== 2) return;
+      
+      // Защита от повторного выполнения
+      if (container.dataset.labelsAdded === 'true') return;
+      container.dataset.labelsAdded = 'true';
+
+      // Оборачиваем первую картинку (До)
+      const wrapBefore = document.createElement('div');
+      wrapBefore.className = 'ba__img-wrap';
+      imgs[0].parentNode.insertBefore(wrapBefore, imgs[0]);
+      wrapBefore.appendChild(imgs[0]);
+      
+      const labelBefore = document.createElement('span');
+      labelBefore.className = 'ba__label ba__label--before';
+      labelBefore.textContent = 'До';
+      wrapBefore.appendChild(labelBefore);
+
+      // Оборачиваем вторую картинку (После)
+      const wrapAfter = document.createElement('div');
+      wrapAfter.className = 'ba__img-wrap';
+      imgs[1].parentNode.insertBefore(wrapAfter, imgs[1]);
+      wrapAfter.appendChild(imgs[1]);
+      
+      const labelAfter = document.createElement('span');
+      labelAfter.className = 'ba__label ba__label--after';
+      labelAfter.textContent = 'После';
+      wrapAfter.appendChild(labelAfter);
+    });
+
+    // 2. Инициализируем слайдер
     document.querySelectorAll('[data-ba]').forEach((root) => {
       const sliderEl = root.querySelector('.ba__slider');
       if (!sliderEl || typeof window.Swiper === 'undefined') return;
