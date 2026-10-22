@@ -22,12 +22,16 @@ const labels: Record<string, string> = {
   vacance: 'Вакансии',
   license: 'Документы',
   preparaty: 'Препараты',
-   quanta: 'Скидка на лазерную эпиляцию',
-   sumina: 'Сумина',
+  quanta: 'Скидка на лазерную эпиляцию',
+  sumina: 'Сумина',
 };
 
 const path = Astro.url.pathname.replace(/\/$/, '');
 const segments = path.split('/').filter(Boolean);
+
+// НОВОЕ: Проверяем, является ли текущая страница статьей блога
+// Если путь начинается с /blog/ и имеет продолжение (например, /blog/massage), то скрываем крошки
+const isBlogPost = segments.length > 1 && segments[0] === 'blog';
 
 const crumbs = segments.map((seg, i) => {
   const href = '/' + segments.slice(0, i + 1).join('/') + '/';
@@ -36,9 +40,8 @@ const crumbs = segments.map((seg, i) => {
     href,
     isLast: i === segments.length - 1,
   };
-}); // <--- ЗДЕСЬ ЗАКРЫВАЕТСЯ БЛОК CRUMBS
+});
 
-// <--- ТЕПЕРЬ ЗДЕСЬ ПИШЕМ СХЕМУ
 const breadcrumbSchema = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -65,30 +68,36 @@ const breadcrumbSchema = {
   <div class="page-hero__overlay"></div>
 
   <div class="page-hero__container">
-    <!-- Крошки -->
-    <nav class="crumbs" aria-label="Хлебные крошки">
-      <ol class="crumbs__list">
-        <li class="crumbs__item">
-          <a href="/" class="crumbs__link">Главная</a>
-        </li>
-        {crumbs.map((c) => (
+    
+    <!-- Слот для кастомных крошек -->
+    <slot name="breadcrumbs" />
+
+    <!-- Автоматические крошки (показываются, если не передан кастомный слот и это не статья блога) -->
+    {!isBlogPost && !Astro.slots.has('breadcrumbs') && (
+      <nav class="crumbs" aria-label="Хлебные крошки">
+        <ol class="crumbs__list">
           <li class="crumbs__item">
-           <span class="crumbs__sep" aria-hidden="true">/</span>
-            {c.isLast ? (
-              <span class="crumbs__current">{c.label}</span>
-            ) : (
-              <a href={c.href} class="crumbs__link">{c.label}</a>
-            )}
+            <a href="/" class="crumbs__link">Главная</a>
           </li>
-        ))}
-      </ol>
-    </nav>
+          {crumbs.map((c) => (
+            <li class="crumbs__item">
+             <span class="crumbs__sep" aria-hidden="true">/</span>
+              {c.isLast ? (
+                <span class="crumbs__current">{c.label}</span>
+              ) : (
+                <a href={c.href} class="crumbs__link">{c.label}</a>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
 
     <h1 class="page-hero__title">{title}</h1>
 
     {subtitle && <p class="page-hero__subtitle">{subtitle}</p>}
     
-    <!-- Слот для дополнительного контента (например, таймера) -->
+    <!-- Слот для дополнительного контента (бейджи, мета) -->
     <slot />
   </div>
 </section>

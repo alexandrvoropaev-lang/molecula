@@ -1,0 +1,160 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Отзывы — Клиника «Молекула» в Курске"
+  description="Реальные отзывы наших пациентов. Узнайте, что говорят о клинике «Молекула» и наших специалистах."
+>
+  <section class="reviews-page">
+    <div class="reviews-container">
+      
+      <!-- Хлебные крошки -->
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span class="breadcrumbs__sep">/</span>
+        <span class="breadcrumbs__current">Отзывы</span>
+      </nav>
+
+      <!-- Заголовок и текст -->
+      <div class="reviews-header">
+        <h1>Отзывы наших пациентов</h1>
+        <p class="text-long mt-6">
+          Доверие и искренние эмоции наших пациентов — главная награда для команды клиники «Молекула». Мы гордимся тем, что помогаем раскрыть вашу естественную красоту и продлить молодость. Почитайте реальные истории наших гостей, чтобы узнать больше о результатах и качестве наших услуг.
+        </p>
+      </div>
+
+      <!-- Виджет отзывов -->
+      <div class="reviews-widget-wrap">
+        <iframe 
+          title="Виджет с отзывами «Карусель» от MyReviews" 
+          style="width: 100%; height: 100%; max-width: 1170px; border: none; outline: none; padding: 0; margin: 0" 
+          id="myReviews__block-widget"
+        ></iframe>
+      </div>
+
+    </div>
+  </section>
+</Layout>
+
+<!-- Подключение внешнего скрипта виджета -->
+<script is:inline src="https://myreviews.dev/widget/dist/blockWidget.js" defer></script>
+
+<!-- Скрипт инициализации -->
+<script is:inline>
+  (function (){
+    var myReviewsInit = function () {
+      new window.myReviews.BlockWidget({
+        uuid: "de37839f-9289-4fac-bd43-fff66b2dbb62",
+        name: "g35824196",
+        additionalFrame:"none",
+        lang:"ru",
+        widgetId: "4"
+      }).init();
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener('DOMContentLoaded', function () {
+        myReviewsInit()
+      })
+    } else {
+      myReviewsInit()
+    }
+  })()
+</script>
+
+<style is:global>
+  .reviews-page {
+    padding: 60px 0 80px;
+    background: #fff;
+    min-height: 70vh;
+  }
+  .reviews-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ================= ХЛЕБНЫЕ КРОШКИ ================= */
+  .breadcrumbs {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    color: #8a94a0;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .breadcrumbs a {
+    color: #8a94a0;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .breadcrumbs a:hover {
+    color: #a0b9e4;
+  }
+  .breadcrumbs__sep {
+    color: #cbd5e1;
+  }
+  .breadcrumbs__current {
+    color: #2c3e50;
+  }
+
+  /* ================= ЗАГОЛОВОК И ТЕКСТ ================= */
+  .reviews-header {
+    text-align: left;
+    margin-bottom: 40px;
+  }
+  .reviews-header h1 {
+    font-size: 28px;
+    color: #2c3e50;
+    margin-bottom: 16px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    line-height: 1.25;
+  }
+  .reviews-header .text-long {
+    color: #5a6b7a;
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 900px;
+  }
+
+  .reviews-widget-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+    border-radius: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .reviews-header h1 {
+      font-size: 32px;
+    }
+  }
+
+  /* ================= ПЛАНШЕТ И МОБИЛЬНЫЙ (Отступ от фиксированного хедера) ================= */
+  @media (max-width: 1024px) {
+    .reviews-page {
+      padding-top: 110px; /* 72px хедер + 38px отступ */
+    }
+  }
+
+  @media (max-width: 768px) {
+    .reviews-page {
+      padding-top: 100px;
+      padding-bottom: 60px;
+    }
+    .reviews-container {
+      padding: 0 16px;
+    }
+    .breadcrumbs {
+      margin-bottom: 20px;
+    }
+    .reviews-header h1 {
+      font-size: 24px;
+    }
+    .reviews-header .text-long {
+      font-size: 14px;
+    }
+  }
+</style>

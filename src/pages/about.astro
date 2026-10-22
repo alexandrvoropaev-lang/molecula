@@ -1,0 +1,71 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Counters from '../components/Counters.astro';
+import Directions from '../components/Directions.astro';
+import Equipment from '../components/Equipment.astro';
+import Preparations from '../components/Preparations.astro';
+import Specialists from '../components/Specialists.astro';
+import Actions from '../components/Actions.astro';
+import { homeActions } from '../data/actions';
+import Benefits from '../components/Benefits.astro';
+import OnlineBooking from '../components/OnlineBooking.astro';
+import FAQ from '../components/FAQ.astro';
+import Blog from '../components/Blog.astro';
+import Reviews from '../components/Reviews.astro';
+import Gallery from '../components/Gallery.astro';
+import Video from '../components/Video.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import SpecialistsSlider from '../components/SpecialistsSlider.astro';
+---
+
+<Layout title="Главная — Косметологическая клиника «Молекула»">
+  <PageHero
+    title="О клинике врачебной косметологии «Молекула»"
+    image="/images/page-hero/fon-47.jpg"
+  />
+
+<section class="py-16 md:py-20 px-6">
+  <div class="max-w-[1200px] mx-auto">
+    <p class="text-long max-w-[1200px] mx-auto mt-6">
+     Приветствуем вас в клинике врачебной косметологии «Молекула» в Курске — месте, где красота встречается с наукой, а эстетика сочетается с доказательной медициной. Прием ведет врач-косметолог, к.м.н Сумина Дарья Сергеевна, которая не просто выполняет процедуры, а подходит к каждому случаю как диагност и исследователь.
+    </p>
+	<p class="text-long max-w-[1200px] mx-auto mt-6">
+    Если вы ищете не просто «салон красоты», а медицинский подход к уходу за кожей, хотите получить не временный эффект, а долгосрочный результат, основанный на физиологии и индивидуальных особенностях вашего организма, — вы пришли по адресу, косметология «Молекула» - это ваш выбор!
+    </p>
+
+  </div>
+</section>
+
+  <Counters />
+
+
+  <Benefits />
+  <SpecialistsSlider 
+  title="Специалисты" 
+  intro="Наши врачи — эксперты в области эстетической медицины с многолетним опытом."
+/>
+	<Equipment />
+	<Preparations />
+	
+
+<Reviews title="Отзывы наших пациентов" />
+<Gallery
+  title="Лицензии и сертификаты"
+  items={[
+    { image: '/images/gallery/license1.jpg', full: '/images/gallery/license1.jpg', alt: 'Лицензия 1' },
+    { image: '/images/gallery/license2.jpg', full: '/images/gallery/license2.jpg', alt: 'Лицензия 2' },
+    { image: '/images/gallery/license3.jpg', full: '/images/gallery/license3.jpg', alt: 'Лицензия 3' },
+  ]}
+/>
+  <!-- Блок с видео -->
+  <Video 
+    title="Видео"
+    videos={[
+      { src: "/video/about.mp4", title: "О клинике", poster: "/cover.jpg" },
+      { src: "/video/preparaty.mp4", title: "Препараты", poster: "/cover.jpg" }
+    ]} 
+  />
+
+<OnlineBooking />
+</Layout>

@@ -8,32 +8,37 @@ interface EquipmentItem {
 }
 
 interface Props {
+  ids?: string | string[];
   items?: EquipmentItem[];
   title?: string;
   intro?: string;
 }
 
-// Дефолтный список для главной страницы
-const defaultItems: EquipmentItem[] = [
+// Единая база всех аппаратов клиники
+const allEquipment: EquipmentItem[] = [
   {
+    id: 'harmony-xl',
     title: 'Harmony XL',
     text: 'Инновационная многофункциональная система, объединившая сразу пять передовых технологий, каждая из которых обеспечивает высокую эффективность и безопасность процедур.',
     image: '/images/equipment/eq-1.jpg',
     href: '/oborudovanie/harmony-xl/',
   },
   {
+    id: 'scarlet-rf-s',
     title: 'Scarlet RF S',
     text: 'Медицинский косметологический аппарат Scarlet RF S — первое в мире фракционное микроигольчатое радиочастотное устройство, стимулирующее регенерацию кожи.',
     image: '/images/equipment/eq-2.jpg',
     href: '/oborudovanie/scarlet-rf-s/',
   },
   {
-    title: 'INUS',
-    text: 'Микроигольчатый RF-лифтинг для выраженного эффекта омоложения и устранения рубцов постакне.',
-    image: '/images/equipment/eq-3.jpg',
-    href: '/oborudovanie/inus/',
+    id: 'inus',
+    title: 'Аппарат «Inus» (MEDRO, Южная Корея)',
+    text: 'Аппарат Inus — это прорыв в технологии микроигольчатого RF-лифтинга. Он сочетает биполярную RF-энергию и изолированные позолоченные иглы, что обеспечивает максимальную безопасность, комфорт и выраженный лифтинг-эффект без длительной реабилитации.',
+    image: '/images/apparats/05.jpg',
+    href: '/oborudovanie/#inus'
   },
   {
+    id: 'ultraformer',
     title: 'Ultraformer',
     text: 'SMAS-лифтинг без операции. Подтяжка овала лица и коррекция второго подбородка.',
     image: '/images/equipment/eq-4.jpg',
@@ -42,15 +47,29 @@ const defaultItems: EquipmentItem[] = [
 ];
 
 const { 
-  items = defaultItems, 
-  title = 'Мы используем',
+  ids,
+  items,
+  title = 'Наше оборудование',
   intro = 'Наша косметологическая практика неизменно ориентирована на передовые технологии и оснащена самым современным оборудованием.'
 } = Astro.props;
 
-const total = items.length;
+// Логика выбора:
+// Если передан массив ID или строка ID — показываем их. 
+// Если передан массив items — показываем его. 
+// Иначе — показываем все аппараты.
+let displayItems = allEquipment;
+
+if (ids) {
+  const idArray = Array.isArray(ids) ? ids : [ids];
+  displayItems = idArray.map(id => allEquipment.find(e => e.id === id)).filter(Boolean) as EquipmentItem[];
+} else if (items) {
+  displayItems = items;
+}
+
+const total = displayItems.length;
 ---
 
-<section class="equipment" x-data="{ active: 0, paused: false }">
+<section class:list={['equipment', { 'equipment--single': total === 1 }]}>
   <div class="equipment__container">
     <h2 class="equipment__title">{title}</h2>
     <p class="equipment__intro">{intro}</p>
@@ -58,7 +77,7 @@ const total = items.length;
 
   <div class="equipment__slider swiper">
     <div class="swiper-wrapper">
-      {items.map((item) => (
+      {displayItems.map((item) => (
         <div class="swiper-slide">
           <article class="equipment__card">
             <div class="equipment__card-text">
@@ -82,23 +101,26 @@ const total = items.length;
     </div>
   </div>
 
-  <div class="equipment__controls">
-    <span class="equipment__current">01</span>
-    <span class="equipment__sep">/</span>
-    <span class="equipment__total">0{total}</span>
-    <div class="equipment__progress">
-      <div class="equipment__progress-bar"></div>
+  <!-- Навигация скрывается автоматически, если элемент один -->
+  {total > 1 && (
+    <div class="equipment__controls">
+      <span class="equipment__current">01</span>
+      <span class="equipment__sep">/</span>
+      <span class="equipment__total">0{total}</span>
+      <div class="equipment__progress">
+        <div class="equipment__progress-bar"></div>
+      </div>
+      <button type="button" class="equipment__toggle" aria-label="Воспроизвести" data-state="paused">
+        <svg class="equipment__icon-pause" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="5" width="4" height="14" rx="1"/>
+          <rect x="14" y="5" width="4" height="14" rx="1"/>
+        </svg>
+        <svg class="equipment__icon-play" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </button>
     </div>
-    <button type="button" class="equipment__toggle" aria-label="Воспроизвести" data-state="paused">
-      <svg class="equipment__icon-pause" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-        <rect x="6" y="5" width="4" height="14" rx="1"/>
-        <rect x="14" y="5" width="4" height="14" rx="1"/>
-      </svg>
-      <svg class="equipment__icon-play" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M8 5v14l11-7z"/>
-      </svg>
-    </button>
-  </div>
+  )}
 </section>
 
 <style is:global>
@@ -283,6 +305,27 @@ const total = items.length;
   .equipment__toggle[data-state="paused"] .equipment__icon-pause { display: none; }
   .equipment__toggle[data-state="paused"] .equipment__icon-play { display: block; }
 
+  /* ================= ОДИНОЧНЫЙ АППАРАТ (ЦЕНТРИРОВАНИЕ) ================= */
+  .equipment--single .equipment__slider {
+    padding-left: 40px;
+    padding-right: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .equipment--single .swiper-slide {
+    max-width: 100%; 
+    margin: 0 auto;
+  }
+  .equipment--single .equipment__card {
+    min-height: 450px;
+  }
+  .equipment--single .equipment__card-text {
+    max-width: 50%;
+  }
+  .equipment--single .equipment__card-image img {
+    object-position: center right;
+  }
+
   /* ================= ПЛАНШЕТ ================= */
   @media (max-width: 1024px) {
     .equipment__card {
@@ -297,9 +340,16 @@ const total = items.length;
     .equipment__slider {
       padding-left: 40px;
     }
+    .equipment--single .equipment__slider {
+      padding-left: 40px;
+      padding-right: 40px;
+    }
+    .equipment--single .equipment__card-text {
+      max-width: 62%;
+    }
   }
 
-  /* ================= МОБИЛЬНЫЙ (возвращаем картинку наверх) ================= */
+  /* ================= МОБИЛЬНЫЙ ================= */
   @media (max-width: 768px) {
     .equipment {
       padding: 40px 0 60px;
@@ -312,6 +362,10 @@ const total = items.length;
       margin-bottom: 30px;
     }
     .equipment__slider {
+      padding-left: 24px;
+      padding-right: 24px;
+    }
+    .equipment--single .equipment__slider {
       padding-left: 24px;
       padding-right: 24px;
     }
@@ -350,6 +404,13 @@ const total = items.length;
       flex-direction: column;
       gap: 14px;
     }
+    .equipment--single .equipment__card {
+      min-height: auto;
+    }
+    .equipment--single .equipment__card-text {
+      max-width: 100%;
+    }
+    
     .equipment__card-title { font-size: 22px; }
     .equipment__card-desc { font-size: 14px; -webkit-line-clamp: 5; }
     .equipment__card-link { font-size: 12px; align-self: flex-start; }
@@ -371,12 +432,16 @@ const total = items.length;
     const el = document.querySelector('.equipment__slider');
     if (!el || typeof window.Swiper === 'undefined') return;
 
+    const total = el.querySelectorAll('.swiper-slide').length;
+    
+    // Если аппарат всего один, не инициализируем слайдер, чтобы ничего не ломалось
+    if (total <= 1) return;
+
     const root = el.closest('.equipment');
     const currentEl = root.querySelector('.equipment__current');
     const totalEl = root.querySelector('.equipment__total');
     const barEl = root.querySelector('.equipment__progress-bar');
     const toggleBtn = root.querySelector('.equipment__toggle');
-    const total = el.querySelectorAll('.swiper-slide').length;
 
     const swiper = new window.Swiper(el, {
       slidesPerView: 1,

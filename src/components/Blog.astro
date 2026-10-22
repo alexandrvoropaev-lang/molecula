@@ -1,55 +1,30 @@
 ---
-interface Post {
-  title: string;
-  excerpt: string;
-  image: string;
-  date: string;
-  category: string;
-  href: string;
-  linkText?: string;
-}
-
-interface Category {
-  value: string;
-  label: string;
-}
+import { posts as allPosts } from '../data/blog';
 
 interface Props {
   title?: string;
-  categories?: Category[];
-  posts: Post[];
+  ids?: string[]; // Массив ID (слагов) статей, которые нужно показать
 }
 
 const {
   title = 'Новости и полезные статьи',
-  categories = [{ value: 'all', label: 'Все' }],
-  posts,
+  ids = [],
 } = Astro.props;
+
+// Если передан массив ID, берем только эти статьи. Если пусто — берем первые 6 для примера
+const displayPosts = ids.length > 0 
+  ? ids.map(id => allPosts.find(p => p.slug === id)).filter(Boolean) 
+  : allPosts.slice(0, 6);
 ---
 
 <section class="blog" data-blog>
   <div class="blog__container">
     <h2 class="blog__title">{title}</h2>
 
-    {categories.length > 1 && (
-      <div class="blog__tabs">
-        {categories.map((c) => (
-          <button
-            type="button"
-            class="blog__tab"
-            data-filter={c.value}
-            class:list={['blog__tab', { 'is-active': c.value === 'all' }]}
-          >
-            {c.label}
-          </button>
-        ))}
-      </div>
-    )}
-
     <div class="blog__slider swiper">
       <div class="swiper-wrapper">
-        {posts.map((p) => (
-          <div class="swiper-slide blog__slide" data-category={p.category}>
+        {displayPosts.map((p) => (
+          <div class="swiper-slide blog__slide">
             <article class="blog__card">
               <div class="blog__card-image">
                 <img src={p.image} alt={p.title} loading="lazy" />
@@ -58,8 +33,8 @@ const {
               <div class="blog__card-body">
                 <h3 class="blog__card-title">{p.title}</h3>
                 <p class="blog__card-excerpt">{p.excerpt}</p>
-                <a href={p.href} class="blog__card-link">
-                  {p.linkText || 'Читать дальше'}
+                <a href={`/blog/${p.slug}/`} class="blog__card-link">
+                  Читать дальше
                   <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path d="M1 6h15M12 1l5 5-5 5"/>
                   </svg>
@@ -103,37 +78,6 @@ const {
   .blog__title {
     text-align: center;
     margin-bottom: 32px;
-  }
-
-  /* ================= ТАБЫ ================= */
-  .blog__tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-    margin-bottom: 32px;
-  }
-  .blog__tab {
-    padding: 10px 22px;
-    border-radius: 100px;
-    border: 1px solid #e5e7eb;
-    background: #fff;
-    color: #5a6b7a;
-    font-size: 14px;
-    font-weight: 500;
-    font-family: 'Montserrat', sans-serif;
-    cursor: pointer;
-    transition: background .2s ease, color .2s ease, border-color .2s ease;
-    white-space: nowrap;
-  }
-  .blog__tab:hover {
-    background: #f5f7fa;
-    color: #2c3e50;
-  }
-  .blog__tab.is-active {
-    background: #a0b9e4;
-    border-color: #a0b9e4;
-    color: #fff;
   }
 
   /* ================= СЛАЙДЕР ================= */
@@ -304,19 +248,6 @@ const {
     .blog__title {
       margin-bottom: 24px;
     }
-    .blog__tabs {
-      justify-content: flex-start;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 22px;
-      scrollbar-width: none;
-    }
-    .blog__tabs::-webkit-scrollbar { display: none; }
-    .blog__tab {
-      padding: 8px 18px;
-      font-size: 13px;
-    }
     .blog__card-title { font-size: 16px; min-height: 0; }
     .blog__card-body { padding: 18px 18px 20px; }
     .blog__card-excerpt { font-size: 13px; }
@@ -335,7 +266,6 @@ const {
       const prevBtn = root.querySelector('.blog__arrow--prev');
       const nextBtn = root.querySelector('.blog__arrow--next');
       const barEl = root.querySelector('.blog__progress-bar');
-      const tabs = root.querySelectorAll('.blog__tab');
 
       const swiper = new window.Swiper(sliderEl, {
         slidesPerView: 1,
@@ -368,26 +298,6 @@ const {
           barEl.style.left = left + '%';
         }
       }
-
-      // Табы
-      tabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-          const filter = tab.dataset.filter;
-          tabs.forEach((t) => t.classList.toggle('is-active', t === tab));
-
-          swiper.slides.forEach((slide) => {
-            const cat = slide.dataset.category;
-            const show = filter === 'all' || cat === filter;
-            slide.style.display = show ? '' : 'none';
-            if (show) slide.classList.remove('swiper-slide-hidden');
-            else slide.classList.add('swiper-slide-hidden');
-          });
-
-          swiper.update();
-          swiper.slideTo(0, 0);
-          updateProgress(swiper);
-        });
-      });
     });
   }
 

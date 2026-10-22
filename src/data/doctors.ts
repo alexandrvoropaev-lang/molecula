@@ -22,13 +22,13 @@ export const allDoctors: Doctor[] = [
     id: 'sumina',
     firstName: 'Сумина',
     lastName: 'Дарья Сергеевна',
-    role: 'Главный врач, дерматолог, косметолог, трихолог. Кандидат медицинских наук.',
+    role: 'Главный врач клиники, к.м.н., Врач косметолог, пластический хирург, дерматолог, трихолог.',
     schedule: 'Пн, Ср, Пт: 11:00 – 17:00, Сб: 10:00 – 16:00',
     description: 'Кандидат наук, врач-косметолог с многолетним опытом. Эксперт в области эстетической медицины, предлагает индивидуальный подход и современные методики для достижения наилучших результатов.',
    photo: '/images/doctors/sumina2.png',           // используется на странице /doctors/sumina/
   photoHero: '/images/doctors/sumina-hero.png',   // для Hero-слайдера на главной
-  photoGrid: '/images/doctors/sumina-grid.png',   // для сетки на /doctors/
-  photoSlider: '/images/doctors/sumina2.png', // для нового слайдера
+  photoGrid: '/images/doctors/sumina2.jpg',   // для сетки на /doctors/
+  photoSlider: '/images/doctors/sumina2.jpg', // для нового слайдера
     href: '/doctors/sumina/',
     featured: true,
     experience: '20+',
@@ -82,34 +82,7 @@ export const allDoctors: Doctor[] = [
       </ul>
     `,
   },
-  {
-    id: 'caenchik',
-    firstName: 'Каёнчик',
-    lastName: 'Анастасия Павловна',
-    role: 'Косметолог-эстетист, массажист',
-    schedule: 'Вт, Чт: 11:00 – 17:00',
-    description: 'Осуществляет профессиональную диагностику, подбор программ anti-age терапии и увлажняющих процедур. Мастерски выполняет медицинский массаж, который способствует восстановлению тонуса и естественной красоты кожи.',
-   photo: '/images/doctors/sumina2.png',           // используется на странице /doctors/sumina/
-  photoHero: '/images/doctors/sumina-hero.png',   // для Hero-слайдера на главной
-  photoGrid: '/images/doctors/sumina-grid.png',   // для сетки на /doctors/
-  photoSlider: '/images/doctors/sumina-slider.png', // для нового слайдера
-    href: '/doctors/caenchik/',
-    experience: '5+',
-    directions: `
-      <p>Занимается уходом за кожей, проводит процедуры по чистке лица, различные виды массажа, пилинги, инъекции ботокса и филлеров, мезотерапия, лазерные процедуры, контурную пластику, удаляет нежелательные волосы, корректирует рубцы, борется с целлюлитом, гиперпигментацией, куперозом, признаками старения кожи, консультирует по уходу.</p>
-    `,
-    education: `
-      <p><strong>Диплом:</strong></p>
-      <ul>
-        <li>ОБПОУ «Курский базовый медицинский колледж» Среднее профессиональное образование с отличием. Специальность 34.02.01 Сестринское дело. Квалификация: Медицинская сестра. Регистрационный номер 1134, 114618 0474282. Дата выдачи: 01 июля 2019 года;</li>
-      </ul>
-      <p><strong>Повышение квалификации:</strong></p>
-      <ul>
-        <li>ОБПОУ «Курский базовый медицинский колледж» Квалификация: Медицинский массаж. Регистрационный номер: 81. Протокол №13 от 25.05.2019 180000334846;</li>
-        <li>ООО «Международная академия современных технологий». Специальность «Сестринское дело в косметологии» 05.06.2022. Москва. Регистрационный номер 237-03512. Приложение к диплому №П70300015935;</li>
-      </ul>
-    `,
-  },
+
   {
     id: 'pantuhova',
     firstName: 'Пантюхова',
@@ -119,8 +92,8 @@ export const allDoctors: Doctor[] = [
     description: 'Косметолог-эстетист с глубокими знаниями в области красоты. Обеспечивает профессиональный уход за кожей, используя инновационные методы и продукты. Специализируется на персониализированных процедурах для улучшения внешнего вида.',
  photo: '/images/doctors/sumina2.png',           // используется на странице /doctors/sumina/
   photoHero: '/images/doctors/sumina-hero.png',   // для Hero-слайдера на главной
-  photoGrid: '/images/doctors/sumina-grid.png',   // для сетки на /doctors/
-  photoSlider: '/images/doctors/sumina-slider.png', // для нового слайдера
+  photoGrid: '/images/doctors/pantuhova2.jpg',   // для сетки на /doctors/
+  photoSlider: '/images/doctors/pantuhova2.jpg', // для нового слайдера
     href: '/doctors/pantuhova/',
     experience: '11+',
     directions: `
@@ -141,6 +114,47 @@ export const allDoctors: Doctor[] = [
       </ul>
     `,
   },
+    {
+    id: 'caenchik',
+    firstName: 'Каёнчик',
+    lastName: 'Анастасия Павловна',
+    role: 'Косметолог-эстетист, массажист',
+    schedule: 'Вт, Чт: 11:00 – 17:00',
+    description: 'Осуществляет профессиональную диагностику, подбор программ anti-age терапии и увлажняющих процедур. Мастерски выполняет медицинский массаж, который способствует восстановлению тонуса и естественной красоты кожи.',
+   photo: '/images/doctors/sumina2.png',           // используется на странице /doctors/sumina/
+  photoHero: '/images/doctors/sumina-hero.png',   // для Hero-слайдера на главной
+  photoGrid: '/images/doctors/caenchik2.jpg',   // для сетки на /doctors/
+  photoSlider: '/images/doctors/caenchik2.jpg', // для нового слайдера
+    href: '/doctors/caenchik/',
+    experience: '5+',
+    directions: `
+      <p>Занимается уходом за кожей, проводит процедуры по чистке лица, различные виды массажа, пилинги, инъекции ботокса и филлеров, мезотерапия, лазерные процедуры, контурную пластику, удаляет нежелательные волосы, корректирует рубцы, борется с целлюлитом, гиперпигментацией, куперозом, признаками старения кожи, консультирует по уходу.</p>
+    `,
+    education: `
+      <p><strong>Диплом:</strong></p>
+      <ul>
+        <li>ОБПОУ «Курский базовый медицинский колледж» Среднее профессиональное образование с отличием. Специальность 34.02.01 Сестринское дело. Квалификация: Медицинская сестра. Регистрационный номер 1134, 114618 0474282. Дата выдачи: 01 июля 2019 года;</li>
+      </ul>
+      <p><strong>Повышение квалификации:</strong></p>
+      <ul>
+        <li>ОБПОУ «Курский базовый медицинский колледж» Квалификация: Медицинский массаж. Регистрационный номер: 81. Протокол №13 от 25.05.2019 180000334846;</li>
+        <li>ООО «Международная академия современных технологий». Специальность «Сестринское дело в косметологии» 05.06.2022. Москва. Регистрационный номер 237-03512. Приложение к диплому №П70300015935;</li>
+      </ul>
+    `,
+  },
+    {
+    id: 'kuznezova',
+    firstName: 'Кузнецова',
+    lastName: 'Наталья Владимировна',
+    role: 'Администратор клиники',
+        description: 'Обеспечивает комфортное пребывание каждого клиента. Грамотно распределяет рабочее время, координирует записи и консультирует по услугам. Обеспечивает индивидуальный подход, хранит конфиденциальность данных. Создаёт атмосферу доверия и заботы с первых минут обращения.',
+    schedule: 'Пн – пт: 10:00 – 19:00, Сб: 9:00 – 18:00',
+ photo: '/images/doctors/sumina2.png',           // используется на странице /doctors/sumina/
+  photoHero: '/images/doctors/sumina-hero.png',   // для Hero-слайдера на главной
+  photoGrid: '/images/doctors/kuznecova2.jpg',   // для сетки на /doctors/
+  photoSlider: '/images/doctors/kuznecova2.jpg', // для нового слайдера
+    href: '/doctors/kuznezova/',
+  },
   {
     id: 'smezkoy',
     firstName: 'Смецкой',
@@ -149,8 +163,8 @@ export const allDoctors: Doctor[] = [
     schedule: 'Пн, Ср, Пт: 11:00 - 17:00, Сб: 10:00 - 16:00',
  photo: '/images/doctors/sumina2.png',           // используется на странице /doctors/sumina/
   photoHero: '/images/doctors/sumina-hero.png',   // для Hero-слайдера на главной
-  photoGrid: '/images/doctors/sumina-grid.png',   // для сетки на /doctors/
-  photoSlider: '/images/doctors/sumina-slider.png', // для нового слайдера
+  photoGrid: '/images/doctors/smezkoy.jpg',   // для сетки на /doctors/
+  photoSlider: '/images/doctors/smezkoy.jpg', // для нового слайдера
     href: '/doctors/smezkoy/',
     education: `
       <p><strong>Диплом:</strong></p>
@@ -171,16 +185,5 @@ export const allDoctors: Doctor[] = [
       </ul>
     `,
   },
-  {
-    id: 'kuznezova',
-    firstName: 'Кузнецова',
-    lastName: 'Наталья Владимировна',
-    role: 'Администратор клиники',
-    schedule: 'Пн – пт: 10:00 – 19:00, Сб: 9:00 – 18:00',
- photo: '/images/doctors/sumina2.png',           // используется на странице /doctors/sumina/
-  photoHero: '/images/doctors/sumina-hero.png',   // для Hero-слайдера на главной
-  photoGrid: '/images/doctors/sumina-grid.png',   // для сетки на /doctors/
-  photoSlider: '/images/doctors/sumina-slider.png', // для нового слайдера
-    href: '/doctors/kuznezova/',
-  },
+
 ];

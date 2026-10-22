@@ -2,66 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
 import BlogGrid from '../../components/BlogGrid.astro';
-
-// ============================================================
-// ДАННЫЕ ДЛЯ БЛОГА — тут редактируешь свои статьи
-// ============================================================
-const posts = [
-  {
-    title: 'Медицинский массаж. Не просто расслабление, а здоровье и красота тела',
-    excerpt: 'Медицинский массаж — это не только приятная процедура, но и мощный инструмент для восстановления и поддержания здоровья тела.',
-    image: '/images/blog/1.jpg',
-    date: '27.09.2026',
-    category: 'massage',
-    href: '/blog/medical-massage/',
-    linkText: 'Читать далее',
-  },
-  {
-    title: 'Как избавиться от носогубных складок? Рекомендации косметологов',
-    excerpt: 'Носогубные складки — одна из главных эстетических проблем. Рассказываем, как современная косметология помогает их устранить.',
-    image: '/images/blog/2.jpg',
-    date: '18.08.2026',
-    category: 'care',
-    href: '/blog/nasolabial-folds/',
-    linkText: 'Читать далее',
-  },
-  {
-    title: 'Инъекционная коррекция формы носа — альтернатива ринопластике?',
-    excerpt: 'Современная косметология предлагает нехирургическую альтернативу ринопластике — инъекционную коррекцию формы носа.',
-    image: '/images/blog/3.jpg',
-    date: '09.07.2026',
-    category: 'injection',
-    href: '/blog/nose-correction/',
-    linkText: 'Читать далее',
-  },
-  {
-    title: 'Классический, пластифицирующий, лимфодренажный массаж лица и тела',
-    excerpt: 'Разбираемся в видах массажа и их влиянии на здоровье и внешний вид.',
-    image: '/images/blog/4.jpg',
-    date: '21.05.2026',
-    category: 'massage',
-    href: '/blog/types-of-massage/',
-    linkText: 'Читать далее',
-  },
-  {
-    title: 'Парафинотерапия лица и рук. Что она даёт?',
-    excerpt: 'Парафинотерапия — популярная процедура для увлажнения и омоложения кожи. Рассказываем о её преимуществах.',
-    image: '/images/blog/5.jpg',
-    date: '03.04.2026',
-    category: 'care',
-    href: '/blog/paraffin/',
-    linkText: 'Читать далее',
-  },
-  {
-    title: 'Коррекция пятен и темных кругов под глазами',
-    excerpt: 'Тёмные круги и пигментные пятна — частая проблема. Разбираем современные методы коррекции.',
-    image: '/images/blog/6.jpg',
-    date: '14.02.2026',
-    category: 'care',
-    href: '/blog/dark-circles/',
-    linkText: 'Читать далее',
-  },
-];
+import { posts } from '../../data/blog';
 
 const categories = [
   { value: 'all', label: 'Все статьи' },
@@ -86,7 +27,11 @@ const intro = 'Статьи для пациентов по современно�
   <section class="blog-page">
     <div class="blog-page__container">
       <p class="blog-page__intro">{intro}</p>
-      <BlogGrid posts={posts} categories={categories} />
+      <!-- Передаем ссылку, которая формируется из slug -->
+      <BlogGrid 
+        posts={posts.map(p => ({ ...p, href: `/blog/${p.slug}/` }))} 
+        categories={categories} 
+      />
     </div>
   </section>
 </Layout>

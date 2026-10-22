@@ -257,22 +257,39 @@ const { posts, categories = [] } = Astro.props;
 
       if (!tabs.length) return;
 
+      // Функция для применения фильтра (вынесена отдельно)
+      const applyFilter = (filter, activeTab) => {
+        // Подсвечиваем нужный таб
+        tabs.forEach((t) => t.classList.toggle('is-active', t === activeTab));
+
+        // Показываем/скрываем карточки
+        let visibleCount = 0;
+        cards.forEach((card) => {
+          const show = filter === 'all' || card.dataset.category === filter;
+          card.classList.toggle('is-hidden', !show);
+          if (show) visibleCount++;
+        });
+
+        // Показываем заглушку, если ничего не найдено
+        if (emptyEl) emptyEl.hidden = visibleCount > 0;
+      };
+
+      // Обработчик кликов по табам
       tabs.forEach((tab) => {
         tab.addEventListener('click', () => {
-          const filter = tab.dataset.filter;
-
-          tabs.forEach((t) => t.classList.toggle('is-active', t === tab));
-
-          let visibleCount = 0;
-          cards.forEach((card) => {
-            const show = filter === 'all' || card.dataset.category === filter;
-            card.classList.toggle('is-hidden', !show);
-            if (show) visibleCount++;
-          });
-
-          if (emptyEl) emptyEl.hidden = visibleCount > 0;
+          applyFilter(tab.dataset.filter, tab);
         });
       });
+
+      // НОВОЕ: Проверяем хэш в URL при загрузке страницы (например, /blog/#massage)
+      const hash = window.location.hash.replace('#', '');
+      if (hash) {
+        // Ищем кнопку, у которой data-filter совпадает с хэшем
+        const targetTab = Array.from(tabs).find(t => t.dataset.filter === hash);
+        if (targetTab) {
+          applyFilter(hash, targetTab);
+        }
+      }
     });
   }
 

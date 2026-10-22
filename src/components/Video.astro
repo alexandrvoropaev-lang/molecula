@@ -1,0 +1,198 @@
+---
+interface VideoItem {
+  src: string;
+  title: string;
+  poster?: string;
+}
+
+interface Props {
+  title?: string; // <-- Добавили пропс для заголовка
+  videos?: VideoItem[];
+}
+
+const defaultVideos: VideoItem[] = [
+  { src: "/video/about.mp4", title: "О клинике", poster: "/cover.jpg" },
+  { src: "/video/preparaty.mp4", title: "Препараты", poster: "/cover.jpg" },
+];
+
+const { 
+  title = 'Видео', // По умолчанию будет "Видео"
+  videos = defaultVideos 
+} = Astro.props;
+---
+
+<section class="video-section">
+  <!-- Контейнер для заголовка (как в галерее) -->
+  <div class="video-title-container">
+    <h2 class="video-title">{title}</h2>
+  </div>
+
+  <!-- Твой контейнер с видео -->
+  <div class="ilona-container">
+    <div class="ilona-videos-grid">
+      {videos.map((video) => (
+        <div class="ilona-video-container">
+          <div class="ilona-video-wrapper">
+            <video class="ilona-video-player" controls poster={video.poster}>
+              <source src={video.src} type="video/mp4" />
+              Ваш браузер не поддерживает видео.
+            </video>
+          </div>
+          <div class="ilona-video-title">{video.title}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /* ================= СЕКЦИЯ И ЗАГОЛОВОК ================= */
+  .video-section {
+    padding: 70px 0 80px;
+    background: #fff;
+  }
+  .video-title-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .video-title {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  /* ================= ОСНОВНОЙ КОНТЕЙНЕР ================= */
+  .ilona-container {
+    width: 100%;
+    padding-right: 20px;
+    padding-left: 10px;
+    margin-right: auto;
+    margin-left: auto;
+    max-width: 1200px;
+  }
+
+  /* Сетка для видео */
+  .ilona-videos-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 1600px;
+    margin: 0 auto; /* Убрали верхний отступ, так как его задает заголовок */
+    padding: 0 20px 20px 20px;
+    gap: 20px;
+  }
+
+  /* Основные стили для контейнера */
+  .ilona-video-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 800px;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+
+  /* Если видео больше одного - меняем ширину */
+  .ilona-videos-grid .ilona-video-container:not(:only-child) {
+    width: calc(50% - 10px);
+    max-width: none;
+  }
+
+  /* Обертка для видео */
+  .ilona-video-wrapper {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%; /* Соотношение сторон 16:9 */
+    border: 4px solid #89ad9d;
+    border-radius: 15px;
+    overflow: hidden;
+    background-color: #000;
+  }
+
+  /* Стили для видео */
+  .ilona-video-player {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    cursor: pointer;
+  }
+
+  /* Стили для названия видео */
+  .ilona-video-title {
+    margin-top: 10px;
+    font-size: 1em;
+    color: #333;
+    text-align: center;
+  }
+
+  /* Если только одно видео в сетке */
+  .ilona-videos-grid .ilona-video-container:only-child {
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* Стили для одного видео на десктопе */
+  @media (min-width: 769px) {
+    .ilona-videos-grid:has(.ilona-video-container:only-child) .ilona-video-container {
+      width: 100% !important;
+      max-width: 800px !important;
+    }
+    .ilona-videos-grid:has(.ilona-video-container:only-child) .ilona-video-wrapper {
+      max-width: 100%;
+    }
+  }
+
+  /* ================= МОБИЛЬНЫЙ ================= */
+  @media (max-width: 768px) {
+    .video-section {
+      padding: 40px 0 50px;
+    }
+    .video-title-container {
+      padding: 0 24px;
+    }
+    .video-title {
+      margin-bottom: 24px;
+    }
+
+    .ilona-videos-grid {
+      padding: 0;
+      gap: 0;
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+    
+    .ilona-video-container {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding-left: 24px; /* Выровняли по краям как в галерее */
+      padding-right: 24px;
+    }
+    
+    .ilona-video-wrapper {
+      border: none !important;
+      border-radius: 0 !important;
+      width: 100%;
+    }
+    
+    .ilona-video-title {
+      padding: 8px 0;
+      margin-top: 4px;
+      text-align: left;
+      font-size: 1.1em;
+      font-weight: 500;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    
+    .ilona-container {
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+  }
+</style>

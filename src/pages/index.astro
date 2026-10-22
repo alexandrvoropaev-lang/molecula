@@ -85,65 +85,9 @@ import SpecialistsSlider from '../components/SpecialistsSlider.astro';
     },
   ]}
 />
-<Blog
-  title="Новости и полезные статьи"
-  categories={[
-    { value: 'all', label: 'Все' },
-    { value: 'news', label: 'Новости' },
-    { value: 'articles', label: 'Статьи' },
-    { value: 'promo', label: 'Акции' },
-  ]}
-  posts={[
-    {
-      title: 'В Курске открылся первый колумбарий',
-      excerpt: 'Новый вид похоронных услуг недавно появился в Курске. Наша ритуальная компания «В последний путь...» построила и открыла первый в Курске колумбарий.',
-      image: '/images/news/news-1.jpg',
-      date: '24 сентября 2026',
-      category: 'news',
-      href: '/blog/columbariy/',
-    },
-    {
-      title: 'Поддерживаем благотворительные обеды',
-      excerpt: 'Вместе с волонтёрами «Домика Добрых Дел» мы помогли провести два благотворительных обеда для тех, кому особенно нужна поддержка.',
-      image: '/images/news/news-2.jpg',
-      date: '22 сентября 2026',
-      category: 'news',
-      href: '/blog/charity/',
-      linkText: 'Подробнее',
-    },
-    {
-      title: 'Тренинг «Управление энергией в ритуальной сфере»',
-      excerpt: 'Работа в ритуальной сфере — это ежедневное сопровождение людей в один из самых трудных моментов их жизни. Мы провели тренинг для команды.',
-      image: '/images/news/news-3.jpg',
-      date: '18 сентября 2026',
-      category: 'articles',
-      href: '/blog/trening-energy/',
-    },
-    {
-      title: 'Рассказ о старинных кладбищах Курска',
-      excerpt: 'Недалеко от входа на Никитское кладбище сохранилась могила Анны Федоровны Гладковой, потомственной почётной гражданки, купчихи 2-й гильдии.',
-      image: '/images/news/news-4.jpg',
-      date: '30 июня 2026',
-      category: 'articles',
-      href: '/blog/gladkova/',
-    },
-    {
-      title: 'Как выбрать надёжную ритуальную службу',
-      excerpt: 'Разбираем ключевые критерии выбора: лицензия, прозрачный прейскурант, опыт на рынке города и наличие полного пакета документов.',
-      image: '/images/news/news-5.jpg',
-      date: '15 июня 2026',
-      category: 'articles',
-      href: '/blog/vybor-sluzhby/',
-    },
-    {
-      title: 'Акция: скидка 10% на организацию похорон',
-      excerpt: 'Для родственников, обратившихся впервые, — скидка 10% на полный комплекс ритуальных услуг при заключении договора онлайн.',
-      image: '/images/news/news-6.jpg',
-      date: '10 июня 2026',
-      category: 'promo',
-      href: '/actions/10-percent/',
-    },
-  ]}
+<Blog 
+  title="Новости и полезные статьи" 
+  ids={['medical-massage', 'nasolabial-folds', 'dark-circles','nose-correction']} 
 />
 <Reviews title="Отзывы наших пациентов" />
 <Gallery

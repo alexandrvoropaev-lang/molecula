@@ -1,0 +1,265 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import OnlineBooking from '../../components/OnlineBooking.astro';
+import { posts } from '../../data/blog';
+
+// Эта функция генерирует страницы для каждой статьи
+export function getStaticPaths() {
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+
+// Словарь для красивого вывода категорий
+const categoryNames: Record<string, string> = {
+  care: 'Уход за кожей',
+  injection: 'Инъекции',
+  massage: 'Массаж',
+  laser: 'Лазерные процедуры'
+};
+---
+
+<Layout
+  title={`${post.title} — Блог клиники «Молекула»`}
+  description={post.excerpt}
+>
+  <!-- Используем твой компонент PageHero для шапки статьи -->
+  <PageHero
+    title={post.title}
+    image="/images/page-hero/blog.jpg"
+  >
+    <!-- Вставляем крошки в специальный слот, используя классы из PageHero -->
+    <nav slot="breadcrumbs" class="crumbs" aria-label="Хлебные крошки">
+      <ol class="crumbs__list">
+        <li class="crumbs__item">
+          <a href="/" class="crumbs__link">Главная</a>
+        </li>
+        <li class="crumbs__item">
+          <span class="crumbs__sep" aria-hidden="true">/</span>
+          <a href="/blog/" class="crumbs__link">Блог</a>
+        </li>
+        <li class="crumbs__item">
+          <span class="crumbs__sep" aria-hidden="true">/</span>
+          <a href={`/blog/#${post.category}`} class="crumbs__link">
+            {categoryNames[post.category] || 'Статья'}
+          </a>
+        </li>
+        <li class="crumbs__item">
+          <span class="crumbs__sep" aria-hidden="true">/</span>
+          <span class="crumbs__current">{post.title}</span>
+        </li>
+      </ol>
+    </nav>
+
+    <!-- Мета-информация (бейдж с категорией и дата) -->
+    <div class="article-meta">
+      <span class="article-badge">
+        {categoryNames[post.category] || 'Статья'}
+      </span>
+      <span class="article-date">{post.date}</span>
+    </div>
+  </PageHero>
+
+  <!-- Основной контент статьи -->
+  <section class="article-content">
+    <div class="article-content__container">
+      
+      <!-- УДАЛЕНО: Старые хлебные крошки больше не нужны здесь -->
+
+      <!-- Текст статьи (HTML из нашей базы) -->
+      <div class="prose" set:html={post.content} />
+
+      <!-- Кнопка "Назад в блог" -->
+      <div class="article-content__footer">
+        <a href="/blog/" class="btn-back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+          Вернуться ко всем статьям
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <OnlineBooking />
+</Layout>
+
+<style is:global>
+  /* ================= МЕТА-ИНФОРМАЦИЯ (БЕЙДЖИ) ================= */
+  .article-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .article-badge {
+    display: inline-block;
+    background-color: #a0b9e4;
+    color: #ffffff;
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap; /* Запрещает тексту переноситься и вылезать */
+    line-height: 1.2;
+  }
+  .article-date {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    color: #5a6b7a;
+  }
+
+  /* ================= СТАТЬЯ ================= */
+  .article-content {
+    padding: 40px 0 80px;
+    background: #fff;
+  }
+  .article-content__container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Хлебные крошки */
+  .breadcrumbs {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    color: #8a94a0;
+    margin-bottom: 40px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .breadcrumbs a {
+    color: #8a94a0;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .breadcrumbs a:hover {
+    color: #a0b9e4;
+  }
+  .breadcrumbs .sep {
+    color: #cbd5e1;
+  }
+  .breadcrumbs .breadcrumb-category {
+    white-space: nowrap; /* Чтобы категория не разрывалась */
+  }
+  .breadcrumbs .current {
+    color: #2c3e50;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 250px; /* Ограничиваем ширину названия статьи, чтобы оно не ломало верстку */
+  }
+
+  /* ================= ТИПОГРАФИКА СТАТЬИ (PROSE) ================= */
+  .prose {
+    font-family: 'Montserrat', sans-serif;
+    color: #2c3e50;
+    font-size: 16px;
+    line-height: 1.75;
+  }
+  .prose h2 {
+    font-size: 26px;
+    font-weight: 500;
+    margin: 40px 0 20px;
+    color: #2c3e50;
+    line-height: 1.3;
+  }
+  .prose h3 {
+    font-size: 22px;
+    font-weight: 500;
+    margin: 30px 0 16px;
+    color: #2c3e50;
+  }
+  .prose p {
+    margin-bottom: 20px;
+  }
+  
+  /* ИСПРАВЛЕНИЕ СПИСКОВ */
+  .prose ul {
+    list-style-type: disc; /* Возвращаем точки */
+    margin-bottom: 24px;
+    padding-left: 24px;
+  }
+  .prose ol {
+    list-style-type: decimal; /* Возвращаем цифры */
+    margin-bottom: 24px;
+    padding-left: 24px;
+  }
+  .prose li {
+    margin-bottom: 10px;
+    padding-left: 4px; /* Немного отступа от маркера до текста */
+  }
+
+  .prose img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 16px;
+    margin: 30px 0;
+    display: block;
+  }
+  .prose blockquote {
+    border-left: 4px solid #a0b9e4;
+    padding-left: 20px;
+    margin: 30px 0;
+    font-style: italic;
+    color: #5a6b7a;
+    background: #f6f8fb;
+    padding: 20px;
+    border-radius: 0 12px 12px 0;
+  }
+  .prose a {
+    color: #a0b9e4;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.2s;
+  }
+  .prose a:hover {
+    color: #7f9cd6;
+  }
+
+  /* Кнопка назад */
+  .article-content__footer {
+    margin-top: 60px;
+    padding-top: 30px;
+    border-top: 1px solid #e5e7eb;
+  }
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: #2c3e50;
+    text-decoration: none;
+    transition: color 0.2s ease, gap 0.2s ease;
+  }
+  .btn-back:hover {
+    color: #a0b9e4;
+    gap: 14px;
+  }
+
+  /* ================= МОБИЛЬНЫЙ ================= */
+  @media (max-width: 768px) {
+    .article-content {
+      padding: 30px 0 60px;
+    }
+    .breadcrumbs {
+      margin-bottom: 24px;
+    }
+    .prose {
+      font-size: 15px;
+    }
+    .prose h2 { font-size: 22px; }
+    .prose h3 { font-size: 18px; }
+  }
+</style>

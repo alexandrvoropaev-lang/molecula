@@ -76,7 +76,7 @@ const doctors = allDoctors;
     overflow: hidden;
   }
   .spec-slider__container {
-    max-width: 1400px; /* Чуть шире, чтобы влезало больше карточек */
+    max-width: 1400px;
     margin: 0 auto;
     padding: 0 40px;
   }
@@ -94,7 +94,7 @@ const doctors = allDoctors;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    height: 100%; /* Растягиваем, чтобы стрелки были внизу */
+    height: 100%; 
   }
   .spec-slider__title {
     font-family: 'Montserrat', sans-serif;
@@ -117,7 +117,7 @@ const doctors = allDoctors;
   .spec-slider__nav {
     display: flex;
     gap: 12px;
-    margin-top: auto; /* Прижимаем вниз */
+    margin-top: auto; 
   }
   .spec-slider__arrow {
     width: 48px;
@@ -144,7 +144,7 @@ const doctors = allDoctors;
   /* ================= ПРАВАЯ КОЛОНКА (Слайдер) ================= */
   .spec-slider__slider-wrap {
     flex: 1;
-    min-width: 0; /* Важно для Swiper внутри flex */
+    min-width: 0; 
   }
   .spec-slider__slider {
     overflow: hidden;
@@ -158,8 +158,8 @@ const doctors = allDoctors;
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding-left: 30px; /* Отступ для разделительной линии */
-    border-left: 1px solid #e5e7eb; /* Вертикальная линия между карточками */
+    padding-left: 30px; 
+    border-left: 1px solid #e5e7eb; 
   }
   /* Убираем линию у самой первой карточки */
   .swiper-slide:first-child .spec-slider__card {
@@ -171,7 +171,8 @@ const doctors = allDoctors;
     display: block;
     position: relative;
     width: 100%;
-    padding-bottom: 100%; /* Надежная альтернатива aspect-ratio для Flex/Swiper */
+    /* ИЗМЕНЕНО: 142.5% вместо 100% (пропорции твоего фото 456x650) */
+    padding-bottom: 142.5%; 
     border-radius: 24px;
     overflow: hidden;
     background: #f5f0eb;
@@ -196,7 +197,7 @@ const doctors = allDoctors;
     flex-direction: column;
     flex: 1;
     padding-bottom: 24px;
-    border-bottom: 1px solid #e5e7eb; /* Горизонтальная линия под карточкой */
+    border-bottom: 1px solid #e5e7eb; 
   }
   .spec-slider__name {
     font-family: 'Montserrat', sans-serif;
@@ -227,7 +228,6 @@ const doctors = allDoctors;
       flex-direction: column;
       gap: 24px;
     }
-        /* Сбрасываем flex-растягивание, чтобы блок не схлопывался в колонку */
     .spec-slider__slider-wrap {
       flex: none;
       width: 100%;
@@ -245,7 +245,7 @@ const doctors = allDoctors;
       margin: 0;
     }
     .spec-slider__intro {
-      display: none; /* Скрываем интро на мобилках, как на скрине */
+      display: none; 
     }
     .spec-slider__nav {
       margin-top: 0;
@@ -290,7 +290,7 @@ const doctors = allDoctors;
       const nextBtn = root.querySelector('.spec-slider__arrow--next');
 
       new window.Swiper(el, {
-        slidesPerView: 2.1, // На мобилке 2 полных + кусочек
+        slidesPerView: 2.1, 
         spaceBetween: 20,
         grabCursor: true,
         navigation: {
@@ -303,11 +303,11 @@ const doctors = allDoctors;
             spaceBetween: 24,
           },
           1024: {
-            slidesPerView: 3.2, // На десктопе 3 полных + кусочек
+            slidesPerView: 3.2, 
             spaceBetween: 30,
           },
           1280: {
-            slidesPerView: 4, // На широких экранах 4
+            slidesPerView: 4, 
             spaceBetween: 30,
           }
         }

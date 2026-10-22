@@ -9,20 +9,10 @@ import BeforeAfter from '../../../components/BeforeAfter.astro';
 import PriceList from '../../../components/PriceList.astro';
 import FAQ from '../../../components/FAQ.astro';
 import OnlineBooking from '../../../components/OnlineBooking.astro';
-import Equipment from '../../../components/Equipment.astro'; // <-- Импорт компонента
+import Equipment from '../../../components/Equipment.astro';
+import Video from '../../../components/Video.astro'; // <-- ДОБАВЛЕНО: импорт видео
 import { allDoctors } from '../../../data/doctors';
-import { getPriceItemsBySlug } from '../../../utils/priceParser'; // <-- ДОБАВЛЕНО: импорт парсера
-
-// Данные для компонента Equipment (только аппарат Inus)
-const inusEquipment = [
-  {
-    id: 'inus',
-    title: 'Аппарат «Inus» (MEDRO, Южная Корея)',
-    text: 'Аппарат Inus — это прорыв в технологии микроигольчатого RF-лифтинга. Он сочетает биполярную RF-энергию и изолированные позолоченные иглы, что обеспечивает максимальную безопасность, комфорт и выраженный лифтинг-эффект без длительной реабилитации.',
-    image: '/images/apparats/05.jpg',
-    href: '/oborudovanie/#inus'
-  }
-];
+import { getPriceItemsBySlug } from '../../../utils/priceParser';
 
 const doctors = [allDoctors[0], allDoctors[1]];
 const faqItems = [
@@ -31,7 +21,6 @@ const faqItems = [
   { q: 'Можно ли делать летом?', a: 'Да, RF-лифтинг не вызывает фотосенсибилизации. Но в первые 2 недели после процедуры обязательно использовать SPF.' },
 ];
 
-// <-- ДОБАВЛЕНО: получаем цены из CSV только для этой страницы
 const priceItems = getPriceItemsBySlug('lifting-inus'); 
 
 const sectionsConfig = [
@@ -43,6 +32,7 @@ const sectionsConfig = [
   { id: 'specialists', label: 'Специалисты' },
   { id: 'equipment', label: 'Оборудование' },
   { id: 'gallery', label: 'Галерея' },
+  { id: 'video', label: 'Видео' }, // <-- ДОБАВЛЕНО: пункт меню
   { id: 'before-after', label: 'До/после' },
   { id: 'prices', label: 'Цены' },
   { id: 'faq', label: 'Вопрос/ответ' },
@@ -202,7 +192,6 @@ const sectionsConfig = [
           </div>
         )}
 
-        {/* РЕКОМЕНДАЦИИ */}
         {sectionsConfig.some(s => s.id === 'recommendations') && (
           <div id="recommendations" class="s-acc-item" data-acc-item>
             <button class="s-acc-head" data-acc-head>
@@ -236,9 +225,9 @@ const sectionsConfig = [
   {sectionsConfig.some(s => s.id === 'equipment') && (
     <section id="equipment" class="s-section !px-0">
       <Equipment 
-        items={inusEquipment} 
+        ids={['inus', 'scarlet-rf-s']} 
         title="Оборудование" 
-        intro="Для процедуры используется следующий аппарат:"
+        intro="Для процедуры используется следующее оборудование:"
       />
     </section>
   )}
@@ -250,6 +239,19 @@ const sectionsConfig = [
         items={[
           { type: 'video', image: '/images/directions/card-1.jpg', full: '/videos/placeholder.mp4', alt: 'Видео процедуры' },
           { type: 'image', image: '/images/directions/card-2.jpg', alt: 'Фото до' },
+        ]} 
+      />
+    </section>
+  )}
+
+  <!-- ================= БЛОК ВИДЕО ================= -->
+  {sectionsConfig.some(s => s.id === 'video') && (
+    <section id="video" class="s-section !px-0">
+      <Video 
+        title="Видео"
+        videos={[
+          { src: "/video/about.mp4", title: "О клинике", poster: "/cover.jpg" },
+          { src: "/video/preparaty.mp4", title: "Препараты", poster: "/cover.jpg" }
         ]} 
       />
     </section>
@@ -278,7 +280,7 @@ const sectionsConfig = [
         <h2 class="s-title mb-6">Цены на микроигольчатый RF-лифтинг в Курске</h2>
         <PriceList 
           alwaysOpen={true}
-          items={priceItems} // <-- ИЗМЕНЕНО: теперь берём данные из нашей функции
+          items={priceItems}
         />
       </div>
     </section>
@@ -312,24 +314,20 @@ const sectionsConfig = [
     scroll-behavior: smooth; 
   }
   
-  /* Отступ сверху при клике на якорь (чтобы липкое меню не перекрывало) */
   .s-section, 
   .s-acc-item { 
     scroll-margin-top: 160px; 
   }
 
-  /* ================= ГЛАВНЫЕ ОТСТУПЫ МЕЖДУ ВСЕМИ СЕКЦИЯМИ ================= */
-  /* Меняй эти цифры, чтобы изменить расстояние между блоками О процедуре, Показания, Преимущества, Специалисты и т.д. */
   .s-section { 
-    padding: 40px 0; /* Мобильные: 40px сверху и 40px снизу (всего 80px между блоками) */
+    padding: 40px 0; 
   }
   @media (min-width: 768px) { 
     .s-section { 
-      padding: 60px 0; /* Десктоп: 60px сверху и 60px снизу (всего 120px между блоками) */
+      padding: 60px 0; 
     } 
   }
 
-  /* Контейнер (ограничивает ширину контента) */
   .s-container { 
     max-width: 1400px; 
     margin: 0 auto; 
@@ -341,10 +339,9 @@ const sectionsConfig = [
     } 
   }
 
-  /* ================= ОТСТУПЫ ДЛЯ БЛОКА "О ПРОЦЕДУРЕ" ================= */
   .s-grid-2 { 
     display: grid; 
-    grid-template-columns: 350px 1fr; /* Левая колонка 350px, правая — всё остальное */
+    grid-template-columns: 350px 1fr; 
     gap: 60px; 
     align-items: start; 
   }
@@ -361,7 +358,7 @@ const sectionsConfig = [
     font-size: 28px; 
     color: #2c3e50; 
     line-height: 1.25; 
-    margin-bottom: 24px; /* Отступ от заголовка до контента */
+    margin-bottom: 24px; 
   }
   @media (min-width: 768px) { 
     .s-title { 
@@ -369,7 +366,6 @@ const sectionsConfig = [
     } 
   }
 
-  /* Таблица внутри "О процедуре" */
   .s-table { 
     width: 100%; 
     border-collapse: collapse; 
@@ -377,14 +373,14 @@ const sectionsConfig = [
     font-family: 'Montserrat', sans-serif; 
   }
   .s-table td { 
-    padding: 14px 0; /* Отступы внутри ячеек таблицы */
+    padding: 14px 0; 
     border-bottom: 1px solid #e5e7eb; 
     vertical-align: top; 
   }
   .s-table td:first-child { 
-    width: 1%; /* Заставляет колонку сжиматься по длине текста */
-    white-space: nowrap; /* Запрещает перенос названия на новую строку */
-    padding-right: 40px; /* Вот этот отступ задает расстояние между названиями и содержимым */
+    width: 1%; 
+    white-space: nowrap; 
+    padding-right: 40px; 
     color: #8a94a0; 
   }
   .s-table td:last-child { 
@@ -394,12 +390,11 @@ const sectionsConfig = [
     border-bottom: none; 
   }
 
-  /* ================= ОТСТУПЫ ДЛЯ БЛОКА "ПОКАЗАНИЯ / ПРОТИВОПОКАЗАНИЯ" ================= */
   .ind-swiper { 
     overflow: hidden; 
   }
   .ind-box { 
-    padding: 24px; /* Внутренний отступ бежевых/красных карточек */
+    padding: 24px; 
     border-radius: 16px; 
   }
   .ind-box--yes { background: #f7f7f7; }
@@ -411,7 +406,7 @@ const sectionsConfig = [
     gap: 8px; 
     font-size: 18px; 
     font-weight: 500; 
-    margin-bottom: 20px; /* Отступ от заголовка до списка */
+    margin-bottom: 20px; 
     color: #2c3e50; 
   }
   .ind-box ul { 
@@ -420,7 +415,7 @@ const sectionsConfig = [
     margin: 0; 
   }
   .ind-box ul li { 
-    padding: 12px 0; /* Отступы между пунктами списка */
+    padding: 12px 0; 
     font-family: 'Montserrat', sans-serif; 
     font-size: 14px; 
     color: #5a6b7a; 
@@ -430,16 +425,12 @@ const sectionsConfig = [
   .ind-box ul li:last-child { border-bottom: none; padding-bottom: 0; }
   .ind-box ul li:first-child { padding-top: 0; }
 
-  /* ================= ОТСТУПЫ ДЛЯ БЛОКА "ПРОЦЕСС И РЕКОМЕНДАЦИИ" ================= */
-  
-  /* Расстояние между заголовком "Процесс" и "Рекомендации" на десктопе */
   @media (min-width: 1025px) {
     #process {
-      margin-bottom: 80px; /* <--- ВОТ ЭТА ЦИФРА ОТВЕЧАЕТ ЗА ОТСТУП МЕЖДУ ПРОЦЕССОМ И РЕКОМЕНДАЦИЯМИ НА ДЕСКТОПЕ */
+      margin-bottom: 80px; 
     }
   }
 
-  /* Аккордеоны (на мобильных) */
   .s-acc-item { 
     border-top: 1px solid #e5e7eb; 
   }
@@ -451,7 +442,7 @@ const sectionsConfig = [
     justify-content: space-between; 
     align-items: center; 
     width: 100%; 
-    padding: 24px 0; /* Отступ внутри шапки аккордеона */
+    padding: 24px 0; 
     background: transparent; 
     border: none; 
     cursor: pointer; 
@@ -481,23 +472,19 @@ const sectionsConfig = [
     min-height: 0; 
   }
 
-  /* Десктопный вид */
   @media (min-width: 1025px) {
-    
-    /* 1. САМ БЛОК (Процесс или Рекомендации) СТАНОВИТСЯ СЕТКОЙ */
     .s-acc-item { 
       display: grid !important;
-      grid-template-columns: 350px 1fr; /* Заголовок слева (350px), текст справа (остальное) */
-      gap: 60px; /* Расстояние между левой и правой колонкой */
+      grid-template-columns: 350px 1fr; 
+      gap: 60px; 
       border: none !important; 
-      margin-bottom: 80px; /* Расстояние между Процессом и Рекомендациями */
+      margin-bottom: 80px; 
       align-items: start;
     }
     .s-acc-item:last-child {
       margin-bottom: 0;
     }
 
-    /* 2. ЛЕВАЯ КОЛОНКА (ЗАГОЛОВОК) */
     .s-acc-head { 
       grid-column: 1 !important;
       cursor: default; 
@@ -516,20 +503,18 @@ const sectionsConfig = [
     }
     .s-acc-icon { display: none; }
 
-    /* 3. ПРАВАЯ КОЛОНКА (ТЕКСТ) */
     .s-acc-body { 
       grid-column: 2 !important;
-      display: block !important; /* Отключаем анимацию аккордеона */
+      display: block !important; 
       overflow: visible !important;
     }
     .s-acc-content {
       overflow: visible !important;
     }
 
-    /* 4. СЕТКА ДЛЯ ПРОЦЕССА (в правой колонке в 2 ряда) */
     .process-grid { 
       display: grid; 
-      grid-template-columns: repeat(2, 1fr); /* 2 колонки, так как места справа стало меньше */
+      grid-template-columns: repeat(2, 1fr); 
       gap: 30px; 
     }
     .process-step { 
@@ -539,13 +524,13 @@ const sectionsConfig = [
   }
 
   /* ================= ЖЕСТКОЕ ОБНУЛЕНИЕ ОТСТУПОВ ВНУТРИ КОМПОНЕНТОВ ================= */
-  /* Эти правила убирают стандартные "толстые" отступы у галереи, цен, FAQ и т.д., чтобы они подчинялись общей сетке */
   .price, 
   .faq, 
   .gallery, 
   .ba, 
   .equipment, 
-  .spec-slider {
+  .spec-slider,
+  .video-section { /* <-- ДОБАВЛЕНО */
     padding: 0 !important;
     margin: 0 !important;
   }
@@ -555,30 +540,35 @@ const sectionsConfig = [
   .ba__title,
   .faq__title,
   .equipment__title,
-  .price__title {
+  .price__title,
+  .video-title { /* <-- ДОБАВЛЕНО */
     margin-top: 0 !important;
     padding-top: 0 !important;
-    margin-bottom: 24px !important; /* Отступ от заголовка до контента компонента */
+    margin-bottom: 24px !important; 
   }
-    /* ================= ПЕРЕОПРЕДЕЛЕНИЕ ЗАГОЛОВКОВ КОМПОНЕНТОВ (только для этой страницы) ================= */
+  
+  /* ================= ПЕРЕОПРЕДЕЛЕНИЕ ЗАГОЛОВКОВ КОМПОНЕНТОВ ================= */
   #specialists .spec-slider__title,
   #equipment .equipment__title,
   #gallery .gallery__title,
+  #video .video-title, /* <-- ДОБАВЛЕНО */
   #before-after .ba__title,
   #faq .faq__title {
     font-family: 'Montserrat', serif !important;
     text-align: left !important;
   }
-    /* ================= РАМКА ДЛЯ БЛОКА РЕКОМЕНДАЦИИ ================= */
+
   #recommendations {
     border-top: 1px solid #e5e7eb !important;
     border-bottom: 1px solid #e5e7eb !important;
-    padding-top: 40px !important;    /* Отступ от верхней линии до текста */
-    padding-bottom: 40px !important; /* Отступ от текста до нижней линии */
+    padding-top: 40px !important;    
+    padding-bottom: 40px !important; 
   }
+
   /* ================= ЛИНИИ СНИЗУ (не на всю ширину) ================= */
   #equipment,
   #gallery,
+  #video, /* <-- ДОБАВЛЕНО */
   #before-after,
   #prices,
   #faq {
@@ -589,6 +579,7 @@ const sectionsConfig = [
   /* Линии для компонентов с контейнером 1200px */
   #equipment::after,
   #gallery::after,
+  #video::after, /* <-- ДОБАВЛЕНО */
   #before-after::after {
     content: '';
     position: absolute;
@@ -596,7 +587,7 @@ const sectionsConfig = [
     left: 50%;
     transform: translateX(-50%);
     width: calc(100% - 80px);
-    max-width: 1120px; /* 1200px минус отступы по 40px */
+    max-width: 1120px; 
     height: 1px;
     background: #e5e7eb;
   }
@@ -610,88 +601,73 @@ const sectionsConfig = [
     left: 50%;
     transform: translateX(-50%);
     width: calc(100% - 80px);
-    max-width: 1320px; /* 1400px минус отступы по 40px */
+    max-width: 1320px; 
     height: 1px;
     background: #e5e7eb;
   }
-    /* ================= СТИЛИ ЗАГОЛОВКОВ ПО БЛОКАМ ================= */
 
-  /* О процедуре */
+  /* ================= СТИЛИ ЗАГОЛОВКОВ ПО БЛОКАМ ================= */
   #about .s-title {
     font-family: 'Montserrat', serif !important;
     text-align: left !important;
     margin-bottom: 24px;
   }
-
-  /* Показания и противопоказания */
   .ind-title {
     font-family: 'Montserrat', serif !important;
     text-align: left !important;
     margin-bottom: 20px;
   }
-
-  /* Преимущества */
   #benefits .s-title {
     font-family: 'Montserrat', serif !important;
     text-align: left !important;
     margin-bottom: 32px;
   }
-
-  /* Процесс процедуры */
   #process .s-acc-head span {
     font-family: 'Montserrat', serif !important;
     text-align: left !important;
   }
-
-  /* Рекомендации после процедуры */
   #recommendations .s-acc-head span {
     font-family: 'Montserrat', serif !important;
     text-align: left !important;
   }
-
-  /* Специалисты */
   #specialists .spec-slider__title {
     font-family: 'Montserrat', serif !important;
     text-align: left !important;
     margin-bottom: 24px;
   }
-
-  /* Оборудование */
   #equipment .equipment__title {
     font-family: 'Montserrat', serif !important;
     text-align: left !important;
      margin-bottom: 64px !important;
   }
-
-  /* Галерея */
   #gallery .gallery__title {
     font-family: 'Montserrat', serif !important;
     text-align: left !important;
     margin-bottom: 64px !important;
   }
+  
+  /* Видео */
+  #video .video-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 44px !important;
+  }
 
-  /* До и после */
   #before-after .ba__title {
     font-family: 'Montserrat', serif !important;
     text-align: left !important;
      margin-bottom: 64px !important;
   }
-
-  /* Цены */
   #prices .s-title {
     font-family: 'Montserrat', serif !important;
     text-align: left !important;
      margin-bottom: 64px !important;
   }
-
-  /* Вопрос — ответ */
   #faq .faq__title {
     font-family: 'Montserrat', serif !important;
     text-align: left !important;
     margin-bottom: 64px !important;
   }
-
-  /* Другие услуги направления */
   #other-services .s-title {
     font-family: 'Montserrat', serif !important;
     text-align: left !important;
