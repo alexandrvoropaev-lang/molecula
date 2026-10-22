@@ -35,7 +35,6 @@ const { phone, phoneHref, address, hours } = siteConfig;
 
       <!-- Поиск (по центру свободного места) -->
       <div class="flex-1 flex justify-center">
-        <!-- Наша родная кнопка -->
         <button id="my-custom-search-btn" type="button" aria-label="Поиск" class="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-[#2c3e50] bg-[#f6f8fb] hover:bg-[#eef2fa] hover:text-[#a0b9e4] transition-colors cursor-pointer">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="7"/>
@@ -390,6 +389,12 @@ const { phone, phoneHref, address, hours } = siteConfig;
                 x-effect={`servicesActive === ${i}; $nextTick(() => refresh())`}
                 class="relative -mr-8"
               >
+                <!-- ИЗМЕНЕНИЕ: Добавлен градиентный слой (затухание внизу) -->
+                <div 
+                  x-show="needScroll && (thumbTop + thumbH < 99)" 
+                  class="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-white/80 to-transparent pointer-events-none z-10 transition-opacity duration-300"
+                ></div>
+
                 <ul x-ref="sc" @scroll="refresh()" class="subcat-scroll">
                   {s.items.map((sub) => (
                     <li>
@@ -399,11 +404,12 @@ const { phone, phoneHref, address, hours } = siteConfig;
                     </li>
                   ))}
                 </ul>
+                
                 <div
                   x-show="needScroll"
                   x-cloak
                   x-transition.opacity.duration.150ms
-                  class="absolute right-0 w-px bg-[#cfd8e8] pointer-events-none"
+                  class="absolute right-0 w-px bg-[#cfd8e8] pointer-events-none z-20"
                   :style="`height: ${thumbH}%; top: ${thumbTop}%;`"
                 ></div>
               </div>
@@ -481,6 +487,7 @@ const { phone, phoneHref, address, hours } = siteConfig;
     max-height: 440px;
     overflow-y: auto;
     padding-right: 12px;
+    padding-bottom: 32px; /* ДОБАВЛЕНО: Отступ снизу, чтобы последний пункт не прилипал к краю */
     scrollbar-width: none;      /* Firefox */
     -ms-overflow-style: none;   /* IE/Edge legacy */
   }
