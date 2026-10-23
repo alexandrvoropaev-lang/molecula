@@ -1,45 +1,76 @@
 ---
 import Layout from '../layouts/Layout.astro';
+// Удалили импорт PageHero
 import { sitemapSections } from '../data/sitemap';
+
+const desktopColumns = [
+  [2],       // 1-я колонка
+  [0, 1],    // 2-я колонка
+  [3, 4]     // 3-я колонка
+];
 ---
 
 <Layout
-  title="Карта сайта | Клиника «Молекула» в Курске"
-  description="Карта сайта клиники «Молекула». Все разделы и страницы сайта в одном месте."
+  title="Карта сайта — Клиника «Молекула»"
+  description="Полная карта сайта клиники «Молекула»: все услуги, направления, страницы специалистов и полезные статьи."
 >
-  <div class="lg:hidden h-[72px]"></div>
-
   <section class="sitemap">
     <div class="sitemap__container">
-      <h1 class="sitemap__heading">Карта сайта</h1>
+      
+      <!-- ХЛЕБНЫЕ КРОШКИ И ЗАГОЛОВОК -->
+      <nav class="sitemap__breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span class="sitemap__sep">/</span>
+        <span class="sitemap__current">Карта сайта</span>
+      </nav>
+      
+      <h1 class="sitemap__page-title">Карта сайта</h1>
 
+      <!-- СЕТКА -->
       <div class="sitemap__grid">
-        {sitemapSections.map((section) => (
-          <div class="sitemap__section">
-            <h2 class="sitemap__title">{section.title}</h2>
-                       <ul class="sitemap__list">
-              {section.links.map((link) => (
-                <li>
-                  <a href={link.href} class="sitemap__link">
-                    {link.title}
-                  </a>
-                  {link.children && link.children.length > 0 && (
-                    <ul class="sitemap__sublist">
-                      {link.children.map((child) => (
-                        <li>
-                          <a href={child.href} class="sitemap__sublink">
-                            {child.title}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
+        {desktopColumns.map((colIndexes) => (
+          <div class="sitemap__col">
+            {colIndexes.map((index) => {
+              const section = sitemapSections[index];
+              if (!section) return null;
+              return (
+                <div class={`sitemap__section sitemap__section--${index}`}>
+                  <h2 class="sitemap__title">{section.title}</h2>
+                  
+                  <ul class="sitemap__list">
+                    {section.links.map((link) => (
+                      <li class="sitemap__item">
+                        <a href={link.href} class="sitemap__link">{link.title}</a>
+                        
+                        {link.children && link.children.length > 0 && (
+                          <ul class="sitemap__sublist">
+                            {link.children.map((child) => (
+                              <li class="sitemap__subitem">
+                                <a href={child.href} class="sitemap__sublink">{child.title}</a>
+                                
+                                {child.children && child.children.length > 0 && (
+                                  <ul class="sitemap__sublist sitemap__sublist--deep">
+                                    {child.children.map((subchild) => (
+                                      <li class="sitemap__subitem">
+                                        <a href={subchild.href} class="sitemap__sublink">{subchild.title}</a>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </div>
         ))}
       </div>
+
     </div>
   </section>
 </Layout>
@@ -49,125 +80,178 @@ import { sitemapSections } from '../data/sitemap';
     padding: 60px 0 80px;
     background: #fff;
   }
+  
   .sitemap__container {
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 40px;
   }
-  .sitemap__heading {
-    font-family: 'Philosopher', serif;
-    font-weight: 400;
-    font-size: 46px;
-    color: #2c3e50;
-    margin: 0 0 50px;
-    line-height: 1.15;
+
+  /* ================= КРОШКИ И ЗАГОЛОВОК ================= */
+  .sitemap__breadcrumbs {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    color: #8a94a0;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
+  .sitemap__breadcrumbs a {
+    color: #8a94a0;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .sitemap__breadcrumbs a:hover {
+    color: #a0b9e4;
+  }
+  .sitemap__sep {
+    color: #cbd5e1;
+  }
+  .sitemap__current {
+    color: #5a6b7a;
+  }
+
+  .sitemap__page-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 40px;
+    color: #2c3e50;
+    font-weight: 400;
+    margin: 0 0 50px 0;
+    line-height: 1.2;
+  }
+
+  /* ================= СЕТКА ================= */
   .sitemap__grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 50px 60px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    align-items: start;
   }
-  .sitemap__section {
-    min-width: 0;
+
+  .sitemap__col {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
   }
+
+  /* ================= ЭЛЕМЕНТЫ ================= */
   .sitemap__title {
     font-family: 'Montserrat', sans-serif;
-    font-weight: 400;
-    font-size: 24px;
+    font-size: 20px;
     color: #2c3e50;
-    margin: 0 0 24px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #e5e7eb;
-    line-height: 1.3;
+    margin: 0 0 16px 0;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #a0b9e4;
+    font-weight: 500;
+    display: inline-block;
   }
-  .sitemap__list {
+
+  .sitemap__list,
+  .sitemap__sublist {
     list-style: none;
     padding: 0;
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
   }
+
+  .sitemap__item {
+    margin-bottom: 10px;
+  }
+
   .sitemap__link {
-    display: inline-block;
     font-family: 'Montserrat', sans-serif;
     font-size: 15px;
-    color: #5a6b7a;
+    color: #4b4b4b;
     text-decoration: none;
-    transition: color .2s ease, padding-left .2s ease;
-    line-height: 1.5;
+    transition: color 0.2s ease;
+    font-weight: 500;
   }
   .sitemap__link:hover {
     color: #a0b9e4;
-    padding-left: 6px;
   }
-  .sitemap__link::before {
-    content: '—';
-    display: inline-block;
-    margin-right: 10px;
-    color: #d1d9e2;
-    transition: color .2s ease;
-  }
-  .sitemap__link:hover::before {
-    color: #a0b9e4;
-  }
-    .sitemap__sublist {
-    list-style: none;
-    padding: 0;
-    margin: 12px 0 0 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+
+  .sitemap__sublist {
+    margin-top: 8px;
+    padding-left: 14px;
     border-left: 1px solid #e5e7eb;
-    padding-left: 16px;
+    margin-left: 4px;
   }
+
+  .sitemap__sublist--deep {
+    margin-top: 6px;
+    border-left: 1px dashed #e5e7eb;
+  }
+
+  .sitemap__subitem {
+    margin-bottom: 8px;
+    position: relative;
+  }
+  
+  .sitemap__subitem::before {
+    content: '';
+    position: absolute;
+    left: -14px;
+    top: 9px;
+    width: 8px;
+    height: 1px;
+    background: #e5e7eb;
+  }
+
   .sitemap__sublink {
     font-family: 'Montserrat', sans-serif;
     font-size: 14px;
     color: #5a6b7a;
     text-decoration: none;
-    transition: color .2s ease, padding-left .2s ease;
-    display: inline-block;
-    line-height: 1.5;
+    transition: color 0.2s ease;
   }
   .sitemap__sublink:hover {
     color: #a0b9e4;
-    padding-left: 6px;
   }
-  .sitemap__sublink::before {
-    content: '·';
-    display: inline-block;
-    margin-right: 8px;
-    color: #d1d9e2;
-    transition: color .2s ease;
-  }
-  .sitemap__sublink:hover::before {
-    color: #a0b9e4;
+
+  /* ================= МОБИЛЬНЫЙ ================= */
+  @media (max-width: 1024px) {
+    .sitemap__grid {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .sitemap__col {
+      display: contents; 
+    }
+
+    /* Порядок: Направления (2), Основные (0), Специалисты (1), Проблемы (3), Блог (4) */
+    .sitemap__section--2 { order: 1; }
+    .sitemap__section--0 { order: 2; }
+    .sitemap__section--1 { order: 3; }
+    .sitemap__section--3 { order: 4; }
+    .sitemap__section--4 { order: 5; }
   }
 
   @media (max-width: 768px) {
     .sitemap {
-      padding: 20px 0 50px;
+      /* 72px (высота хедера) + 28px (запас) = 100px */
+      padding-top: 100px; 
+      padding-bottom: 50px;
     }
     .sitemap__container {
       padding: 0 24px;
     }
-    .sitemap__heading {
-      font-size: 30px;
+    .sitemap__page-title {
+      font-size: 28px;
       margin-bottom: 30px;
     }
-    .sitemap__grid {
-      grid-template-columns: 1fr;
-      gap: 36px;
+    .sitemap__breadcrumbs {
+      font-size: 13px;
+      margin-bottom: 16px;
     }
     .sitemap__title {
-      font-size: 20px;
-      margin-bottom: 18px;
-    }
-    .sitemap__list {
-      gap: 12px;
+      font-size: 18px;
     }
     .sitemap__link {
+      font-size: 15px;
+    }
+    .sitemap__sublink {
       font-size: 14px;
     }
   }

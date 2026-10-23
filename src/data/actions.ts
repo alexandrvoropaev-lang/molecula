@@ -8,8 +8,11 @@ export interface Action {
   // Новые поля для текстов:
   sliderText?: string;  // Для карточки в слайдере на главной
   gridText?: string;    // Для карточки в сетке на /actions/
+  pageTitle?: string;
   pageText?: string;    // Для самой страницы акции (может содержать HTML)
   formService?: string;
+  detailLink?: string;
+  detailLinkText?: string;
   image: string;
   href: string;
   featured?: boolean;
@@ -21,41 +24,51 @@ export const allActions: Action[] = [
     {
     slug: 'quanta',
     title: 'Скидки до 50% на лазерную эпиляцию!',
-    h1Title: 'Скидка 50% на первую процедуру лазерной эпиляции!',
+    h1Title: 'Огромные скидки на лазерную эпиляцию!',
     seoTitle: 'Скидки на лазерную эпиляцию в Курске в клинике «Молекула»',
     date: 'ТОЛЬКО ДО 1 ДЕКАБРЯ!',
     sliderText: 'Мы работаем на итальянском александритовом лазере Quanta System — это золотой стандарт лазерной эпиляции!',
     gridText: 'Мы работаем на итальянском александритовом лазере Quanta System — это золотой стандарт лазерной эпиляции!',
+    pageTitle: 'Подробности акции:',
     pageText: `
+     <blockquote>
+  Работаем на александритовом лазере Quanta System - золотой стандарт лазерной эпиляции!
+</blockquote>
       <ul>
   <li><strong>Скидка 50% на первую процедуру.</strong> Вы можете выбрать ЛЮБУЮ одну зону и оценить эффективность лазера с половинной стоимостью.</li>
   <li><strong>Скидка 20% на комплексы.</strong> Планируете проработать несколько зон? Наши комплексные предложения становятся еще доступнее.</li>
   <li><strong>Скидка 10% на вторую зону.</strong> Если выбираете две зоны, меньшая по стоимости обрабатывается с приятной десятипроцентной выгодой.</li></ul>
   <p style="font-style: italic;">Важно: скидки не суммируются между собой, но вы всегда можете выбрать наиболее подходящий для себя вариант.</p>
     `,
-    image: '/images/actions/action-1.jpg',
+    image: '/images/actions/action-2.jpg',
     href: '/actions/quanta/',
     featured: true,
     badgeText: 'Хит',
-    formService: 'Лазерная эпиляцууия',
+    formService: 'на лазерную эпиляцию по акции',
+    detailLink: '/uslugi/lazernaya-cosmetologia/epilyacziya/',
+    detailLinkText: 'О процедуре',
   },
 
   {
-    slug: 'regenera',
+    slug: 'micro',
     title: 'Микроигольчатый фракционный RF-лифтинг',
     h1Title: 'Микроигольчатый фракционный RF-лифтинг',
     seoTitle: 'RF-лифтинг со скидкой — Акция клиники «Молекула»',
     date: 'НОВИНКА!',
-    sliderText: 'Идеальное сочетание микроигл и радиоволновой энергии для мощного омоложения.',
-    gridText: 'Идеальное сочетание микроигл и радиоволновой энергии для мощного глубокого омоложения. Всего за один курс вы вернете коже плотность, четкий овал лица и заметный лифтинг-эффект.',
+    sliderText: 'Идеальное сочетание микроигл и радиоволновой энергии для мощного омоложения!',
+    gridText: 'Идеальное сочетание микроигл и радиоволновой энергии для мощного глубокого омоложения!',
+    pageTitle: 'Кратко о процедуре:',
     pageText: `
       <p>Микроигольчатый фракционный RF-лифтинг - это идеальное сочетание микроигл и радиоволновой энергии для мощного глубокого омоложения.</p>
       <p>Всего за один курс вы вернете коже плотность, четкий овал лица и заметный лифтинг-эффект без операции!</p>
     `,
     image: '/images/actions/action-1.jpg',
-    href: '/actions/regenera/',
+    href: '/actions/micro/',
     featured: true,
-    badgeText: 'Новинка',
+    // badgeText: 'Хит',
+    formService: 'на микроигольчатый RF-лифтинг',
+    detailLink: '/uslugi/apparatnaya-cosmetologia/invazivnyj-rf-lifting/',
+    detailLinkText: 'Подробнее',
   },
 
   {
@@ -73,6 +86,7 @@ export const allActions: Action[] = [
     href: '/actions/tricholog/',
     featured: true,
     badgeText: 'Акция',
+    isPublished: false,
   },
   {
     slug: 'online',
@@ -89,6 +103,7 @@ export const allActions: Action[] = [
     href: '/actions/online/',
     featured: true,
     badgeText: 'Акция',
+    isPublished: false,
   },
   {
     slug: 'cleaning',
@@ -104,6 +119,7 @@ export const allActions: Action[] = [
     image: '/images/actions/action-5.jpg',
     href: '/actions/cleaning/',
     badgeText: 'Акция',
+    isPublished: false,
   },
   {
     slug: 'laser-bikini',
@@ -119,6 +135,7 @@ export const allActions: Action[] = [
     image: '/images/actions/action-6.jpg',
     href: '/actions/laser-bikini/',
     badgeText: 'Акция',
+    isPublished: false,
   },
 ].filter(action => action.isPublished !== false);
 
