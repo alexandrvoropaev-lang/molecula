@@ -24,7 +24,7 @@ const { id, title, subtitle } = Astro.props;
     </button>
 
     <h3 class="modal__title" id={`${id}-title`}>{title}</h3>
-    {subtitle && <p class="modal__subtitle">{subtitle}</p>}
+    {subtitle && <p class="modal__subtitle" data-modal-subtitle>{subtitle}</p>}
 
     <div class="modal__body">
       <slot />
@@ -106,6 +106,21 @@ const { id, title, subtitle } = Astro.props;
     margin-top: 20px;
   }
 
+        /* Стиль для красного бейджа "Запись по акции" */
+  .modal__subtitle.is-promo {
+    display: inline-block; /* Чтобы ширина была по тексту (как у бейджа) */
+    background-color: #d32f2f; /* Красный цвет */
+    color: #ffffff; /* Белый текст */
+    padding: 8px 16px;
+    border-radius: 1px; /* Квадратные скругленные углы */
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1.2;
+    margin-bottom: 24px; /* Отступ до формы */
+    text-transform: none;
+    box-shadow: 0 4px 10px rgba(211, 47, 47, 0.2); /* Легкая тень для объема */
+  }
+
   /* ============ МОБИЛЬНЫЙ ============ */
   @media (max-width: 768px) {
     .modal {
@@ -125,5 +140,6 @@ const { id, title, subtitle } = Astro.props;
       font-size: 14px;
       margin-bottom: 20px;
     }
+
   }
 </style>

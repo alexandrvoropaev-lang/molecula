@@ -1,0 +1,223 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import OnlineBooking from '../../components/OnlineBooking.astro';
+import { allActions } from '../../data/actions';
+
+export function getStaticPaths() {
+  return allActions.map((action) => ({
+    params: { slug: action.slug },
+    props: { action },
+  }));
+}
+
+const { action } = Astro.props;
+---
+
+<Layout
+  title={action.seoTitle}
+  description={action.text}
+>
+  <PageHero
+    title={action.h1Title}
+    image="/images/page-hero/fon-55.jpg" 
+  >
+    <div class="action-meta">
+      {action.badgeText && (
+        <span class="action-badge">{action.badgeText}</span>
+      )}
+      {action.date && (
+        <span class="action-date">{action.date}</span>
+      )}
+    </div>
+  </PageHero>
+
+  <section class="action-content">
+    <div class="action-content__container">
+      
+      <!-- Хлебные крошки удалены -->
+
+      <div class="action-content__layout">
+        <!-- Левая колонка с текстом -->
+        <div class="action-content__text">
+          <h2>Подробности акции</h2>
+         {action.pageText && (
+  <div class="action-text" set:html={action.pageText} />
+)}
+          <div class="action-content__actions">
+            <a href="#" data-open-modal="modal-appointment" class="btn-primary" data-service={action.formService || action.title}>Записаться</a>
+          </div>
+        </div>
+        
+        <!-- Правая колонка с фото -->
+        <div class="action-content__image">
+          <img src={action.image} alt={action.h1Title} />
+        </div>
+      </div>
+
+      <div class="action-content__footer">
+        <a href="/actions/" class="btn-back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+          Вернуться ко всем акциям
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <OnlineBooking />
+</Layout>
+
+<style is:global>
+  /* Мета над заголовком */
+  .action-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .action-badge {
+    background-color: #d32f2f;
+    color: #fff;
+    padding: 6px 16px;
+    border-radius: 1px; /* <-- Квадратные, слегка скругленные */
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .action-date {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2c3e50;
+    background: #fff;
+    padding: 6px 16px;
+    border-radius: 1px; /* <-- Тоже квадратная для единообразия */
+    border: 1px solid #e5e7eb; /* Добавил рамку, чтобы белая плашка была видна на белом фоне */
+  }
+
+  /* Контент */
+  .action-content {
+    padding: 40px 0 80px;
+    background: #fff;
+  }
+  .action-content__container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Сетка контента (текст слева, фото справа) */
+  .action-content__layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+  .action-content__text h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 24px;
+    color: #2c3e50;
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+  .action-content__text p {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #5a6b7a;
+    margin-bottom: 20px;
+  }
+  
+  .action-content__image img {
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  }
+
+  .btn-primary {
+    display: inline-block;
+    background: #a0b9e4;
+    color: #fff;
+    padding: 16px 40px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: background 0.3s;
+    margin-top: 20px;
+  }
+  .btn-primary:hover { background: #8ba7d6; }
+
+  .action-content__footer {
+    margin-top: 60px;
+    padding-top: 30px;
+    border-top: 1px solid #e5e7eb;
+  }
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: #2c3e50;
+    text-decoration: none;
+  }
+  .btn-back:hover { color: #a0b9e4; }
+
+  @media (max-width: 768px) {
+    .action-content__layout {
+      grid-template-columns: 1fr;
+    }
+    .action-content__image {
+      order: -1; /* Картинка сверху на мобилке */
+      margin-bottom: 20px;
+    }
+  }
+    /* Стили для HTML внутри текста акции */
+  /* Стили для HTML внутри текста акции */
+  .action-text {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #5a6b7a;
+    margin-bottom: 20px;
+  }
+  .action-text p {
+    margin-bottom: 16px;
+  }
+  
+  /* ВОТ ТУТ ДОБАВЛЯЕМ МАРКЕРЫ */
+  .action-text ul {
+    list-style-type: disc; /* Возвращаем точки */
+    margin-bottom: 16px;
+    padding-left: 24px; /* Отступ, чтобы точки не прилипали к краю */
+  }
+  .action-text ol {
+    list-style-type: decimal; /* Возвращаем цифры */
+    margin-bottom: 16px;
+    padding-left: 24px;
+  }
+  .action-text li {
+    margin-bottom: 8px;
+    padding-left: 4px; /* Небольшой отступ от маркера до текста */
+  }
+  
+  .action-text b, .action-text strong {
+    color: #2c3e50;
+    font-weight: 600;
+  }
+  .action-text h3 {
+    font-size: 20px;
+    color: #2c3e50;
+    margin: 24px 0 12px;
+    font-weight: 500;
+  }
+</style>

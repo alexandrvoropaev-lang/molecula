@@ -74,6 +74,7 @@ export const services = [
     href: '/uslugi/trihologia/',
     icon: 'M12 2C8 2 5 5 5 9c0 6 7 13 7 13s7-7 7-13c0-4-3-7-7-7z',
     items: [
+{ title: 'PRP-терапия для волос', href: 'javascript:void(0)' },
 { title: 'Мезотерапия волосистой части головы', href: 'javascript:void(0)' },
 { title: 'Трихоскопия', href: 'javascript:void(0)' },
     ],

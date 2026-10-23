@@ -31,7 +31,7 @@ export const problemCards: ProblemCard[] = [
       { title: 'Контурная пластика', href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika/' },
       { title: 'Микроигольчатый RF-лифтинг', href: '/uslugi/apparatnaya-cosmetologia/lifting-inus/' },
       { title: 'Биоревитализация', href: '/uslugi/ineczionnaya-cosmetologia/biorevitalizacia/' },
-      { title: 'Нитевой лифтинг', href: '/uslugi/ineczionnaya-cosmetologia/nitevoj-lifting/' },
+      { title: 'Нитевой лифтинг', href: '/uslugi/nitevoi-lifting/' },
     ],
   },
   {
@@ -79,7 +79,7 @@ export const problemCards: ProblemCard[] = [
     category: 'face',
     image: '/images/directions/oval-liza.jpg',
     services: [
-      { title: 'Нитевой лифтинг', href: '/uslugi/ineczionnaya-cosmetologia/nitevoj-lifting/' },
+      { title: 'Нитевой лифтинг', href: '/uslugi/nitevoi-lifting/' },
       { title: 'Микроигольчатый RF-лифтинг', href: '/uslugi/apparatnaya-cosmetologia/lifting-inus/' },
       { title: 'Инвазивный RF-лифтинг', href: 'javascript:void(0)' },
       { title: 'Аппаратный лимфодренаж', href: '/uslugi/apparatnaya-cosmetologia/limfodrenage/' },

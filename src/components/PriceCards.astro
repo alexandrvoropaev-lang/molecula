@@ -1,0 +1,369 @@
+---
+import { laserPrices } from '../data/price-laser';
+
+// Словарь названий для методов
+const methodNames = {
+  laser: 'Александритовый лазер',
+  photo: 'Фотоэпиляция'
+};
+
+// Словарь названий для подтабов
+const subTabNames = {
+  complex: 'Комплексы процедур',
+  bikini: 'Бикини',
+  hands: 'Руки',
+  legs: 'Ноги',
+  face: 'Лицо и шея',
+  other: 'Другие зоны'
+};
+---
+
+<section class="price-block" x-data="{ 
+  gender: 'women', 
+  subTab: 'complex',
+  changeGender(newGender) {
+    this.gender = newGender;
+    this.subTab = newGender === 'women' ? 'complex' : 'bikini';
+  }
+}">
+  <h2 class="price-block__title">Цены на лазерную эпиляцию</h2>
+
+  <!-- 1 УРОВЕНЬ (Пол) -->
+  <div class="price-tabs">
+    <button 
+      class="price-tab-btn" 
+      :class="gender === 'women' ? 'active' : ''" 
+      @click="changeGender('women')"
+    >для женщин</button>
+    <button 
+      class="price-tab-btn" 
+      :class="gender === 'men' ? 'active' : ''" 
+      @click="changeGender('men')"
+    >для мужчин</button>
+  </div>
+
+  <!-- 2 УРОВЕНЬ (Зоны) -->
+  <div class="price-sub-tabs">
+    <!-- Женские подтабы -->
+    <template x-if="gender === 'women'">
+      <div class="price-sub-tabs__list">
+        <button class="price-sub-btn" :class="subTab === 'complex' ? 'active' : ''" @click="subTab = 'complex'">Комплексы процедур</button>
+        <button class="price-sub-btn" :class="subTab === 'bikini' ? 'active' : ''" @click="subTab = 'bikini'">Бикини</button>
+        <button class="price-sub-btn" :class="subTab === 'hands' ? 'active' : ''" @click="subTab = 'hands'">Руки</button>
+        <button class="price-sub-btn" :class="subTab === 'legs' ? 'active' : ''" @click="subTab = 'legs'">Ноги</button>
+        <button class="price-sub-btn" :class="subTab === 'face' ? 'active' : ''" @click="subTab = 'face'">Лицо и шея</button>
+        <button class="price-sub-btn" :class="subTab === 'other' ? 'active' : ''" @click="subTab = 'other'">Другие зоны</button>
+      </div>
+    </template>
+
+    <!-- Мужские подтабы -->
+    <template x-if="gender === 'men'">
+      <div class="price-sub-tabs__list">
+        <button class="price-sub-btn" :class="subTab === 'bikini' ? 'active' : ''" @click="subTab = 'bikini'">Бикини</button>
+        <button class="price-sub-btn" :class="subTab === 'hands' ? 'active' : ''" @click="subTab = 'hands'">Руки</button>
+        <button class="price-sub-btn" :class="subTab === 'legs' ? 'active' : ''" @click="subTab = 'legs'">Ноги</button>
+        <button class="price-sub-btn" :class="subTab === 'face' ? 'active' : ''" @click="subTab = 'face'">Лицо и шея</button>
+        <button class="price-sub-btn" :class="subTab === 'other' ? 'active' : ''" @click="subTab = 'other'">Другие зоны</button>
+      </div>
+    </template>
+  </div>
+
+  <!-- СЕТКА КАРТОЧЕК -->
+  <div class="price-grid">
+    {Object.entries(laserPrices).map(([genderKey, categories]) => (
+      Object.entries(categories).map(([categoryKey, cards]) => (
+        <div 
+          class="price-cards-wrapper"
+          x-show={`gender === '${genderKey}' && subTab === '${categoryKey}'`}
+          x-transition.opacity.duration.300ms
+          x-cloak
+        >
+          {cards.map((card) => (
+            <div class="price-card">
+              <div class="price-card__header">
+                <h3>{card.title}</h3>
+                {card.desc && (
+                  <p>{card.desc.split('\n').map(line => <span>{line}<br/></span>)}</p>
+                )}
+              </div>
+              
+              <div class="price-card__body">
+                <table class="price-table">
+                  <tbody>
+                    {card.prices.map((p) => (
+                      <tr>
+                        <td>{methodNames[p.method]}</td>
+                        {p.oldPrice && <td class="old-price"><del>{p.oldPrice} ₽</del></td>}
+                        <td class="new-price"><b>{p.price} ₽</b></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                
+                <!-- Скриптовая надпись для женщин/мужчин -->
+                <div class="price-card__label" x-text={`'для ' + (gender === 'women' ? 'женщин' : 'мужчин')`}></div>
+              </div>
+
+              <div class="price-card__footer">
+                <!-- Передаем название в data-атрибут -->
+                <button 
+                  class="btn-book" 
+                  data-open-modal="modal-appointment" 
+                  data-service-name={card.title}
+                >Записаться</button>
+                
+                <a href="https://t.me/+79202696676" target="_blank" rel="noopener noreferrer" class="btn-tg">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21.9458 2.40861C21.8023 2.28218 21.5369 2.23477 21.2062 2.29194C21.0754 2.31467 21.0215 2.33194 20.8592 2.39033L2.45616 9.38347C1.7323 9.65813 1.42942 9.87275 1.37243 10.1848C1.30458 10.5538 1.67596 10.8342 2.44704 11.1156L6.85685 12.7772C7.52855 13.0324 7.86763 13.1614 8.13699 13.4046C8.39257 13.6348 8.55315 13.9545 8.64771 14.293C8.75014 14.6614 8.73579 15.0874 8.69957 15.9216L8.62328 17.6815C8.59075 18.4335 8.57448 18.8096 8.83421 18.9219C9.09394 19.0341 9.40585 18.8262 10.0297 18.4103L11.7115 17.307C11.9835 17.1297 12.1194 17.0411 12.2599 17.0077C12.3863 16.9777 12.5173 16.9722 12.6466 16.9915C12.7913 17.013 12.9366 17.0728 13.2269 17.1925L17.1419 18.8501C17.9274 19.185 18.3201 19.3525 18.6284 19.2388C18.895 19.1403 19.1068 18.9112 19.2028 18.6268C19.3123 18.3028 19.4697 10.6769 19.5641 7.91874C19.6366 5.78086 19.6729 4.71191 19.4956 4.31627C19.3475 3.98564 19.0639 3.74639 18.7128 3.65578C18.3211 3.55536 18.0984 3.64554 18.0984 3.64554L21.9458 2.40861Z" fill="#2AABEE"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      ))
+    ))}
+  </div>
+</section>
+
+<script>
+  // Скрипт для передачи названия услуги в модальное окно
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-service-name]');
+    if (!btn) return;
+
+    const serviceName = btn.getAttribute('data-service-name');
+    const modal = document.getElementById('modal-appointment');
+    
+    if (modal) {
+      const subtitle = modal.querySelector('.modal__subtitle');
+      if (subtitle) {
+        subtitle.textContent = `Заявка на: ${serviceName}`;
+      }
+    }
+  });
+</script>
+
+<style is:global>
+  /* ===== ОБЩИЙ БЛОК ===== */
+  .price-block {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 60px 20px;
+    text-align: center;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .price-block__title {
+    font-size: 32px;
+    margin-bottom: 30px;
+    font-weight: 400;
+    color: #2c3e50;
+  }
+
+  /* ===== ТАБЫ 1 УРОВНЯ ===== */
+  .price-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 30px;
+  }
+  .price-tab-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: #333;
+    cursor: pointer;
+    transition: color 0.3s ease;
+    padding: 0;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .price-tab-btn:hover { color: #a0b9e4; }
+  .price-tab-btn.active {
+    color: #a0b9e4;
+    font-weight: 600;
+  }
+
+  /* ===== ТАБЫ 2 УРОВНЯ ===== */
+  .price-sub-tabs {
+    margin: 15px 0 30px;
+  }
+  .price-sub-tabs__list {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .price-sub-btn {
+    padding: 20px 25px;
+    border-radius: 10px;
+    font-size: 16px;
+    line-height: 1.2;
+    background-color: white;
+    color: #a0b9e4;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    border: 1px solid transparent;
+    text-transform: uppercase;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    font-family: 'Montserrat', sans-serif;
+  }
+  .price-sub-btn:hover {
+    border: 1px solid #a0b9e4;
+    box-shadow: 0 4px 12px rgba(160, 185, 228, 0.3);
+  }
+  .price-sub-btn.active {
+    background-color: #a0b9e4;
+    color: white;
+    border: 1px solid #a0b9e4;
+    box-shadow: 0 4px 12px rgba(160, 185, 228, 0.4);
+  }
+
+  /* ===== СЕТКА КАРТОЧЕК ===== */
+  .price-cards-wrapper {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* Ровно 3 колонки */
+    gap: 20px;
+    width: 100%;
+    align-items: stretch; /* Чтобы карточки были одинаковой высоты */
+  }
+
+  /* ===== КАРТОЧКА ===== */
+  .price-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px;
+    border-radius: 16px;
+    background-color: #f0f8ff;
+    width: 100%;
+    /* Убрали min-width и max-width, теперь ширину диктует Grid */
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+    text-align: left;
+  }
+
+  .price-card__header {
+    padding: 20px 25px;
+    border-radius: 16px;
+    background: linear-gradient(108.66deg, #EAEAEA 0%, #E4E4E4 100%);
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    margin-bottom: 15px;
+  }
+  .price-card__header h3 {
+    font-size: 20px;
+    color: #333;
+    margin-bottom: 8px;
+    font-weight: 500;
+    font-family: 'Philosopher', serif;
+  }
+  .price-card__header p {
+    font-size: 14px;
+    color: #4b4b4b;
+    line-height: 1.4;
+  }
+
+  .price-card__body {
+    padding: 0 15px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ===== ТАБЛИЦА ===== */
+  .price-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+  }
+  .price-table td {
+    padding: 10px 5px;
+    font-size: 14px;
+    color: #666;
+    font-weight: 300;
+    vertical-align: middle;
+  }
+  .price-table td.old-price {
+    text-align: right;
+    color: #999;
+    white-space: nowrap;
+  }
+  .price-table td.new-price {
+    text-align: right;
+    color: #28a745;
+    font-weight: 600;
+    font-size: 15px;
+    white-space: nowrap;
+    padding-left: 10px;
+  }
+
+  .price-card__label {
+    background-color: #f6f6f6;
+    line-height: 30px;
+    padding: 0 20px;
+    border-radius: 15px;
+    font-size: 14px;
+    color: #666;
+    display: inline-block;
+    margin-top: auto;
+  }
+
+  /* ===== КНОПКИ ===== */
+  .price-card__footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    height: 54px;
+    padding: 0 10px;
+  }
+  .btn-book {
+    flex: 1;
+    border-radius: 10px;
+    height: 100%;
+    background-color: #a0b9e4;
+    font-size: 16px;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .btn-book:hover { background-color: #8da5d4; }
+  
+  .btn-tg {
+    width: 54px;
+    height: 100%;
+    border-radius: 10px;
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s ease;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-tg:hover { background-color: #f0f0f0; }
+
+  /* ===== АДАПТИВ ===== */
+  @media (max-width: 1024px) {
+    .price-cards-wrapper {
+      grid-template-columns: repeat(2, 1fr); /* На планшетах по 2 в ряд */
+    }
+  }
+
+  @media (max-width: 768px) {
+    .price-cards-wrapper {
+      grid-template-columns: 1fr; /* На мобильных по 1 в ряд */
+    }
+    
+    .price-sub-btn {
+      padding: 12px 16px;
+      font-size: 13px;
+    }
+    .price-card__header h3 { font-size: 18px; }
+  }
+</style>

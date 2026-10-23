@@ -220,9 +220,39 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
         if (opener) {
           e.preventDefault();
           const targetId = opener.getAttribute('data-open-modal') || opener.getAttribute('href')?.replace('#', '');
-          if (targetId) openModal(targetId);
+          
+          if (targetId) {
+            const serviceName = opener.getAttribute('data-service');
+            const promoInput = document.getElementById('form-promo-name');
+            const serviceField = document.getElementById('form-service-field');
+            const modal = document.getElementById(targetId);
+            const modalSubtitle = modal?.querySelector('[data-modal-subtitle]');
+
+            if (targetId === 'modal-appointment') {
+              if (serviceName) {
+                if (promoInput) promoInput.value = serviceName;
+                if (serviceField) serviceField.style.display = 'none'; 
+                
+                if (modalSubtitle) {
+                  modalSubtitle.textContent = `Запись по акции: ${serviceName}`;
+                  modalSubtitle.classList.add('is-promo'); // <-- ВОТ ОНА
+                }
+              } else {
+                if (promoInput) promoInput.value = '';
+                if (serviceField) serviceField.style.display = 'block'; 
+                
+                if (modalSubtitle) {
+                  modalSubtitle.textContent = 'Заполните форму — администратор подберёт удобное время.';
+                  modalSubtitle.classList.remove('is-promo'); // <-- И ВОТ ОНА
+                }
+              }
+            }
+
+            openModal(targetId);
+          }
           return;
         }
+        
         if (e.target.classList.contains('modal')) {
           closeModal(e.target);
         }

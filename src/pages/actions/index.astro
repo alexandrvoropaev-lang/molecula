@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
-import Actions from '../../components/Actions.astro';
+import ActionsGrid from '../../components/ActionsGrid.astro'; // <-- Импортируем сетку
 import { allActions } from '../../data/actions';
 ---
 
@@ -10,9 +10,11 @@ import { allActions } from '../../data/actions';
   description="Актуальные акции и специальные предложения клиники «Молекула»: скидки на лазерную эпиляцию, инъекции, аппаратные процедуры."
 >
   <PageHero
-    title="Актуальные акции"
-    image="/images/page-hero/actions.jpg"
+    title="Акции"
+    subtitle="Наши акции, скидки и спецпредложения
+для любимых клиентов!"
+    image="/images/page-hero/fon-54.jpg"
   />
 
-<Actions items={allActions} title="" showAllLink={false} />
+  <ActionsGrid items={allActions} />
 </Layout>

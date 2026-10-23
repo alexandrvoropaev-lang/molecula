@@ -10,9 +10,10 @@ export interface BlogPost {
   date: string;
   category: string;
   content: string;
+  isPublished?: boolean;
 }
 
-export const posts: BlogPost[] = [
+export const allPosts: BlogPost[] = [
 
   /* 
  * ███████╗████████╗ █████╗ ████████╗██╗   ██╗ █████╗ 
@@ -363,3 +364,5 @@ export const posts: BlogPost[] = [
     `
   },
 ];
+
+export const posts = allPosts.filter(post => post.isPublished !== false);

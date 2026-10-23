@@ -6,7 +6,7 @@ import Directions from '../components/Directions.astro';
 import Equipment from '../components/Equipment.astro';
 import Preparations from '../components/Preparations.astro';
 import Specialists from '../components/Specialists.astro';
-import Actions from '../components/Actions.astro';
+import ActionsSlider from '../components/ActionsSlider.astro';
 import { homeActions } from '../data/actions';
 import Benefits from '../components/Benefits.astro';
 import OnlineBooking from '../components/OnlineBooking.astro';
@@ -16,6 +16,7 @@ import Reviews from '../components/Reviews.astro';
 import Gallery from '../components/Gallery.astro';
 import BeforeAfter from '../components/BeforeAfter.astro';
 import SpecialistsSlider from '../components/SpecialistsSlider.astro';
+import PriceCards from '../components/PriceCards.astro';
 ---
 
 <Layout title="Главная — Косметологическая клиника «Молекула»">
@@ -52,7 +53,7 @@ import SpecialistsSlider from '../components/SpecialistsSlider.astro';
 	<Equipment />
 	<Preparations />
 	<Specialists />
-	<Actions items={homeActions} />
+<ActionsSlider items={homeActions} title="Актуальные акции" />
 	<Benefits />
 	<OnlineBooking />
 	<FAQ
@@ -142,4 +143,5 @@ import SpecialistsSlider from '../components/SpecialistsSlider.astro';
   title="Специалисты" 
   intro="Наши врачи — эксперты в области эстетической медицины с многолетним опытом."
 />
+<PriceCards />
 </Layout>

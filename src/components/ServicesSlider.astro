@@ -55,7 +55,6 @@ const {
                   <div class="s-card__body">
                     <h3 class="s-card__title">{s.title}</h3>
                     {s.hoverText && <p class="s-card__desc">{s.hoverText}</p>}
-                    {/* <span class="s-card__more">Подробнее</span> */}
                   </div>
                 </a>
               </div>
@@ -221,6 +220,13 @@ const {
   }
   .s-card:hover .s-card__more {
     border-color: #a0b9e4;
+  }
+
+  /* СКРЫВАЕМ ОПИСАНИЕ НА ДЕСКТОПАХ */
+  @media (min-width: 1025px) {
+    .s-card__desc {
+      display: none;
+    }
   }
 
   @media (max-width: 1024px) {

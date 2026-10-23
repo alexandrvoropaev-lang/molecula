@@ -1,0 +1,346 @@
+---
+import type { Action } from '../data/actions';
+
+interface Props {
+  items: Action[];
+  title?: string;
+  showAllLink?: boolean;
+}
+
+const {
+  items,
+  title = 'Актуальные акции',
+  showAllLink = true,
+} = Astro.props;
+---
+
+<section class="actions-slider">
+  {title && (
+    <div class="actions-slider__container">
+      <h2 class="actions-slider__title">{title}</h2>
+    </div>
+  )}
+
+  <div class="actions-slider__wrap swiper">
+    <div class="swiper-wrapper">
+      {items.map((a) => (
+        <div class="swiper-slide">
+          <a href={`/actions/${a.slug}/`} class="act-card">
+<div class="act-card__text">
+  {a.date && <div class="act-card__date">{a.date}</div>} 
+  <h3 class="act-card__title">{a.title}</h3>
+          {a.sliderText && <div class="act-card__desc" set:html={a.sliderText} />}
+              <span class="act-card__btn">Подробнее</span>
+            </div>
+            <div class="act-card__image">
+              <img src={a.image} alt={a.title} loading="lazy" />
+            </div>
+          </a>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- НОВЫЕ КОНТРОЛЫ (как в Blog) -->
+  <div class="actions-slider__container">
+    <div class="actions-slider__controls">
+      <button type="button" class="actions-slider__arrow actions-slider__arrow--prev" aria-label="Назад">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+      </button>
+      <div class="actions-slider__progress">
+        <div class="actions-slider__progress-bar"></div>
+      </div>
+      <button type="button" class="actions-slider__arrow actions-slider__arrow--next" aria-label="Вперёд">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  {showAllLink && (
+    <div class="actions-slider__container">
+      <div class="actions-slider__footer">
+        <a href="/actions/" class="actions-slider__all-link">
+          <span>Смотреть все акции</span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  )}
+</section>
+
+<style is:global>
+  .actions-slider {
+    padding: 60px 0 70px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .actions-slider__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .actions-slider__title {
+    margin: 0 0 40px;
+    font-family: 'Philosopher', serif;
+    font-weight: 400;
+    color: #2c3e50;
+    font-size: 40px;
+    text-align: center;
+  }
+  .actions-slider__wrap {
+    overflow: hidden;
+    padding: 10px 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .actions-slider__wrap .swiper-slide {
+    height: auto;
+    display: flex;
+  }
+
+  /* ================= КАРТОЧКА ================= */
+  .act-card {
+    position: relative;
+    display: flex;
+    background: #c8e1fd; /* П.4: Новый цвет фона */
+    border-radius: 12px; /* П.3: Скругление */
+    overflow: hidden;
+    text-decoration: none;
+    width: 100%;
+    min-height: 320px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .act-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+  }
+  
+  .act-card__text {
+    width: 55%;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 2;
+  }
+  .act-card__date {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    color: #d32f2f;
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+  .act-card__title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 16px;
+    line-height: 1.3;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  }
+  .act-card__desc {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    color: #2c3e50; /* Темный текст для контраста с голубым */
+    font-weight: 500; /* П.6: Жирнее шрифт */
+    line-height: 1.5;
+    margin: 0 0 30px;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .act-card__btn {
+    margin-top: auto;
+    display: inline-block;
+    background: #ffffff; /* П.5: Белый фон */
+    color: #333333; /* П.5: Темный текст */
+    padding: 12px 30px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    align-self: flex-start;
+    font-family: 'Montserrat', sans-serif;
+    border-radius: 6px; /* Небольшое скругление кнопки */
+    transition: background 0.2s ease;
+  }
+  .act-card:hover .act-card__btn {
+    background: #f0f0f0;
+  }
+  
+  .act-card__image {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 50%;
+    z-index: 1;
+    /* П.1: Убран clip-path (скошенность) */
+  }
+  .act-card__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ================= КОНТРОЛЫ (как в Blog) ================= */
+  .actions-slider__controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 34px;
+  }
+  .actions-slider__arrow {
+    width: 34px;
+    height: 34px;
+    border: none;
+    background: transparent;
+    color: #a0b9e4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    transition: color .2s ease, opacity .2s ease;
+  }
+  .actions-slider__arrow:hover { color: #7f9cd6; }
+  .actions-slider__arrow.swiper-button-disabled {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  .actions-slider__progress {
+    position: relative;
+    height: 2px;
+    flex: 1;
+    background: #e8e2d8;
+    overflow: hidden;
+    border-radius: 1px;
+  }
+  .actions-slider__progress-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 0;
+    background: #2c3e50;
+    transition: left .35s ease, width .35s ease;
+  }
+  
+  .actions-slider__footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+  }
+  .actions-slider__all-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    color: #a0b9e4;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  /* ================= МОБИЛЬНЫЙ ================= */
+  @media (max-width: 768px) {
+    .actions-slider { padding: 40px 0 50px; }
+    .actions-slider__container { padding: 0 16px; }
+    .actions-slider__wrap { padding: 10px 16px; }
+    .act-card {
+      flex-direction: column;
+      min-height: auto;
+    }
+    .act-card__image {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      order: -1;
+    }
+    .act-card__text {
+      width: 100%;
+      padding: 24px 20px;
+    }
+    .act-card__date {
+      position: absolute;
+      top: -12px;
+      left: 20px;
+      background: #fff;
+      padding: 6px 12px;
+      border-radius: 4px;
+      margin-bottom: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      font-size: 11px;
+      z-index: 10;
+      color: #d32f2f;
+    }
+    .act-card__title { margin-top: 10px; font-size: 18px; }
+    .act-card__btn { width: 100%; }
+  }
+    /* Чтобы HTML-теги внутри описания не ломали карточку */
+  .act-card__desc p {
+    margin: 0 0 10px;
+  }
+  .act-card__desc p:last-child {
+    margin-bottom: 0;
+  }
+  .act-card__desc ul { list-style-type: disc; padding-left: 20px; }
+</style>
+
+<script>
+  function initActionsSlider() {
+    const el = document.querySelector('.actions-slider__wrap');
+    if (!el || typeof window.Swiper === 'undefined') return;
+    
+    const root = el.closest('.actions-slider');
+    const prevBtn = root.querySelector('.actions-slider__arrow--prev');
+    const nextBtn = root.querySelector('.actions-slider__arrow--next');
+    const barEl = root.querySelector('.actions-slider__progress-bar');
+
+    const swiper = new window.Swiper(el, {
+      slidesPerView: 1,
+      spaceBetween: 20,
+      grabCursor: true,
+      navigation: { prevEl: prevBtn, nextEl: nextBtn },
+      breakpoints: {
+        1024: {
+          slidesPerView: 2,
+          spaceBetween: 20,
+        },
+      },
+      on: {
+        init(sw) { updateProgress(sw); },
+        slideChange(sw) { updateProgress(sw); },
+        resize(sw) { updateProgress(sw); },
+      },
+    });
+
+    // Функция для обновления прогресс-бара (скопирована из Blog)
+    function updateProgress(sw) {
+      const spv = Number(sw.params.slidesPerView) || 1;
+      const total = sw.slides.length;
+      const maxIndex = Math.max(1, total - spv);
+      const pos = Math.min(sw.realIndex, maxIndex);
+      const width = (spv / total) * 100;
+      const left = (pos / total) * 100;
+      if (barEl) {
+        barEl.style.width = width + '%';
+        barEl.style.left = left + '%';
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initActionsSlider);
+  } else {
+    initActionsSlider();
+  }
+</script>

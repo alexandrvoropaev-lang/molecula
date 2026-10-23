@@ -24,50 +24,63 @@ const relatedServices = allServices.filter((s) => s.diseases?.includes(disease.s
   <PageHero
     title={disease.title}
     subtitle={disease.intro}
-    image="/images/page-hero/fon-52.jpg"
+    image="/images/page-hero/fon-47.jpg"
   />
 
   <!-- БЛОК: КАК ЛЕЧИТЬ -->
-  <section class="disease-how">
-    <div class="disease-how__container">
-      <div class="disease-how__left">
-        <h2 class="disease-how__title">{disease.howToTreatTitle}</h2>
+  {(disease.howToTreatTitle || disease.howToTreatText) && (
+    <section class="disease-how">
+      <div class="disease-how__container">
+        {disease.howToTreatTitle && (
+          <div class="disease-how__left">
+            <h2 class="disease-how__title">{disease.howToTreatTitle}</h2>
+          </div>
+        )}
+       {disease.howToTreatText && (
+  <div class="disease-how__right text-long" set:html={disease.howToTreatText} />
+)}
       </div>
-      <div class="disease-how__right text-long">
-        <p>{disease.howToTreatText}</p>
-      </div>
-    </div>
-  </section>
+    </section>
+  )}
 
   <!-- БЛОК: ПРИЧИНЫ И СИМПТОМЫ (СВАЙПЕР) -->
-  <section class="disease-causes" data-causes>
-    <div class="disease-causes__container">
-      <div class="disease-causes__slider swiper">
-        <div class="swiper-wrapper">
-          <div class="swiper-slide">
-            <div class="disease-list">
-              <h2 class="disease-list__title">Причины</h2>
-              <ul class="disease-list__ul">
-                {disease.causes.map((item) => (
-                  <li>{item}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <div class="swiper-slide">
-            <div class="disease-list">
-              <h2 class="disease-list__title">Симптомы</h2>
-              <ul class="disease-list__ul">
-                {disease.symptoms.map((item) => (
-                  <li>{item}</li>
-                ))}
-              </ul>
-            </div>
+  {(disease.causes?.length || disease.symptoms?.length) && (
+    <section class="disease-causes" data-causes>
+      <div class="disease-causes__container">
+        <div class="disease-causes__slider swiper">
+          <div class="swiper-wrapper">
+            
+            {disease.causes && disease.causes.length > 0 && (
+              <div class="swiper-slide">
+                <div class="disease-list">
+                  <h2 class="disease-list__title">Причины</h2>
+                  <ul class="disease-list__ul">
+                    {disease.causes.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {disease.symptoms && disease.symptoms.length > 0 && (
+              <div class="swiper-slide">
+                <div class="disease-list">
+                  <h2 class="disease-list__title">Симптомы</h2>
+                  <ul class="disease-list__ul">
+                    {disease.symptoms.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+            
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
 
   <!-- БЛОК: УСЛУГИ -->
   {relatedServices.length > 0 && (
@@ -75,30 +88,32 @@ const relatedServices = allServices.filter((s) => s.diseases?.includes(disease.s
   )}
 
   <!-- БЛОК: FAQ -->
-  <section class="disease-faq">
-    <div class="disease-faq__container">
-      <div class="disease-faq__left">
-        <h2 class="disease-faq__title">Вопрос — ответ</h2>
-      </div>
-      <div class="disease-faq__right">
-        <div class="d-faq" data-d-faq>
-          {disease.faq.map((item) => (
-            <div class="d-faq__item" data-d-item>
-              <button class="d-faq__head" data-d-head>
-                <span>{item.q}</span>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M12 5v14M5 12h14"/>
-                </svg>
-              </button>
-              <div class="d-faq__body" data-d-body>
-                <div class="d-faq__content">{item.a}</div>
+  {disease.faq && disease.faq.length > 0 && (
+    <section class="disease-faq">
+      <div class="disease-faq__container">
+        <div class="disease-faq__left">
+          <h2 class="disease-faq__title">Вопрос — ответ</h2>
+        </div>
+        <div class="disease-faq__right">
+          <div class="d-faq" data-d-faq>
+            {disease.faq.map((item) => (
+              <div class="d-faq__item" data-d-item>
+                <button class="d-faq__head" data-d-head>
+                  <span>{item.q}</span>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </button>
+                <div class="d-faq__body" data-d-body>
+                  <div class="d-faq__content">{item.a}</div>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
 
   <OnlineBooking />
 </Layout>
@@ -292,6 +307,63 @@ const relatedServices = allServices.filter((s) => s.diseases?.includes(disease.s
       padding: 20px 0;
     }
   }
+  /* ================= СТИЛИ ДЛЯ HTML В БЛОКЕ "КАК ЛЕЧИТЬ" ================= */
+  .disease-how__right p {
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .disease-how__right p:last-child {
+    margin-bottom: 0;
+  }
+  
+  /* Списки */
+  .disease-how__right ul {
+    list-style-type: disc; /* Возвращаем точки */
+    margin-bottom: 20px;
+    padding-left: 24px; /* Отступ для точек */
+  }
+  .disease-how__right ol {
+    list-style-type: decimal; /* Цифры для нумерованных */
+    margin-bottom: 20px;
+    padding-left: 24px;
+  }
+  .disease-how__right li {
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+
+  /* Жирный текст */
+  .disease-how__right b,
+  .disease-how__right strong {
+    color: #2c3e50;
+    font-weight: 600;
+  }
+
+  /* Заголовки внутри текста */
+  .disease-how__right h3 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 22px;
+    color: #2c3e50;
+    margin: 24px 0 16px;
+    font-weight: 500;
+  }
+  .disease-how__right h4 {
+    font-size: 18px;
+    color: #2c3e50;
+    margin: 20px 0 12px;
+    font-weight: 500;
+  }
+
+  /* Ссылки, если захочешь добавить */
+  .disease-how__right a {
+    color: #a0b9e4;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.2s;
+  }
+  .disease-how__right a:hover {
+    color: #7f9cd6;
+  }
 </style>
 
 <script>
@@ -299,6 +371,10 @@ const relatedServices = allServices.filter((s) => s.diseases?.includes(disease.s
   function initCausesSwiper() {
     const el = document.querySelector('.disease-causes__slider');
     if (!el || typeof window.Swiper === 'undefined') return;
+
+    // Если слայдов меньше 2, слайдер не нужен
+    const slidesCount = el.querySelectorAll('.swiper-slide').length;
+    if (slidesCount < 2) return;
 
     new window.Swiper(el, {
       slidesPerView: 1.1,
@@ -308,7 +384,7 @@ const relatedServices = allServices.filter((s) => s.diseases?.includes(disease.s
         768: {
           slidesPerView: 2,
           spaceBetween: 30,
-          allowTouchMove: false, // На десктопе ведёт себя как сетка
+          allowTouchMove: false,
         },
       },
     });
