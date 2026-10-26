@@ -276,9 +276,5 @@ const { items, alwaysOpen = false } = Astro.props;
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initPriceList);
-  } else {
-    initPriceList();
-  }
+  document.addEventListener('astro:page-load', initPriceList);
 </script>

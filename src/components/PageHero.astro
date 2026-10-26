@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
+
 interface Props {
   title: string;
   subtitle?: string;
@@ -6,6 +9,9 @@ interface Props {
 }
 
 const { title, subtitle, image } = Astro.props;
+
+// Получаем оптимизированные данные картинки
+const bgImg = getImage(image);
 
 const labels: Record<string, string> = {
   price: 'Цены',
@@ -46,8 +52,6 @@ const labels: Record<string, string> = {
 const path = Astro.url.pathname.replace(/\/$/, '');
 const segments = path.split('/').filter(Boolean);
 
-// НОВОЕ: Проверяем, является ли текущая страница статьей блога
-// Если путь начинается с /blog/ и имеет продолжение (например, /blog/massage), то скрываем крошки
 const isBlogPost = segments.length > 1 && segments[0] === 'blog';
 
 const crumbs = segments.map((seg, i) => {
@@ -81,7 +85,23 @@ const breadcrumbSchema = {
 
 <section class="page-hero">
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
-  <div class="page-hero__bg" style={`background-image: url(${image});`}></div>
+  
+  <!-- ИЗМЕНЕНО: Фон теперь через тег Image -->
+  <div class="page-hero__bg">
+    {bgImg ? (
+      <Image 
+        src={bgImg} 
+        alt="" 
+        widths={[800, 1600]} 
+        sizes="100vw" 
+        loading="eager" 
+        class="page-hero__bg-img" 
+      />
+    ) : (
+      <img src={image} alt="" class="page-hero__bg-img" />
+    )}
+  </div>
+  
   <div class="page-hero__overlay"></div>
 
   <div class="page-hero__container">
@@ -132,11 +152,20 @@ const breadcrumbSchema = {
   .page-hero__bg {
     position: absolute;
     inset: 0;
-    background-size: cover;
-    background-position: center right;
-    background-repeat: no-repeat;
     z-index: 0;
+    overflow: hidden;
+    /* Убрали background-size, background-position, background-repeat */
   }
+  
+  /* НОВЫЙ КЛАСС: Стили для оптимизированной картинки */
+  .page-hero__bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center right;
+    display: block;
+  }
+
   .page-hero__overlay {
     position: absolute;
     inset: 0;
@@ -227,9 +256,12 @@ const breadcrumbSchema = {
     .page-hero {
       padding: 100px 0 50px;
     }
-    .page-hero__bg {
-      background-position: center center;
+    
+    /* На мобильных меняем позицию картинки */
+    .page-hero__bg-img {
+      object-position: center center;
     }
+    
     .page-hero__overlay {
       background: linear-gradient(
         180deg,

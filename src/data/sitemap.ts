@@ -37,7 +37,6 @@ export const sitemapSections: SitemapSection[] = [
         children: [
           { title: 'Сумина Д. С.', href: '/doctors/sumina/' },
           { title: 'Пантюхова В. Е.', href: '/doctors/pantuhova/' },
-          { title: 'Пушилина (добавь инициалы)', href: '/doctors/pushilina/' },
           { title: 'Кузнецова Н. В.', href: '/doctors/kuznezova/' },
           { title: 'Каёнчик А. П.', href: '/doctors/caenchik/' },
           { title: 'Смецкой Р. Ю.', href: '/doctors/smezkoy/' },
@@ -56,6 +55,8 @@ export const sitemapSections: SitemapSection[] = [
           { title: 'Аппаратный лимфодренаж', href: '/uslugi/apparatnaya-cosmetologia/limfodrenage/' },
           { title: 'Микротоковая терапия', href: '/uslugi/apparatnaya-cosmetologia/microtoki/' },
           { title: 'Микроигольчатый RF-лифтинг', href: '/uslugi/apparatnaya-cosmetologia/lifting-inus/' },
+           { title: 'Фототерапия акне', href: '/uslugi/apparatnaya-cosmetologia/fototerapiya-akne/' },
+            { title: 'Инвазивный RF-лифтинг', href: '/uslugi/apparatnaya-cosmetologia/invazivnyj-rf-lifting/' },
         ]
       },
       { 
@@ -96,14 +97,8 @@ export const sitemapSections: SitemapSection[] = [
         href: '/uslugi/esteticheskaya-cosmetologia/',
         children: [
           { title: 'Лечение гипергидроза', href: '/uslugi/esteticheskaya-cosmetologia/hyperhydrosis/' },
-          { 
-            title: 'Чистка лица', 
-            href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/',
-            children: [
-              { title: 'Чистка Comodex', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/chistka-liza-comodex/' },
-              { title: 'Чистка Balance Line', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/balance-line/' },
-            ]
-          },
+          { title: 'Чистка лица', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/'},
+           { title: 'Чистка лица Comodex', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza-comodex/'},
           { title: 'Химические пилинги', href: '/uslugi/esteticheskaya-cosmetologia/pilingi/' },
           { title: 'Уходовые процедуры', href: '/uslugi/esteticheskaya-cosmetologia/uhod/' },
           { title: 'Криотерапия', href: '/uslugi/esteticheskaya-cosmetologia/krioterapia/' },
@@ -141,14 +136,12 @@ export const sitemapSections: SitemapSection[] = [
         title: 'Все статьи',
         href: '/blog/',
         children: [
-          { title: 'Трихология', href: '/blog/trihologia/' },
           { title: 'Парафинотерапия', href: '/blog/parafinoterapiya/' },
           { title: 'Пигментные пятна', href: '/blog/pyatna/' },
           { title: 'Коррекция носа', href: '/blog/korrekciya-nosa/' },
           { title: 'Массаж лица и тела', href: '/blog/massazh-lica-i-tela/' },
           { title: 'Носогубные складки', href: '/blog/nosogubnie-skladki/' },
-          { title: 'Дерматология', href: '/blog/dermatologiya/' },
-          { title: 'Массаж', href: '/blog/massazh/' },
+          { title: 'Медицински массаж', href: '/blog/massazh/' },
         ]
       },
     ],

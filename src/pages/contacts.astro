@@ -3,6 +3,11 @@ import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import ContactForm from '../components/ContactForm.astro';
 import { siteConfig } from '../data/site';
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
+
+// Получаем оптимизированное фото врача
+const doctorImg = getImage('/images/doctors/sumina2.png');
 ---
 
 <Layout
@@ -112,7 +117,16 @@ import { siteConfig } from '../data/site';
         <!-- ВРАЧ -->
         <div class="contacts__doctor">
           <div class="contacts__doctor-photo">
-            <img src="/images/doctors/sumina2.png" alt="Сумина Дарья Сергеевна" />
+            {doctorImg ? (
+              <Image 
+                src={doctorImg} 
+                alt="Сумина Дарья Сергеевна" 
+                widths={[200]} 
+                sizes="100px" 
+              />
+            ) : (
+              <img src="/images/doctors/sumina2.png" alt="Сумина Дарья Сергеевна" />
+            )}
           </div>
           <div class="contacts__doctor-info">
             <div class="contacts__doctor-subtitle">Главный врач</div>
@@ -173,11 +187,7 @@ import { siteConfig } from '../data/site';
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initMapOverlay);
-  } else {
-    initMapOverlay();
-  }
+  document.addEventListener('astro:page-load', initMapOverlay);
 </script>
 
 <style is:global>

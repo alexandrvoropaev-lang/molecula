@@ -1,6 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
+import { Image } from 'astro:assets';
+import { getImage } from '../../utils/getImage';
 
 import { allDoctors } from '../../data/doctors';
 
@@ -13,6 +15,10 @@ export function getStaticPaths() {
 }
 
 const { doctor } = Astro.props;
+
+// Получаем оптимизированное фото врача
+const docImage = doctor.photoSlider || doctor.photo;
+const docImg = getImage(docImage);
 ---
 
 <Layout
@@ -45,7 +51,16 @@ const { doctor } = Astro.props;
         </div>
 
              <div class="doctor__photo">
-          <img src={doctor.photoSlider || doctor.photo} alt={`${doctor.firstName} ${doctor.lastName}`} />
+          {docImg ? (
+            <Image 
+              src={docImg} 
+              alt={`${doctor.firstName} ${doctor.lastName}`} 
+              widths={[400, 800]} 
+              sizes="(max-width: 768px) 100vw, 400px" 
+            />
+          ) : (
+            <img src={docImage} alt={`${doctor.firstName} ${doctor.lastName}`} />
+          )}
         </div>
       </div>
 
@@ -294,34 +309,6 @@ const { doctor } = Astro.props;
 </style>
 
 <script>
-  // Аккордеоны
-  function initDocAccordions() {
-    document.querySelectorAll('[data-acc]').forEach((item) => {
-      const head = item.querySelector('[data-acc-head]');
-      const body = item.querySelector('[data-acc-body]');
-      
-      head.addEventListener('click', () => {
-        const isOpen = item.classList.contains('is-open');
-        
-        // Закрываем все остальные (если нужно, чтобы открыт был только один)
-        document.querySelectorAll('[data-acc]').forEach((other) => {
-          other.classList.remove('is-open');
-          other.querySelector('[data-acc-body]').style.maxHeight = '0';
-        });
-
-        if (!isOpen) {
-          item.classList.add('is-open');
-          // Используем scrollHeight для плавной анимации
-          body.style.maxHeight = body.scrollHeight + 'px';
-        }
-      });
-    });
-  }
-
-  // Чтобы плавно открывать, нужно немного поправить CSS (добавить max-height)
-  // Перепишем логику с использованием grid-template-rows, которая сейчас в CSS.
-  // В CSS уже используется grid-template-rows: 0fr -> 1fr. Это работает без JS.
-  // Оставим только переключение класса.
   function initAccordionsSimple() {
     document.querySelectorAll('[data-acc-head]').forEach((head) => {
       head.addEventListener('click', () => {
@@ -331,11 +318,5 @@ const { doctor } = Astro.props;
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAccordionsSimple);
-  } else {
-    initAccordionsSimple();
-  }
-
-
+  document.addEventListener('astro:page-load', initAccordionsSimple);
 </script>

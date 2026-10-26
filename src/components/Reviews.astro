@@ -22,10 +22,19 @@ const { title = 'Отзывы' } = Astro.props;
 
 <script src="https://myreviews.dev/widget/dist/index.js" defer is:inline></script>
 
-<script is:inline>
-  (function () {
-    var myReviewsInit = function () {
-      if (!window.myReviews || !window.myReviews.BlockWidget) return;
+<script>
+  function initMyReviewsWidget() {
+    const iframe = document.getElementById('myReviews__block-widget');
+    if (!iframe) return;
+
+    // Если виджет уже инициализирован (например, после повторного page-load) — выходим
+    if (iframe.dataset.myReviewsInit === 'true') return;
+
+    const createWidget = () => {
+      if (!window.myReviews || !window.myReviews.BlockWidget) return false;
+
+      iframe.dataset.myReviewsInit = 'true';
+
       new window.myReviews.BlockWidget({
         uuid: 'de37839f-9289-4fac-bd43-fff66b2dbb62',
         name: 'g974238',
@@ -33,13 +42,29 @@ const { title = 'Отзывы' } = Astro.props;
         lang: 'ru',
         widgetId: '1',
       }).init();
+
+      return true;
     };
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', myReviewsInit);
-    } else {
-      myReviewsInit();
-    }
-  })();
+
+    // Библиотека уже загрузилась — инициализируем сразу
+    if (createWidget()) return;
+
+    // Библиотека ещё не готова — ждём до 5 секунд (50 попыток × 100 мс)
+    let attempts = 0;
+    const interval = setInterval(() => {
+      if (createWidget()) {
+        clearInterval(interval);
+        return;
+      }
+      attempts++;
+      if (attempts >= 50) {
+        clearInterval(interval);
+        console.warn('myReviews: библиотека не загрузилась за 5 секунд');
+      }
+    }, 100);
+  }
+
+  document.addEventListener('astro:page-load', initMyReviewsWidget);
 </script>
 
 <style is:global>

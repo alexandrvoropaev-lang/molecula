@@ -127,21 +127,25 @@ const subTabNames = {
 </section>
 
 <script>
-  // Скрипт для передачи названия услуги в модальное окно
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-service-name]');
-    if (!btn) return;
-
-    const serviceName = btn.getAttribute('data-service-name');
-    const modal = document.getElementById('modal-appointment');
+  // Скрипт для передачи названия услуги в модальное окно (добавляем слушатель только один раз)
+  if (!window.__priceCardsListenerAdded) {
+    window.__priceCardsListenerAdded = true;
     
-    if (modal) {
-      const subtitle = modal.querySelector('.modal__subtitle');
-      if (subtitle) {
-        subtitle.textContent = `Заявка на: ${serviceName}`;
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-service-name]');
+      if (!btn) return;
+
+      const serviceName = btn.getAttribute('data-service-name');
+      const modal = document.getElementById('modal-appointment');
+      
+      if (modal) {
+        const subtitle = modal.querySelector('.modal__subtitle');
+        if (subtitle) {
+          subtitle.textContent = `Заявка на: ${serviceName}`;
+        }
       }
-    }
-  });
+    });
+  }
 </script>
 
 <style is:global>

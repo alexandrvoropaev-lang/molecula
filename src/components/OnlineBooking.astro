@@ -1,10 +1,30 @@
 ---
 import { siteConfig } from '../data/site';
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
+
 const { phone, phoneHref } = siteConfig;
+
+// Получаем оптимизированную картинку для фона
+const bgImg = getImage('/images/online-bg.jpg');
 ---
 
 <section class="online" id="online-booking">
-  <div class="online__bg" data-parallax-bg></div>
+  <!-- ИЗМЕНЕНО: Фон теперь через тег img -->
+  <div class="online__bg" data-parallax-bg>
+    {bgImg ? (
+      <Image 
+        src={bgImg} 
+        alt="" 
+        widths={[800, 1600]} 
+        sizes="100vw" 
+        loading="lazy" 
+        class="online__bg-img" 
+      />
+    ) : (
+      <img src="/images/online-bg.jpg" alt="" class="online__bg-img" />
+    )}
+  </div>
   <div class="online__overlay"></div>
 
   <div class="online__container">
@@ -109,13 +129,19 @@ const { phone, phoneHref } = siteConfig;
     left: 0;
     right: 0;
     height: 130%;
-    background-image: url('/images/online-bg.jpg');
-    background-size: cover;
-    background-position: center right;
-    background-repeat: no-repeat;
     z-index: 0;
     will-change: transform;
     pointer-events: none;
+    overflow: hidden; /* Чтобы картинка не вылезала за края */
+  }
+  
+  /* Новый класс для оптимизированной картинки */
+  .online__bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center right;
+    display: block;
   }
 
   /* Лёгкое светлое затемнение, чтобы текст читался */
@@ -315,10 +341,15 @@ const { phone, phoneHref } = siteConfig;
       padding: 0 24px;
     }
     .online__bg {
-      background-position: center center;
       top: -10%;
       height: 120%;
     }
+    
+    /* На мобильных меняем позиционирование картинки */
+    .online__bg-img {
+      object-position: center center;
+    }
+
     .online__overlay {
       background: linear-gradient(
         180deg,
@@ -451,6 +482,10 @@ const { phone, phoneHref } = siteConfig;
 </style>
 
 <script>
+  // Храним ссылки на слушатели, чтобы не дублировать их при переходах
+  let parallaxScrollHandler = null;
+  let thanksKeydownHandler = null;
+
   function initParallax() {
     const bg = document.querySelector('[data-parallax-bg]');
     if (!bg) return;
@@ -458,7 +493,6 @@ const { phone, phoneHref } = siteConfig;
     const section = bg.closest('.online');
     if (!section) return;
 
-    // Отключаем на мобильных для производительности
     const isMobile = () => window.matchMedia('(max-width: 768px)').matches;
 
     let ticking = false;
@@ -472,8 +506,6 @@ const { phone, phoneHref } = siteConfig;
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight;
 
-      // Прогресс прохождения секции: 0 (только входит) → 1 (полностью вышла)
-      // Игнорируем, если секция вне вьюпорта
       if (rect.bottom < 0 || rect.top > vh) {
         ticking = false;
         return;
@@ -483,7 +515,6 @@ const { phone, phoneHref } = siteConfig;
       const passed = vh - rect.top;
       const progress = Math.max(0, Math.min(1, passed / total));
 
-      // Сдвиг от -60px до +60px
       const shift = (progress - 0.5) * 120;
 
       bg.style.transform = `translate3d(0, ${shift}px, 0)`;
@@ -497,8 +528,15 @@ const { phone, phoneHref } = siteConfig;
       }
     }
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    // Убираем старые глобальные слушатели, если они были (защита от дублей)
+    if (parallaxScrollHandler) {
+      window.removeEventListener('scroll', parallaxScrollHandler);
+      window.removeEventListener('resize', parallaxScrollHandler);
+    }
+
+    parallaxScrollHandler = onScroll;
+    window.addEventListener('scroll', parallaxScrollHandler, { passive: true });
+    window.addEventListener('resize', parallaxScrollHandler, { passive: true });
     update();
   }
 
@@ -519,7 +557,6 @@ const { phone, phoneHref } = siteConfig;
 
     function formatPhone(value) {
       let d = digitsOf(value);
-      // Убираем начальную 7 или 8 — используем только 10 цифр после +7
       if (d.startsWith('7') || d.startsWith('8')) d = d.slice(1);
       d = d.slice(0, 10);
 
@@ -590,7 +627,6 @@ const { phone, phoneHref } = siteConfig;
         return;
       }
 
-      // ============ ОТПРАВКА ============
       submitBtn.disabled = true;
       submitBtn.textContent = 'Отправка...';
 
@@ -623,7 +659,6 @@ const { phone, phoneHref } = siteConfig;
         });
     });
 
-    // Убираем ошибку при вводе
     nameInput.addEventListener('input', () => nameInput.classList.remove('is-error'));
     phoneInput.addEventListener('input', () => phoneInput.classList.remove('is-error'));
     consentInput.addEventListener('change', () => consentLabel.classList.remove('is-error'));
@@ -637,7 +672,6 @@ const { phone, phoneHref } = siteConfig;
     modal.classList.add('is-open');
     document.body.style.overflow = 'hidden';
 
-    // Закрытие через 10 секунд
     clearTimeout(window.__thanksTimer);
     window.__thanksTimer = setTimeout(() => closeThanksModal(), 10000);
   }
@@ -655,19 +689,24 @@ const { phone, phoneHref } = siteConfig;
     const modal = document.getElementById('thanks-modal');
     if (!modal) return;
 
-    // Закрытие по клику на фон или по кнопке
     modal.addEventListener('click', (e) => {
       if (e.target === modal || e.target.closest('[data-modal-close]')) {
         closeThanksModal();
       }
     });
 
-    // Закрытие по Escape
-    document.addEventListener('keydown', (e) => {
+    // Убираем старый глобальный слушатель, если он был (защита от дублей)
+    if (thanksKeydownHandler) {
+      document.removeEventListener('keydown', thanksKeydownHandler);
+    }
+
+    thanksKeydownHandler = (e) => {
       if (e.key === 'Escape' && modal.classList.contains('is-open')) {
         closeThanksModal();
       }
-    });
+    };
+    
+    document.addEventListener('keydown', thanksKeydownHandler);
   }
 
   function onReady() {
@@ -676,9 +715,5 @@ const { phone, phoneHref } = siteConfig;
     initThanksModal();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', onReady);
-  } else {
-    onReady();
-  }
+  document.addEventListener('astro:page-load', onReady);
 </script>

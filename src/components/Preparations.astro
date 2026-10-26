@@ -1,5 +1,7 @@
 ---
 import { preparations } from '../data/preparations';
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
 
 // Берем все препараты из базы (для слайдера достаточно name и image)
 const items = preparations.map((p) => ({
@@ -16,16 +18,31 @@ const items = preparations.map((p) => ({
   <div class="preparations__slider-wrap">
     <div class="preparations__slider swiper">
       <div class="swiper-wrapper">
-        {items.map((item) => (
-          <div class="swiper-slide">
-            <div class="preparations__item">
-              <div class="preparations__logo">
-                <img src={item.image} alt={item.name} loading="lazy" />
+        {items.map((item) => {
+          // Получаем оптимизированные данные картинки
+          const img = getImage(item.image);
+
+          return (
+            <div class="swiper-slide">
+              <div class="preparations__item">
+                <div class="preparations__logo">
+                  {img ? (
+                    <Image 
+                      src={img} 
+                      alt={item.name} 
+                      loading="lazy" 
+                      widths={[200, 400]} 
+                      sizes="(max-width: 768px) 50vw, 25vw" 
+                    />
+                  ) : (
+                    <img src={item.image} alt={item.name} loading="lazy" />
+                  )}
+                </div>
+                <div class="preparations__name">{item.name}</div>
               </div>
-              <div class="preparations__name">{item.name}</div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
 
@@ -197,15 +214,17 @@ const items = preparations.map((p) => ({
 </style>
 
 <script>
+  import Swiper from 'swiper/bundle';
+
   function initPreparations() {
     const el = document.querySelector('.preparations__slider');
-    if (!el || typeof window.Swiper === 'undefined') return;
+    if (!el) return;
 
     const root = el.closest('.preparations');
     const barEl = root.querySelector('.preparations__progress-bar');
     const totalSlides = el.querySelectorAll('.swiper-slide').length;
 
-    const swiper = new window.Swiper(el, {
+    const swiper = new Swiper(el, {
       slidesPerView: 2,
       spaceBetween: 20,
       speed: 600,
@@ -237,9 +256,5 @@ const items = preparations.map((p) => ({
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initPreparations);
-  } else {
-    initPreparations();
-  }
+  document.addEventListener('astro:page-load', initPreparations);
 </script>

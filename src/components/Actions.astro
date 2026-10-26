@@ -1,5 +1,7 @@
 ---
 import type { Action } from '../data/actions';
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
 
 interface Props {
   items: Action[];
@@ -22,20 +24,33 @@ const {
 
   <div class="actions__slider swiper">
     <div class="swiper-wrapper">
-      {items.map((a) => (
-        <div class="swiper-slide">
-          <a href={a.href} class="actions__card">
-            <div class="actions__card-image">
-              <img src={a.image} alt="" loading="lazy" />
-            </div>
-            <div class="actions__card-text">
-              <div class="actions__card-date">{a.date}</div>
-              <div class="actions__card-title">{a.title}</div>
-              <div class="actions__card-desc">{a.text}</div>
-            </div>
-          </a>
-        </div>
-      ))}
+      {items.map((a) => {
+        const img = getImage(a.image);
+        return (
+          <div class="swiper-slide">
+            <a href={a.href} class="actions__card">
+              <div class="actions__card-image">
+                {img ? (
+                  <Image 
+                    src={img} 
+                    alt={a.title || ''} 
+                    loading="lazy" 
+                    widths={[400, 800]} 
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                  />
+                ) : (
+                  <img src={a.image} alt={a.title || ''} loading="lazy" />
+                )}
+              </div>
+              <div class="actions__card-text">
+                <div class="actions__card-date">{a.date}</div>
+                <div class="actions__card-title">{a.title}</div>
+                <div class="actions__card-desc">{a.text}</div>
+              </div>
+            </a>
+          </div>
+        );
+      })}
     </div>
   </div>
 
@@ -257,13 +272,15 @@ const {
 </style>
 
 <script>
+  import Swiper from 'swiper/bundle';
+
   function initActions() {
     const el = document.querySelector('.actions__slider');
-    if (!el || typeof window.Swiper === 'undefined') return;
+    if (!el) return;
 
     const root = el.closest('.actions');
 
-    new window.Swiper(el, {
+    new Swiper(el, {
       slidesPerView: 1,
       spaceBetween: 20,
       speed: 600,
@@ -296,9 +313,5 @@ const {
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initActions);
-  } else {
-    initActions();
-  }
+  document.addEventListener('astro:page-load', initActions);
 </script>

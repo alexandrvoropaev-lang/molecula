@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
+
 interface EquipmentItem {
   id?: string;
   title: string;
@@ -53,10 +56,6 @@ const {
   intro = 'Наша косметологическая практика неизменно ориентирована на передовые технологии и оснащена самым современным оборудованием.'
 } = Astro.props;
 
-// Логика выбора:
-// Если передан массив ID или строка ID — показываем их. 
-// Если передан массив items — показываем его. 
-// Иначе — показываем все аппараты.
 let displayItems = allEquipment;
 
 if (ids) {
@@ -77,27 +76,41 @@ const total = displayItems.length;
 
   <div class="equipment__slider swiper">
     <div class="swiper-wrapper">
-      {displayItems.map((item) => (
-        <div class="swiper-slide">
-          <article class="equipment__card">
-            <div class="equipment__card-text">
-              <h3 class="equipment__card-title">{item.title}</h3>
-              <p class="equipment__card-desc">{item.text}</p>
-              <a href={item.href} class="equipment__card-link">
-                <span class="equipment__plus">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 5v14M5 12h14"/>
-                  </svg>
-                </span>
-                <span>Подробнее</span>
-              </a>
-            </div>
-            <div class="equipment__card-image">
-              <img src={item.image} alt={item.title} loading="lazy" />
-            </div>
-          </article>
-        </div>
-      ))}
+      {displayItems.map((item) => {
+        const img = getImage(item.image);
+
+        return (
+          <div class="swiper-slide">
+            <article class="equipment__card">
+              <div class="equipment__card-text">
+                <h3 class="equipment__card-title">{item.title}</h3>
+                <p class="equipment__card-desc">{item.text}</p>
+                <a href={item.href} class="equipment__card-link">
+                  <span class="equipment__plus">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                  </span>
+                  <span>Подробнее</span>
+                </a>
+              </div>
+              <div class="equipment__card-image">
+                {img ? (
+                  <Image 
+                    src={img} 
+                    alt={item.title} 
+                    loading="lazy" 
+                    widths={[400, 800]} 
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  />
+                ) : (
+                  <img src={item.image} alt={item.title} loading="lazy" />
+                )}
+              </div>
+            </article>
+          </div>
+        );
+      })}
     </div>
   </div>
 
@@ -428,9 +441,11 @@ const total = displayItems.length;
 </style>
 
 <script>
+  import Swiper from 'swiper/bundle';
+
   function initEquipment() {
     const el = document.querySelector('.equipment__slider');
-    if (!el || typeof window.Swiper === 'undefined') return;
+    if (!el) return;
 
     const total = el.querySelectorAll('.swiper-slide').length;
     
@@ -443,7 +458,7 @@ const total = displayItems.length;
     const barEl = root.querySelector('.equipment__progress-bar');
     const toggleBtn = root.querySelector('.equipment__toggle');
 
-    const swiper = new window.Swiper(el, {
+    const swiper = new Swiper(el, {
       slidesPerView: 1,
       spaceBetween: 24,
       speed: 700,
@@ -483,9 +498,5 @@ const total = displayItems.length;
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initEquipment);
-  } else {
-    initEquipment();
-  }
+  document.addEventListener('astro:page-load', initEquipment);
 </script>

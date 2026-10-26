@@ -1,5 +1,12 @@
 ---
+import '@fontsource/montserrat/400.css';
+import '@fontsource/montserrat/500.css';
+import '@fontsource/montserrat/600.css';
+import '@fontsource/montserrat/700.css';
+import '@fontsource/philosopher/400.css';
+import '@fontsource/philosopher/700.css';
 import '../styles/global.css';
+import 'swiper/css/bundle';
 import { siteConfig } from '../data/site';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -11,7 +18,7 @@ import ScrollTop from '../components/ScrollTop.astro';
 import QuickPick from '../components/QuickPick.astro';
 import CookieBanner from '../components/CookieBanner.astro';
 import MobileContactBar from '../components/MobileContactBar.astro';
-
+import { ClientRouter } from 'astro:transitions';
 
 import { seoData } from '../data/seo';
 
@@ -47,7 +54,7 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
+<ClientRouter />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -87,14 +94,6 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Philosopher:wght@400;700&display=swap" rel="stylesheet" />
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-    <script defer src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
         {import.meta.env.PROD && (
       <>
         <link rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />
@@ -215,6 +214,13 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
         document.querySelectorAll('.modal.is-open').forEach((m) => closeModal(m));
       }
 
+      // Гасим href у кнопок-модалок в capture-фазе, чтобы ClientRouter
+      // не перехватывал <a href="#"> и не пересоздавал DOM
+      document.addEventListener('click', (e) => {
+        const opener = e.target.closest('[data-open-modal]');
+        if (opener) e.preventDefault();
+      }, true);
+
       document.addEventListener('click', (e) => {
         const opener = e.target.closest('[data-open-modal]');
         if (opener) {
@@ -235,7 +241,7 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
                 
                 if (modalSubtitle) {
                   modalSubtitle.textContent = `Запись ${serviceName}`;
-                  modalSubtitle.classList.add('is-promo'); // <-- ВОТ ОНА
+                  modalSubtitle.classList.add('is-promo');
                 }
               } else {
                 if (promoInput) promoInput.value = '';
@@ -243,7 +249,7 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
                 
                 if (modalSubtitle) {
                   modalSubtitle.textContent = 'Заполните форму — администратор подберёт удобное время.';
-                  modalSubtitle.classList.remove('is-promo'); // <-- И ВОТ ОНА
+                  modalSubtitle.classList.remove('is-promo');
                 }
               }
             }
@@ -405,11 +411,7 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
         document.querySelectorAll('[data-form]').forEach(initForm);
       }
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initAllForms);
-      } else {
-        initAllForms();
-      }
+      document.addEventListener('astro:page-load', initAllForms);
     </script>
 
 	<script>
@@ -470,11 +472,7 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
         document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
       }
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initScrollAnimations);
-      } else {
-        initScrollAnimations();
-      }
+      document.addEventListener('astro:page-load', initScrollAnimations);
 	</script>
   <script>
                // Регистрация Service Worker для PWA (только в production)
@@ -515,7 +513,20 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
       setInterval(injectPagefindMarkStyle, 300);
 
   </script>
+<script>
+  import Alpine from 'alpinejs';
+  import collapse from '@alpinejs/collapse';
 
+  Alpine.plugin(collapse);
+  window.Alpine = Alpine;
+  Alpine.start();
+
+  // ClientRouter заменяет содержимое <main> при переходах — Alpine
+  // не видит новые x-data автоматически, поэтому переинициализируем дерево.
+  document.addEventListener('astro:after-swap', () => {
+    Alpine.initTree(document.body);
+  });
+</script>
   <pagefind-modal></pagefind-modal>
   </body>
 </html>

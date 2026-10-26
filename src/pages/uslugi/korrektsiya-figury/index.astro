@@ -190,9 +190,5 @@ const services = getServicesByDirection('korrektsiya-figury');
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initTextExpand);
-  } else {
-    initTextExpand();
-  }
+  document.addEventListener('astro:page-load', initTextExpand);
 </script>

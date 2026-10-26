@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
+
 const intro = 'Скорректируйте любые недостатки вашей внешности и доверьтесь эффективным косметологическим решениям в Курске от врачей с многолетним опытом!';
 
 const items = [
@@ -50,31 +53,17 @@ const items = [
   <!-- Десктоп/планшет: сетка -->
   <div class="benefits__container benefits__grid-wrap">
     <div class="benefits__grid">
-      {items.map((b) => (
-        <article class="benefits__card">
-          <div class="benefits__number">{b.number}</div>
-          <div class="benefits__icon">
-            <img src={b.icon} alt="" loading="lazy" />
-          </div>
-          <h3 class="benefits__card-title">{b.title}</h3>
-          <div class="benefits__divider">
-            <span class="benefits__divider-dot"></span>
-          </div>
-          <p class="benefits__card-text">{b.text}</p>
-        </article>
-      ))}
-    </div>
-  </div>
-
-  <!-- Мобильный: слайдер -->
-  <div class="benefits__slider swiper">
-    <div class="swiper-wrapper">
-      {items.map((b) => (
-        <div class="swiper-slide">
+      {items.map((b) => {
+        const iconImg = getImage(b.icon);
+        return (
           <article class="benefits__card">
             <div class="benefits__number">{b.number}</div>
             <div class="benefits__icon">
-              <img src={b.icon} alt="" loading="lazy" />
+              {iconImg ? (
+                <Image src={iconImg} alt="" loading="lazy" widths={[48, 96]} sizes="48px" />
+              ) : (
+                <img src={b.icon} alt="" loading="lazy" />
+              )}
             </div>
             <h3 class="benefits__card-title">{b.title}</h3>
             <div class="benefits__divider">
@@ -82,8 +71,36 @@ const items = [
             </div>
             <p class="benefits__card-text">{b.text}</p>
           </article>
-        </div>
-      ))}
+        );
+      })}
+    </div>
+  </div>
+
+  <!-- Мобильный: слайдер -->
+  <div class="benefits__slider swiper">
+    <div class="swiper-wrapper">
+      {items.map((b) => {
+        const iconImg = getImage(b.icon);
+        return (
+          <div class="swiper-slide">
+            <article class="benefits__card">
+              <div class="benefits__number">{b.number}</div>
+              <div class="benefits__icon">
+                {iconImg ? (
+                  <Image src={iconImg} alt="" loading="lazy" widths={[48, 96]} sizes="48px" />
+                ) : (
+                  <img src={b.icon} alt="" loading="lazy" />
+                )}
+              </div>
+              <h3 class="benefits__card-title">{b.title}</h3>
+              <div class="benefits__divider">
+                <span class="benefits__divider-dot"></span>
+              </div>
+              <p class="benefits__card-text">{b.text}</p>
+            </article>
+          </div>
+        );
+      })}
     </div>
     <div class="benefits__pagination swiper-pagination"></div>
   </div>
@@ -290,13 +307,15 @@ const items = [
 </style>
 
 <script>
+  import Swiper from 'swiper/bundle';
+
   function initBenefits() {
     const el = document.querySelector('.benefits__slider');
-    if (!el || typeof window.Swiper === 'undefined') return;
+    if (!el) return;
 
     const root = el.closest('.benefits');
 
-    new window.Swiper(el, {
+    new Swiper(el, {
       slidesPerView: 1,
       spaceBetween: 16,
       speed: 500,
@@ -308,9 +327,5 @@ const items = [
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initBenefits);
-  } else {
-    initBenefits();
-  }
+  document.addEventListener('astro:page-load', initBenefits);
 </script>

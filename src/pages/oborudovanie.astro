@@ -3,6 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import OnlineBooking from '../components/OnlineBooking.astro';
 import { equipmentList } from '../data/equipment';
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
 ---
 
 <Layout
@@ -19,33 +21,48 @@ import { equipmentList } from '../data/equipment';
       <h2 class="eq-page__section-title">Аппараты</h2>
 
       <div class="eq-list">
-        {equipmentList.map((item) => (
-          <article class="eq-item" id={item.id}>
-            
-            <!-- Левая колонка: Фото -->
-            <div class="eq-item__image-col">
-              <div class="eq-item__image-wrap">
-                <img src={item.image} alt={item.title} loading="lazy" />
-              </div>
-            </div>
+        {equipmentList.map((item) => {
+          // Получаем оптимизированные данные картинки
+          const img = getImage(item.image);
 
-            <!-- Правая колонка: Текст -->
-            <div class="eq-item__content-col">
-              <h3 class="eq-item__title">{item.title}</h3>
+          return (
+            <article class="eq-item" id={item.id}>
               
-              <div class="eq-item__text" data-eq-text>
-                <!-- Вставляем HTML из данных -->
-                <div set:html={item.descriptionHtml} />
+              <!-- Левая колонка: Фото -->
+              <div class="eq-item__image-col">
+                <div class="eq-item__image-wrap">
+                  {img ? (
+                    <Image 
+                      src={img} 
+                      alt={item.title} 
+                      loading="lazy" 
+                      widths={[400, 800]} 
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 300px, 400px" 
+                    />
+                  ) : (
+                    <img src={item.image} alt={item.title} loading="lazy" />
+                  )}
+                </div>
               </div>
 
-              <!-- Кнопка для мобильных -->
-              <button type="button" class="eq-item__read-more" data-eq-more>
-                Показать полностью
-              </button>
-            </div>
-            
-          </article>
-        ))}
+              <!-- Правая колонка: Текст -->
+              <div class="eq-item__content-col">
+                <h3 class="eq-item__title">{item.title}</h3>
+                
+                <div class="eq-item__text" data-eq-text>
+                  <!-- Вставляем HTML из данных -->
+                  <div set:html={item.descriptionHtml} />
+                </div>
+
+                <!-- Кнопка для мобильных -->
+                <button type="button" class="eq-item__read-more" data-eq-more>
+                  Показать полностью
+                </button>
+              </div>
+              
+            </article>
+          );
+        })}
       </div>
     </div>
   </section>
@@ -307,9 +324,5 @@ import { equipmentList } from '../data/equipment';
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initEquipmentPage);
-  } else {
-    initEquipmentPage();
-  }
+  document.addEventListener('astro:page-load', initEquipmentPage);
 </script>

@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
+
 const doctors = [
   {
     firstName: 'Швецова',
@@ -45,30 +48,46 @@ const total = doctors.length;
 
   <div class="spec__slider swiper">
     <div class="swiper-wrapper">
-      {doctors.map((d) => (
-        <div class="swiper-slide">
-          <a href={d.href} class="spec__card">
-            <div class="spec__photo">
-            <img src={d.photoHero || d.photo} alt={`${d.firstName} ${d.lastName}`} loading="lazy" />
-            </div>
-            <div class="spec__info">
-              <h3 class="spec__name">
-                <span class="spec__name-first">{d.firstName}</span>
-                <span class="spec__name-last">{d.lastName}</span>
-              </h3>
-              <p class="spec__position">{d.position}</p>
-              <span class="spec__link">
-                <span class="spec__link-plus">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 5v14M5 12h14"/>
-                  </svg>
+      {doctors.map((d) => {
+        // Получаем картинку (приоритет photoHero, если есть, иначе photo)
+        const docImage = d.photoHero || d.photo;
+        const img = getImage(docImage);
+
+        return (
+          <div class="swiper-slide">
+            <a href={d.href} class="spec__card">
+              <div class="spec__photo">
+                {img ? (
+                  <Image 
+                    src={img} 
+                    alt={`${d.firstName} ${d.lastName}`} 
+                    loading="lazy" 
+                    widths={[300, 600]} 
+                    sizes="(max-width: 768px) 50vw, 30vw" 
+                  />
+                ) : (
+                  <img src={docImage} alt={`${d.firstName} ${d.lastName}`} loading="lazy" />
+                )}
+              </div>
+              <div class="spec__info">
+                <h3 class="spec__name">
+                  <span class="spec__name-first">{d.firstName}</span>
+                  <span class="spec__name-last">{d.lastName}</span>
+                </h3>
+                <p class="spec__position">{d.position}</p>
+                <span class="spec__link">
+                  <span class="spec__link-plus">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                  </span>
+                  <span>Подробнее о враче</span>
                 </span>
-                <span>Подробнее о враче</span>
-              </span>
-            </div>
-          </a>
-        </div>
-      ))}
+              </div>
+            </a>
+          </div>
+        );
+      })}
     </div>
   </div>
 
@@ -530,16 +549,18 @@ const total = doctors.length;
 </style>
 
 <script>
+  import Swiper from 'swiper/bundle';
+
   function initSpecialists() {
     const el = document.querySelector('.spec__slider');
-    if (!el || typeof window.Swiper === 'undefined') return;
+    if (!el) return;
 
     const root = el.closest('.spec');
     const currentEl = root.querySelector('.spec__current');
     const barEl = root.querySelector('.spec__progress-bar');
     const totalSlides = el.querySelectorAll('.swiper-slide').length;
 
-    const swiper = new window.Swiper(el, {
+    const swiper = new Swiper(el, {
       slidesPerView: 'auto',
       spaceBetween: 20,
       centeredSlides: true,
@@ -573,9 +594,5 @@ const total = doctors.length;
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSpecialists);
-  } else {
-    initSpecialists();
-  }
+  document.addEventListener('astro:page-load', initSpecialists);
 </script>

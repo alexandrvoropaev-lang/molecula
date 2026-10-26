@@ -204,7 +204,7 @@ export const allServices: ServiceItem[] = [
   },
   {
     title: 'Удаление перманентного макиияжа',
-    href: '/uslugi/lazernaya-cosmetologia/udalenie-permanentnogo-makiyazha/',
+    href: '/uslugi/lazernaya-cosmetologia/udalenie-permanentnogo-makiyazha-lazerom/',
     image: '/images/services/23.jpg',
     direction: 'lazernaya-cosmetologia',
     problems: ['lazernaya-shlifovka', 'rubcy', 'omolodit'],
@@ -288,7 +288,7 @@ export const allServices: ServiceItem[] = [
 
   {
     title: 'Дерматоскопия',
-    href: 'javascript:void(0)',
+    href: '/uslugi/dermatologiya/dermatoskopiya/',
     image: '/images/services/31.jpg',
     direction: 'dermatologiya',
     problems: ['ugrevaya-syp', 'ugrevaya-bolezn'],
@@ -310,65 +310,6 @@ export const allServices: ServiceItem[] = [
     problems: ['podtyanut-zhivot', 'podtyanut-yagodicy'],
   },
 
-    // ================= ЭПИЛЯЦИЯ =================
-  {
-    title: 'Лазерная эпиляция',
-    href: '/uslugi/lazernaya-cosmetologia/epilyacziya/',
-    image: '/images/services/card-1.jpg',
-    direction: 'epilyaciya',
-    problems: [],
-  },
-  {
-    title: 'Фотоэпиляция',
-    href: '/uslugi/lazernaya-cosmetologia/fotoepilyacziya/',
-    image: '/images/services/card-2.jpg',
-    direction: 'epilyaciya',
-    problems: [],
-  },
-  {
-    title: 'Электроэпиляция',
-    href: '/uslugi/lazernaya-cosmetologia/electroepilyaciya/',
-    image: '/images/services/card-3.jpg',
-    direction: 'epilyaciya',
-    problems: [],
-  },
-  {
-    title: 'Восковая депиляция',
-    href: '/uslugi/lazernaya-cosmetologia/wax/',
-    image: '/images/services/card-4.jpg',
-    direction: 'epilyaciya',
-    problems: [],
-  },
-
-  // ================= МУЖСКАЯ КОСМЕТОЛОГИЯ =================
-  {
-    title: 'Чистка лица для мужчин',
-    href: '/uslugi/cosmetologia-for-man/chistka/',
-    image: '/images/services/card-1.jpg',
-    direction: 'cosmetologia-for-man',
-    problems: [],
-  },
-  {
-    title: 'Уходовые процедуры',
-    href: '/uslugi/cosmetologia-for-man/uhod/',
-    image: '/images/services/card-2.jpg',
-    direction: 'cosmetologia-for-man',
-    problems: [],
-  },
-  {
-    title: 'Лазерная эпиляция',
-    href: '/uslugi/cosmetologia-for-man/epilyaciya/',
-    image: '/images/services/card-3.jpg',
-    direction: 'cosmetologia-for-man',
-    problems: [],
-  },
-  {
-    title: 'Борьба с выпадением волос',
-    href: '/uslugi/cosmetologia-for-man/hair/',
-    image: '/images/services/card-4.jpg',
-    direction: 'cosmetologia-for-man',
-    problems: [],
-  },
 ];
 
 // Хелпер: получить услуги по направлению (с поддержкой массивов)

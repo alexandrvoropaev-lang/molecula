@@ -3,6 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import OnlineBooking from '../components/OnlineBooking.astro';
 import { preparations } from '../data/preparations';
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
 ---
 
 <Layout
@@ -18,17 +20,32 @@ import { preparations } from '../data/preparations';
   <section class="preparations-page">
     <div class="preparations-page__container">
       <div class="prep-list">
-        {preparations.map((prep) => (
-          <div class="prep-item">
-            <div class="prep-logo">
-              <img src={prep.image} alt={`Логотип ${prep.name}`} loading="lazy" />
+        {preparations.map((prep) => {
+          // Получаем оптимизированные данные картинки
+          const img = getImage(prep.image);
+
+          return (
+            <div class="prep-item">
+              <div class="prep-logo">
+                {img ? (
+                  <Image 
+                    src={img} 
+                    alt={`Логотип ${prep.name}`} 
+                    loading="lazy" 
+                    widths={[200, 400]} 
+                    sizes="(max-width: 768px) 100vw, 260px" 
+                  />
+                ) : (
+                  <img src={prep.image} alt={`Логотип ${prep.name}`} loading="lazy" />
+                )}
+              </div>
+              <div class="prep-info">
+                <h2 class="prep-title">{prep.name}</h2>
+                <p class="prep-desc">{prep.description}</p>
+              </div>
             </div>
-            <div class="prep-info">
-              <h2 class="prep-title">{prep.name}</h2>
-              <p class="prep-desc">{prep.description}</p>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   </section>

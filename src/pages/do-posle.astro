@@ -33,6 +33,17 @@ const tabs = [
           { name: 'Сумина Д. С.', href: '/doctors/sumina/' }
         ]
       },
+       {
+        before: '/images/do-posle/epil-2-1.jpg',
+        after: '/images/do-posle/epil-2-2.jpg',
+        description: 'Результат после лазерной эпиляции',
+        services: [
+          { title: 'Лазерная эпиляция', href: '/uslugi/lazernaya-cosmetologia/epilyacziya/' }
+        ],
+        specialists: [
+          { name: 'Сумина Д. С.', href: '/doctors/sumina/' }
+        ]
+      },
     ],
   },
   {
@@ -173,49 +184,33 @@ const tabs = [
   .do-posle__tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0;
-    border-bottom: 1px solid #e5e7eb;
-    margin-bottom: 40px;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 32px;
   }
   .do-posle__tab {
-    position: relative;
-    padding: 14px 22px;
-    border: none;
-    background: transparent;
-    color: #2c3e50;
+    padding: 10px 22px;
+    border-radius: 1px; /* Скругление как в блоге */
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    color: #5a6b7a;
     font-family: 'Montserrat', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 14px;
+    font-weight: 500;
     cursor: pointer;
-    transition: color .2s ease;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
     white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .do-posle__tab::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: -1px;
-    width: 100%;
-    height: 2px;
-    background: #a0b9e4;
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform .35s ease;
+    text-transform: none; /* Убрали капс, чтобы выглядело как в блоге */
+    letter-spacing: normal;
   }
   .do-posle__tab:hover {
-    color: #a0b9e4;
-  }
-  .do-posle__tab:hover::after {
-    transform: scaleX(1);
+    background: #f5f7fa;
+    color: #2c3e50;
   }
   .do-posle__tab.is-active {
-    color: #a0b9e4;
-  }
-  .do-posle__tab.is-active::after {
-    transform: scaleX(1);
+    background: #a0b9e4;
+    border-color: #a0b9e4;
+    color: #fff;
   }
 
   /* ================= ПАНЕЛИ ================= */
@@ -242,22 +237,28 @@ const tabs = [
     .do-posle__container {
       padding: 0;
     }
+    
     /* Горизонтальный скролл табов */
     .do-posle__tabs {
       flex-wrap: nowrap;
       overflow-x: auto;
+      justify-content: flex-start; /* Прижимаем влево для скролла */
       margin-bottom: 26px;
       padding: 0 24px;
+      padding-bottom: 6px; /* Отступ, чтобы скролл не перекрывал кнопки */
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
     .do-posle__tabs::-webkit-scrollbar {
       display: none;
     }
+    
+    /* Размеры табов как в блоге */
     .do-posle__tab {
-      padding: 12px 14px;
-      font-size: 11px;
+      padding: 8px 18px;
+      font-size: 13px;
     }
+    
     .do-posle__panel {
       padding: 0;
     }
@@ -314,9 +315,5 @@ const tabs = [
     }, 300);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initDoPosle);
-  } else {
-    initDoPosle();
-  }
+  document.addEventListener('astro:page-load', initDoPosle);
 </script>

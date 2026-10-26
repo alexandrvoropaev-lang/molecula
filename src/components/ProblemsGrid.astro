@@ -1,5 +1,7 @@
 ---
 import { problemCards, tabs } from '../data/problemCards';
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
 
 const groups = tabs.map((t) => ({
   id: t.id,
@@ -30,38 +32,55 @@ const groups = tabs.map((t) => ({
       <div class="prob-grid__panel" x-show={`activeTab === '${group.id}'`} x-cloak>
         {group.items.length > 0 ? (
           <div class="prob-grid__list">
-            {group.items.map((card) => (
-              <div class="prob-card">
-                <img src={card.image} alt={card.title} class="prob-card__bg" loading="lazy" />
-                <div class="prob-card__bg-overlay"></div>
+            {group.items.map((card) => {
+              // Получаем оптимизированные данные картинки
+              const img = getImage(card.image);
 
-                <div class="prob-card__content">
-                  <!-- Верхний блок с описанием и кнопкой -->
-                  <div class="prob-card__info">
-                    <h3 class="prob-card__title">
-                      <a href={`/problemy/${card.slug}/`}>{card.title}</a>
-                    </h3>
-                    <p class="prob-card__desc">{card.description}</p>
-                    <a href={`/problemy/${card.slug}/`} class="prob-card__btn">Подробнее</a>
-                  </div>
+              return (
+                <div class="prob-card">
+                  {img ? (
+                    <Image 
+                      src={img} 
+                      alt={card.title} 
+                      class="prob-card__bg" 
+                      loading="lazy" 
+                      widths={[400, 800]} 
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" 
+                    />
+                  ) : (
+                    <img src={card.image} alt={card.title} class="prob-card__bg" loading="lazy" />
+                  )}
+                  
+                  <div class="prob-card__bg-overlay"></div>
 
-                  <!-- Нижний выезжающий блок с процедурами -->
-                  <div class="prob-card__services-wrap">
-                    <div class="prob-card__services-inner">
-                      <h4 class="prob-card__services-title">Рекомендуемые процедуры</h4>
-                      <ul class="prob-card__services">
-                        {card.services.map((s) => (
-                          <li>
-                            <span class="prob-card__dash">—</span>
-                            <a href={s.href}>{s.title}</a>
-                          </li>
-                        ))}
-                      </ul>
+                  <div class="prob-card__content">
+                    <!-- Верхний блок с описанием и кнопкой -->
+                    <div class="prob-card__info">
+                      <h3 class="prob-card__title">
+                        <a href={`/problemy/${card.slug}/`}>{card.title}</a>
+                      </h3>
+                      <p class="prob-card__desc">{card.description}</p>
+                      <a href={`/problemy/${card.slug}/`} class="prob-card__btn">Подробнее</a>
+                    </div>
+
+                    <!-- Нижний выезжающий блок с процедурами -->
+                    <div class="prob-card__services-wrap">
+                      <div class="prob-card__services-inner">
+                        <h4 class="prob-card__services-title">Рекомендуемые процедуры</h4>
+                        <ul class="prob-card__services">
+                          {card.services.map((s) => (
+                            <li>
+                              <span class="prob-card__dash">—</span>
+                              <a href={s.href}>{s.title}</a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <p class="prob-grid__empty">Скоро добавим проблемы в эту категорию</p>
@@ -94,7 +113,7 @@ const groups = tabs.map((t) => ({
   }
   .prob-grid__tab {
     padding: 10px 24px;
-    border-radius: 100px;
+    border-radius: 1px; /* <-- Квадратные табы */
     border: 1px solid #e5e7eb;
     background: #fff;
     color: #5a6b7a;

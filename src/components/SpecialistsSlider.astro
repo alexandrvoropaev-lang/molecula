@@ -1,5 +1,7 @@
 ---
 import { allDoctors } from '../data/doctors';
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
 
 interface Props {
   title?: string;
@@ -44,21 +46,37 @@ const doctors = allDoctors;
       <div class="spec-slider__slider-wrap">
         <div class="spec-slider__slider swiper">
           <div class="swiper-wrapper">
-            {doctors.map((doc) => (
-              <div class="swiper-slide">
-                <div class="spec-slider__card">
-                  <a href={doc.href} class="spec-slider__img-wrap">
-                <img src={doc.photoSlider || doc.photo} alt={`${doc.firstName} ${doc.lastName}`} />
-                  </a>
-                  <div class="spec-slider__info">
-                    <h3 class="spec-slider__name">
-                      <a href={doc.href}>{doc.firstName}<br/>{doc.lastName}</a>
-                    </h3>
-                    <p class="spec-slider__role">{doc.role.split(',')[0]}</p>
+            {doctors.map((doc) => {
+              // Получаем оптимизированную картинку
+              const docImage = doc.photoSlider || doc.photo;
+              const img = getImage(docImage);
+
+              return (
+                <div class="swiper-slide">
+                  <div class="spec-slider__card">
+                    <a href={doc.href} class="spec-slider__img-wrap">
+                      {img ? (
+                        <Image 
+                          src={img} 
+                          alt={`${doc.firstName} ${doc.lastName}`} 
+                          loading="lazy" 
+                          widths={[300, 600]} 
+                          sizes="(max-width: 768px) 50vw, (max-width: 1024px) 30vw, 25vw" 
+                        />
+                      ) : (
+                        <img src={docImage} alt={`${doc.firstName} ${doc.lastName}`} />
+                      )}
+                    </a>
+                    <div class="spec-slider__info">
+                      <h3 class="spec-slider__name">
+                        <a href={doc.href}>{doc.firstName}<br/>{doc.lastName}</a>
+                      </h3>
+                      <p class="spec-slider__role">{doc.role.split(',')[0]}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>
@@ -171,7 +189,7 @@ const doctors = allDoctors;
     display: block;
     position: relative;
     width: 100%;
-    /* ИЗМЕНЕНО: 142.5% вместо 100% (пропорции твоего фото 456x650) */
+    /* 142.5% (пропорции твоего фото 456x650) */
     padding-bottom: 142.5%; 
     border-radius: 24px;
     overflow: hidden;
@@ -281,15 +299,15 @@ const doctors = allDoctors;
 </style>
 
 <script>
+  import Swiper from 'swiper/bundle';
+
   function initSpecSlider() {
     document.querySelectorAll('.spec-slider__slider').forEach((el) => {
-      if (typeof window.Swiper === 'undefined') return;
-      
       const root = el.closest('.spec-slider');
       const prevBtn = root.querySelector('.spec-slider__arrow--prev');
       const nextBtn = root.querySelector('.spec-slider__arrow--next');
 
-      new window.Swiper(el, {
+      new Swiper(el, {
         slidesPerView: 2.1, 
         spaceBetween: 20,
         grabCursor: true,
@@ -315,9 +333,5 @@ const doctors = allDoctors;
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSpecSlider);
-  } else {
-    initSpecSlider();
-  }
+  document.addEventListener('astro:page-load', initSpecSlider);
 </script>

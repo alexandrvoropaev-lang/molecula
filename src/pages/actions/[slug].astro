@@ -3,6 +3,8 @@ import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
 import OnlineBooking from '../../components/OnlineBooking.astro';
 import { allActions } from '../../data/actions';
+import { Image } from 'astro:assets';
+import { getImage } from '../../utils/getImage';
 
 export function getStaticPaths() {
   return allActions.map((action) => ({
@@ -12,6 +14,9 @@ export function getStaticPaths() {
 }
 
 const { action } = Astro.props;
+
+// Получаем оптимизированные данные картинки акции
+const imgAction = getImage(action.image);
 ---
 
 <Layout
@@ -59,7 +64,16 @@ const { action } = Astro.props;
         
         <!-- Правая колонка с фото -->
         <div class="action-content__image">
-          <img src={action.image} alt={action.h1Title} />
+          {imgAction ? (
+            <Image 
+              src={imgAction} 
+              alt={action.h1Title} 
+              widths={[400, 800]} 
+              sizes="(max-width: 768px) 100vw, 50vw" 
+            />
+          ) : (
+            <img src={action.image} alt={action.h1Title} />
+          )}
         </div>
       </div>
 
@@ -234,7 +248,6 @@ const { action } = Astro.props;
     }
   }
     /* Стили для HTML внутри текста акции */
-  /* Стили для HTML внутри текста акции */
   .action-text {
     font-family: 'Montserrat', sans-serif;
     font-size: 16px;

@@ -1,5 +1,7 @@
 ---
 import { getServicesByDirection } from '../data/services';
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
 
 const directions = [
   { title: 'Аппаратная косметология', slug: 'apparatnaya-cosmetologia', icon: '/images/directions/icon-apparatnaya.jpg' },
@@ -21,19 +23,26 @@ const total = directions.length;
   <!-- Swiper с категориями -->
   <div class="directions__tabs swiper">
     <div class="swiper-wrapper">
-      {directions.map((d, i) => (
-        <button
-          type="button"
-          class="directions__tab swiper-slide"
-          :class={`active === ${i} ? 'directions__tab--active' : ''`}
-          @click={`active = ${i}`}
-        >
-          <span class="directions__tab-icon">
-            <img src={d.icon} alt="" />
-          </span>
-          <span class="directions__tab-text">{d.title}</span>
-        </button>
-      ))}
+      {directions.map((d, i) => {
+        const tabIcon = getImage(d.icon);
+        return (
+          <button
+            type="button"
+            class="directions__tab swiper-slide"
+            :class={`active === ${i} ? 'directions__tab--active' : ''`}
+            @click={`active = ${i}`}
+          >
+            <span class="directions__tab-icon">
+              {tabIcon ? (
+                <Image src={tabIcon} alt="" loading="lazy" widths={[40, 80]} sizes="40px" />
+              ) : (
+                <img src={d.icon} alt="" />
+              )}
+            </span>
+            <span class="directions__tab-text">{d.title}</span>
+          </button>
+        );
+      })}
     </div>
   </div>
 
@@ -49,30 +58,45 @@ const total = directions.length;
     <!-- Сетки карточек по категориям -->
     {directions.map((d, i) => (
       <div x-show={`active === ${i}`} x-cloak class="directions__grid">
-        {getServicesByDirection(d.slug).map((c) => (
-          <a href={c.href} class="directions__card">
-            <span class="directions__card-bg" style={`background-image: url(${c.image});`}></span>
-            <span class="directions__card-overlay"></span>
-            
-            <span class="directions__card-content">
-              {c.hoverText ? (
-                <>
-                  <span class="directions__card-title directions__card-title--default">{c.title}</span>
-                  <span class="directions__card-title directions__card-title--hover">{c.hoverText}</span>
-                </>
-              ) : (
-                <span class="directions__card-title">{c.title}</span>
-              )}
-            </span>
-            <span class="directions__card-dots" aria-hidden="true">
-              <svg width="22" height="6" viewBox="0 0 22 6" fill="currentColor">
-                <circle cx="3" cy="3" r="1.4"/>
-                <circle cx="11" cy="3" r="1.4"/>
-                <circle cx="19" cy="3" r="1.4"/>
-              </svg>
-            </span>
-          </a>
-        ))}
+        {getServicesByDirection(d.slug).map((c) => {
+          const cardImg = getImage(c.image);
+          return (
+            <a href={c.href} class="directions__card">
+              <span class="directions__card-bg">
+                {cardImg ? (
+                  <Image 
+                    src={cardImg} 
+                    alt={c.title} 
+                    loading="lazy" 
+                    widths={[300, 600]} 
+                    sizes="(max-width: 768px) 50vw, 25vw"
+                  />
+                ) : (
+                  <img src={c.image} alt={c.title} loading="lazy" />
+                )}
+              </span>
+              <span class="directions__card-overlay"></span>
+              
+              <span class="directions__card-content">
+                {c.hoverText ? (
+                  <>
+                    <span class="directions__card-title directions__card-title--default">{c.title}</span>
+                    <span class="directions__card-title directions__card-title--hover">{c.hoverText}</span>
+                  </>
+                ) : (
+                  <span class="directions__card-title">{c.title}</span>
+                )}
+              </span>
+              <span class="directions__card-dots" aria-hidden="true">
+                <svg width="22" height="6" viewBox="0 0 22 6" fill="currentColor">
+                  <circle cx="3" cy="3" r="1.4"/>
+                  <circle cx="11" cy="3" r="1.4"/>
+                  <circle cx="19" cy="3" r="1.4"/>
+                </svg>
+              </span>
+            </a>
+          );
+        })}
 
         <!-- Карточка «Подробнее» -->
         <a href={`/uslugi/${d.slug}/`} class="directions__card directions__card--more">
@@ -96,7 +120,7 @@ const total = directions.length;
   .directions {
     padding: 60px 0 70px;
     background: #fff;
-    overflow: hidden; /* ← Вот этого не хватает */
+    overflow: hidden; 
   }
   .directions__container {
     max-width: 1200px;
@@ -176,17 +200,22 @@ const total = directions.length;
     text-decoration: none;
   }
   
+  /* ИЗМЕНЕНО: Убрали background-image, теперь это контейнер для тега img */
   .directions__card-bg {
     position: absolute;
     inset: 0;
-    background-size: cover;
-    background-position: center;
     opacity: 0;
     transition: opacity .35s ease;
     z-index: 0;
   }
+  /* НОВОЕ: Стили для оптимизированной картинки */
+  .directions__card-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
 
-  
   .directions__card-content {
     position: relative;
     z-index: 2;
@@ -313,16 +342,23 @@ const total = directions.length;
       flex-direction: column;
       border-radius: 0;
     }
+    
+    /* ИЗМЕНЕНО: На мобилке делаем относительное позиционирование и скрываем лишнее */
     .directions__card-bg {
       position: relative;
       opacity: 1;
       width: 100%;
       aspect-ratio: 1 / 1;
       border-radius: 16px;
-      background-size: cover;
-      background-position: center;
+      overflow: hidden; /* Чтобы картинка не вылезала за скругления */
       margin-bottom: 12px;
     }
+    .directions__card-bg img {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
     .directions__card-overlay {
       display: none;
     }
@@ -350,12 +386,13 @@ const total = directions.length;
 </style>
 
 <script>
+  import Swiper from 'swiper/bundle';
+
   function initDirections() {
-    if (typeof window.Swiper === 'undefined') return;
     const el = document.querySelector('.directions__tabs');
     if (!el) return;
 
-    new window.Swiper(el, {
+    new Swiper(el, {
       slidesPerView: 'auto',
       spaceBetween: 12,
       grabCursor: true,
@@ -367,9 +404,5 @@ const total = directions.length;
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initDirections);
-  } else {
-    initDirections();
-  }
+  document.addEventListener('astro:page-load', initDirections);
 </script>

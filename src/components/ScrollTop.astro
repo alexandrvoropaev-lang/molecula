@@ -55,27 +55,35 @@
     const btn = document.getElementById('scrollTopBtn');
     if (!btn) return;
 
-    // Показываем/скрываем кнопку при скролле
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 400) {
-        btn.classList.add('is-visible');
-      } else {
-        btn.classList.remove('is-visible');
-      }
-    }, { passive: true });
-
-    // Плавный скролл наверх
+    // Плавный скролл наверх (листенер на самой кнопке — при навигации она свапается, дублей нет)
     btn.addEventListener('click', () => {
       window.scrollTo({
         top: 0,
         behavior: 'smooth'
       });
     });
+
+    // На свежесвапанной странице сразу применяем текущее состояние скролла,
+    // чтобы кнопка не «пропала», если мы уже проскроллены вниз
+    if (window.scrollY > 400) {
+      btn.classList.add('is-visible');
+    }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initScrollTop);
-  } else {
-    initScrollTop();
+  // Листенер на window навешиваем один раз за жизнь страницы.
+  // Кнопку каждый раз ищем заново — она пересоздаётся при навигации.
+  if (!window.__scrollTopBound) {
+    window.__scrollTopBound = true;
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('scrollTopBtn');
+      if (!btn) return;
+      if (window.scrollY > 400) {
+        btn.classList.add('is-visible');
+      } else {
+        btn.classList.remove('is-visible');
+      }
+    }, { passive: true });
   }
+
+  document.addEventListener('astro:page-load', initScrollTop);
 </script>

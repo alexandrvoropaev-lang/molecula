@@ -99,9 +99,5 @@
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initCookieBanner);
-  } else {
-    initCookieBanner();
-  }
+  document.addEventListener('astro:page-load', initCookieBanner);
 </script>

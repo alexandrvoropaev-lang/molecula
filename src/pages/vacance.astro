@@ -3,6 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import OnlineBooking from '../components/OnlineBooking.astro';
 import { vacancies } from '../data/vacancies';
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
 ---
 
 <Layout
@@ -18,25 +20,40 @@ import { vacancies } from '../data/vacancies';
     <div class="vacancies-page__container">
       
       <div class="vacancies-list">
-        {vacancies.map((vac) => (
-          <div class="vacancy-item">
-            <div class="vacancy-item__image">
-              <img src={vac.image} alt={vac.alt} loading="lazy" />
-            </div>
-            
-            <div class="vacancy-item__content">
-              <h2 class="vacancy-item__title">{vac.title}</h2>
-              <p class="vacancy-item__desc">{vac.description}</p>
+        {vacancies.map((vac) => {
+          // Получаем оптимизированные данные картинки
+          const img = getImage(vac.image);
+
+          return (
+            <div class="vacancy-item">
+              <div class="vacancy-item__image">
+                {img ? (
+                  <Image 
+                    src={img} 
+                    alt={vac.alt} 
+                    loading="lazy" 
+                    widths={[320, 640]} 
+                    sizes="(max-width: 768px) 100vw, 320px" 
+                  />
+                ) : (
+                  <img src={vac.image} alt={vac.alt} loading="lazy" />
+                )}
+              </div>
               
-              <p class="vacancy-item__contact">
-                Резюме с фото присылайте на почту <a href="mailto:klinikamolekula@yandex.ru">klinikamolekula@yandex.ru</a>.
-              </p>
-              <p class="vacancy-item__contact">
-                Все подробности по телефону <a href="tel:+74712749800">+7 (4712) 749-800</a>.
-              </p>
+              <div class="vacancy-item__content">
+                <h2 class="vacancy-item__title">{vac.title}</h2>
+                <p class="vacancy-item__desc">{vac.description}</p>
+                
+                <p class="vacancy-item__contact">
+                  Резюме с фото присылайте на почту <a href="mailto:klinikamolekula@yandex.ru">klinikamolekula@yandex.ru</a>.
+                </p>
+                <p class="vacancy-item__contact">
+                  Все подробности по телефону <a href="tel:+74712749800">+7 (4712) 749-800</a>.
+                </p>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
     </div>

@@ -372,7 +372,7 @@ const relatedServices = allServices.filter((s) => s.diseases?.includes(disease.s
     const el = document.querySelector('.disease-causes__slider');
     if (!el || typeof window.Swiper === 'undefined') return;
 
-    // Если слայдов меньше 2, слайдер не нужен
+    // Если слайдов меньше 2, слайдер не нужен
     const slidesCount = el.querySelectorAll('.swiper-slide').length;
     if (slidesCount < 2) return;
 
@@ -405,9 +405,5 @@ const relatedServices = allServices.filter((s) => s.diseases?.includes(disease.s
     initDiseaseFaq();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAll);
-  } else {
-    initAll();
-  }
+  document.addEventListener('astro:page-load', initAll);
 </script>

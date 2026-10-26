@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
+
 interface Post {
   title: string;
   excerpt: string;
@@ -38,24 +41,39 @@ const { posts, categories = [] } = Astro.props;
   )}
 
   <div class="bgrid__grid" data-bgrid-grid>
-    {posts.map((p) => (
-      <article class="bgrid__card" data-category={p.category}>
-        <div class="bgrid__card-image">
-          <img src={p.image} alt={p.title} loading="lazy" />
-          <div class="bgrid__date">{p.date}</div>
-        </div>
-        <div class="bgrid__card-body">
-          <h3 class="bgrid__card-title">{p.title}</h3>
-          <p class="bgrid__card-excerpt">{p.excerpt}</p>
-          <a href={p.href} class="bgrid__card-link">
-            {p.linkText || 'Читать дальше'}
-            <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M1 6h15M12 1l5 5-5 5"/>
-            </svg>
-          </a>
-        </div>
-      </article>
-    ))}
+    {posts.map((p) => {
+      // Получаем оптимизированные данные картинки
+      const img = getImage(p.image);
+
+      return (
+        <article class="bgrid__card" data-category={p.category}>
+          <div class="bgrid__card-image">
+            {img ? (
+              <Image 
+                src={img} 
+                alt={p.title} 
+                loading="lazy" 
+                widths={[400, 800]} 
+                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              />
+            ) : (
+              <img src={p.image} alt={p.title} loading="lazy" />
+            )}
+            <div class="bgrid__date">{p.date}</div>
+          </div>
+          <div class="bgrid__card-body">
+            <h3 class="bgrid__card-title">{p.title}</h3>
+            <p class="bgrid__card-excerpt">{p.excerpt}</p>
+            <a href={p.href} class="bgrid__card-link">
+              {p.linkText || 'Читать дальше'}
+              <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M1 6h15M12 1l5 5-5 5"/>
+              </svg>
+            </a>
+          </div>
+        </article>
+      );
+    })}
   </div>
 
   <div class="bgrid__empty" data-bgrid-empty hidden>
@@ -73,7 +91,7 @@ const { posts, categories = [] } = Astro.props;
   }
   .bgrid__tab {
     padding: 10px 22px;
-    border-radius: 100px;
+    border-radius: 1px; 
     border: 1px solid #e5e7eb;
     background: #fff;
     color: #5a6b7a;
@@ -189,8 +207,8 @@ const { posts, categories = [] } = Astro.props;
     gap: 10px;
     padding: 11px 22px;
     border-radius: 100px;
-background: #d9be88; /* <-- ИЗМЕНЕНО */
-    color: #333;         /* <-- ИЗМЕНЕНО */
+    background: #d9be88; 
+    color: #333;         
     font-family: 'Montserrat', sans-serif;
     font-size: 13px;
     font-weight: 500;
@@ -257,12 +275,9 @@ background: #d9be88; /* <-- ИЗМЕНЕНО */
 
       if (!tabs.length) return;
 
-      // Функция для применения фильтра (вынесена отдельно)
       const applyFilter = (filter, activeTab) => {
-        // Подсвечиваем нужный таб
         tabs.forEach((t) => t.classList.toggle('is-active', t === activeTab));
 
-        // Показываем/скрываем карточки
         let visibleCount = 0;
         cards.forEach((card) => {
           const show = filter === 'all' || card.dataset.category === filter;
@@ -270,21 +285,17 @@ background: #d9be88; /* <-- ИЗМЕНЕНО */
           if (show) visibleCount++;
         });
 
-        // Показываем заглушку, если ничего не найдено
         if (emptyEl) emptyEl.hidden = visibleCount > 0;
       };
 
-      // Обработчик кликов по табам
       tabs.forEach((tab) => {
         tab.addEventListener('click', () => {
           applyFilter(tab.dataset.filter, tab);
         });
       });
 
-      // НОВОЕ: Проверяем хэш в URL при загрузке страницы (например, /blog/#massage)
       const hash = window.location.hash.replace('#', '');
       if (hash) {
-        // Ищем кнопку, у которой data-filter совпадает с хэшем
         const targetTab = Array.from(tabs).find(t => t.dataset.filter === hash);
         if (targetTab) {
           applyFilter(hash, targetTab);
@@ -293,9 +304,5 @@ background: #d9be88; /* <-- ИЗМЕНЕНО */
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initBlogGrid);
-  } else {
-    initBlogGrid();
-  }
+  document.addEventListener('astro:page-load', initBlogGrid);
 </script>

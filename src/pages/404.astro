@@ -1,5 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
+
+// Получаем оптимизированную картинку для фона
+const bgImg = getImage('/images/page-hero/404.jpg');
 ---
 
 <Layout
@@ -7,7 +12,20 @@ import Layout from '../layouts/Layout.astro';
   description="Страница не найдена. Вернитесь на главную или воспользуйтесь меню."
 >
   <section class="page404">
-    <div class="page404__bg"></div>
+    <div class="page404__bg">
+      {bgImg ? (
+        <Image 
+          src={bgImg} 
+          alt="" 
+          widths={[800, 1600]} 
+          sizes="100vw" 
+          loading="eager" 
+          class="page404__bg-img" 
+        />
+      ) : (
+        <img src="/images/page-hero/404.jpg" alt="" class="page404__bg-img" />
+      )}
+    </div>
 
     <div class="page404__container">
       <div class="page404__inner">
@@ -37,12 +55,20 @@ import Layout from '../layouts/Layout.astro';
   .page404__bg {
     position: absolute;
     inset: 0;
-    background-image: url('/images/page-hero/404.jpg');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
     z-index: 0;
+    overflow: hidden;
+    /* Убрали background-image и связанные с ним свойства */
   }
+  
+  /* НОВЫЙ КЛАСС: Стили для оптимизированной картинки */
+  .page404__bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
   /* Если картинки нет — покажется этот градиент */
   .page404__bg::after {
     content: '';

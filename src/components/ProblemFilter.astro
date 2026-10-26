@@ -1,6 +1,8 @@
 ---
 import { problems } from '../data/problems';
 import { allServices } from '../data/services';
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
 ---
 
 <section class="pfilter" data-pfilter>
@@ -33,34 +35,49 @@ import { allServices } from '../data/services';
       <h2 class="pfilter__main-title">Подобранные услуги</h2>
       
       <div class="pfilter__grid" data-filter-grid>
-        {allServices.map(s => (
-          <a href={s.href} class="service-card" data-service-card data-problems={s.problems.join(' ')} style="display: none;">
-            
-            <!-- Картинка и затемнение -->
-            <span class="service-card__media">
-              <img src={s.image} alt={s.title} loading="lazy" />
-            </span>
-            <span class="service-card__overlay"></span>
+        {allServices.map(s => {
+          // Получаем оптимизированные данные картинки
+          const img = getImage(s.image);
 
-            <span class="service-card__content">
-              {s.hoverText ? (
-                <>
-                  <span class="service-card__title service-card__title--default">{s.title}</span>
-                  <span class="service-card__title service-card__title--hover">{s.hoverText}</span>
-                </>
-              ) : (
-                <span class="service-card__title">{s.title}</span>
-              )}
-            </span>
-            <span class="service-card__dots" aria-hidden="true">
-              <svg width="22" height="6" viewBox="0 0 22 6" fill="currentColor">
-                <circle cx="3" cy="3" r="1.4"/>
-                <circle cx="11" cy="3" r="1.4"/>
-                <circle cx="19" cy="3" r="1.4"/>
-              </svg>
-            </span>
-          </a>
-        ))}
+          return (
+            <a href={s.href} class="service-card" data-service-card data-problems={s.problems.join(' ')} style="display: none;">
+              
+              <!-- Картинка и затемнение -->
+              <span class="service-card__media">
+                {img ? (
+                  <Image 
+                    src={img} 
+                    alt={s.title} 
+                    loading="lazy" 
+                    widths={[300, 600]} 
+                    sizes="(max-width: 992px) 50vw, 33vw" 
+                  />
+                ) : (
+                  <img src={s.image} alt={s.title} loading="lazy" />
+                )}
+              </span>
+              <span class="service-card__overlay"></span>
+
+              <span class="service-card__content">
+                {s.hoverText ? (
+                  <>
+                    <span class="service-card__title service-card__title--default">{s.title}</span>
+                    <span class="service-card__title service-card__title--hover">{s.hoverText}</span>
+                  </>
+                ) : (
+                  <span class="service-card__title">{s.title}</span>
+                )}
+              </span>
+              <span class="service-card__dots" aria-hidden="true">
+                <svg width="22" height="6" viewBox="0 0 22 6" fill="currentColor">
+                  <circle cx="3" cy="3" r="1.4"/>
+                  <circle cx="11" cy="3" r="1.4"/>
+                  <circle cx="19" cy="3" r="1.4"/>
+                </svg>
+              </span>
+            </a>
+          );
+        })}
       </div>
       
       <div class="pfilter__empty" data-filter-empty style="display: block;">
@@ -432,9 +449,5 @@ import { allServices } from '../data/services';
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initProblemFilter);
-  } else {
-    initProblemFilter();
-  }
+  document.addEventListener('astro:page-load', initProblemFilter);
 </script>

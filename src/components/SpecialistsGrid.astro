@@ -1,5 +1,7 @@
 ---
 import type { Doctor } from '../data/doctors';
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
 
 interface Props {
   doctors: Doctor[];
@@ -9,6 +11,9 @@ const { doctors } = Astro.props;
 
 const featured = doctors.find((d) => d.featured);
 const regular = doctors.filter((d) => !d.featured);
+
+// Получаем оптимизированную картинку для главного врача
+const featuredImg = featured ? getImage(featured.photoGrid || featured.photo) : null;
 ---
 
 <section class="spec-grid">
@@ -18,7 +23,16 @@ const regular = doctors.filter((d) => !d.featured);
     {featured && (
       <div class="spec-grid__featured">
         <div class="spec-grid__featured-image">
-        <img src={featured.photoGrid || featured.photo} alt={`${featured.firstName} ${featured.lastName}`} />
+          {featuredImg ? (
+            <Image 
+              src={featuredImg} 
+              alt={`${featured.firstName} ${featured.lastName}`} 
+              widths={[400, 800]} 
+              sizes="(max-width: 768px) 100vw, 400px" 
+            />
+          ) : (
+            <img src={featured.photoGrid || featured.photo} alt={`${featured.firstName} ${featured.lastName}`} />
+          )}
         </div>
         <div class="spec-grid__featured-content">
           <div class="spec-grid__role">{featured.role}</div>
@@ -39,22 +53,37 @@ const regular = doctors.filter((d) => !d.featured);
 
     <!-- ================= СЕТКА ВРАЧЕЙ ================= -->
     <div class="spec-grid__list">
-      {regular.map((doc) => (
-        <div class="spec-card">
-          <div class="spec-card__image">
-           <img src={doc.photoGrid || doc.photo} alt={`${doc.firstName} ${doc.lastName}`} loading="lazy" />
+      {regular.map((doc) => {
+        // Получаем оптимизированную картинку для каждого врача в цикле
+        const docImg = getImage(doc.photoGrid || doc.photo);
+
+        return (
+          <div class="spec-card">
+            <div class="spec-card__image">
+              {docImg ? (
+                <Image 
+                  src={docImg} 
+                  alt={`${doc.firstName} ${doc.lastName}`} 
+                  loading="lazy" 
+                  widths={[300, 600]} 
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" 
+                />
+              ) : (
+                <img src={doc.photoGrid || doc.photo} alt={`${doc.firstName} ${doc.lastName}`} loading="lazy" />
+              )}
+            </div>
+            <div class="spec-card__body">
+              <div class="spec-card__role">{doc.role}</div>
+              <h3 class="spec-card__name">{doc.firstName}<br/>{doc.lastName}</h3>
+              <div class="spec-card__schedule">{doc.schedule}</div>
+              <a href={doc.href} class="spec-card__link">
+                Подробнее
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+              </a>
+            </div>
           </div>
-          <div class="spec-card__body">
-            <div class="spec-card__role">{doc.role}</div>
-            <h3 class="spec-card__name">{doc.firstName}<br/>{doc.lastName}</h3>
-            <div class="spec-card__schedule">{doc.schedule}</div>
-            <a href={doc.href} class="spec-card__link">
-              Подробнее
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
-            </a>
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
 
   </div>

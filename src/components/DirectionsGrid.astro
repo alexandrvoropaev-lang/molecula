@@ -1,49 +1,66 @@
 ---
 import { directionsList } from '../data/directions';
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
 ---
 
 <section class="dir-grid">
   <div class="dir-grid__container">
     <div class="dir-grid__list">
-      {directionsList.map((dir) => (
-        <article class="dir-card group">
-          
-          <img src={dir.image} alt={dir.title} class="dir-card__bg" loading="lazy" />
-          
-          <!-- Затемнение для читаемости текста по умолчанию -->
-          <div class="dir-card__bg-overlay"></div>
+      {directionsList.map((dir) => {
+        const img = getImage(dir.image);
 
-          <!-- Контентная часть -->
-          <div class="dir-card__content">
+        return (
+          <article class="dir-card group">
             
-            <!-- Верхний блок (инфо) -->
-            <div class="dir-card__info">
-              <h2 class="dir-card__title">
-                <a href={`/uslugi/${dir.slug}/`}>{dir.title}</a>
-              </h2>
-              <p class="dir-card__desc">{dir.description}</p>
+            {img ? (
+              <Image 
+                src={img} 
+                alt={dir.title} 
+                class="dir-card__bg" 
+                loading="lazy" 
+                widths={[400, 800]} 
+                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              />
+            ) : (
+              <img src={dir.image} alt={dir.title} class="dir-card__bg" loading="lazy" />
+            )}
+            
+            <!-- Затемнение для читаемости текста по умолчанию -->
+            <div class="dir-card__bg-overlay"></div>
+
+            <!-- Контентная часть -->
+            <div class="dir-card__content">
               
-              <a href={`/uslugi/${dir.slug}/`} class="dir-card__btn">Подробнее</a>
-            </div>
+              <!-- Верхний блок (инфо) -->
+              <div class="dir-card__info">
+                <h2 class="dir-card__title">
+                  <a href={`/uslugi/${dir.slug}/`}>{dir.title}</a>
+                </h2>
+                <p class="dir-card__desc">{dir.description}</p>
+                
+                <a href={`/uslugi/${dir.slug}/`} class="dir-card__btn">Подробнее</a>
+              </div>
 
-            <!-- Список услуг (скрыт на десктопе, открывается при наведении) -->
-            <div class="dir-card__services-wrap">
-              <ul class="dir-card__services">
-                {dir.services.map((s) => (
-                  <li>
-                    <span class="dir-card__dash">—</span>
-                    <a href={s.href}>{s.title}</a>
-                  </li>
-                ))}
-              </ul>
-              <a href={`/uslugi/${dir.slug}/`} class="dir-card__more">
-                Больше услуг направления (ещё {dir.moreCount})
-              </a>
-            </div>
+              <!-- Список услуг (скрыт на десктопе, открывается при наведении) -->
+              <div class="dir-card__services-wrap">
+                <ul class="dir-card__services">
+                  {dir.services.map((s) => (
+                    <li>
+                      <span class="dir-card__dash">—</span>
+                      <a href={s.href}>{s.title}</a>
+                    </li>
+                  ))}
+                </ul>
+                <a href={`/uslugi/${dir.slug}/`} class="dir-card__more">
+                  Больше услуг направления (ещё {dir.moreCount})
+                </a>
+              </div>
 
-          </div>
-        </article>
-      ))}
+            </div>
+          </article>
+        );
+      })}
     </div>
   </div>
 </section>

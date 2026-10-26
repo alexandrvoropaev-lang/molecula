@@ -700,9 +700,5 @@ const sectionsConfig = [
     initProcessAccordions();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAll);
-  } else {
-    initAll();
-  }
+  document.addEventListener('astro:page-load', initAll);
 </script>

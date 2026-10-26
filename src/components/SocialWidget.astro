@@ -173,7 +173,6 @@
   .social-widget.is-open .social-widget__wave-blue { display: none; }
 
   /* ================= МОБИЛЬНЫЙ ================= */
-  /* ================= МОБИЛЬНЫЙ ================= */
   @media (max-width: 1000px) {
     .social-widget {
       display: none !important;
@@ -182,124 +181,123 @@
 </style>
 
 <script>
-  (function () {
-    const SCROLL_THRESHOLD = 300;
-    let widgetShown = false;
+  // Модульные переменные: живут на уровне модуля скрипта (выполняется один раз)
+  let widget = null;
+  let mainBtn = null;
+  let widgetShown = false;
+  let mobileActive = false;
+  let savedHref = null;
 
-    function isMobileMode() {
-      return window.matchMedia('(max-width: 768px)').matches;
+  function isMobileMode() {
+    return window.matchMedia('(max-width: 768px)').matches;
+  }
+
+  function checkScrollAndShow() {
+    if (widgetShown || !widget) return;
+    if (window.scrollY >= 300) {
+      widget.classList.remove('is-hidden');
+      widgetShown = true;
     }
+  }
 
-    let mobileActive = false;
-    let savedHref = null;
-    let widget = null;
-    let mainBtn = null;
+  function closeMenu() {
+    if (!widget) return;
+    widget.classList.remove('is-open');
+    if (mainBtn && savedHref) mainBtn.setAttribute('href', savedHref);
+  }
+  function openMenu() {
+    if (!widget || !mainBtn) return;
+    savedHref = mainBtn.getAttribute('href');
+    mainBtn.setAttribute('href', 'javascript:void(0)');
+    widget.classList.add('is-open');
+  }
 
-    function checkScrollAndShow() {
-      if (widgetShown || !widget) return;
-      if (window.scrollY >= SCROLL_THRESHOLD) {
-        widget.classList.remove('is-hidden');
-        widgetShown = true;
-        window.removeEventListener('scroll', scrollHandler);
-        window.removeEventListener('resize', resizeHandler);
-      }
+  function onMainClick(e) {
+    if (!widget) return;
+    const isOpen = widget.classList.contains('is-open');
+    if (!isOpen) {
+      e.preventDefault();
+      openMenu();
+    } else {
+      if (savedHref && savedHref.startsWith('tel:')) window.location.href = savedHref;
+      closeMenu();
     }
+  }
+  function onOutsideClick(e) {
+    if (widget && !widget.contains(e.target)) closeMenu();
+  }
+  function onOtherClick() {
+    setTimeout(closeMenu, 100);
+  }
+
+  function enableMobile() {
+    if (!widget || !mainBtn) return;
+    mainBtn.addEventListener('click', onMainClick, { capture: true });
+    document.addEventListener('click', onOutsideClick);
+    widget.querySelectorAll('.social-widget__others .social-widget__btn').forEach((btn) => {
+      btn.addEventListener('click', onOtherClick);
+    });
+    mobileActive = true;
+  }
+
+  function disableMobile() {
+    if (!mobileActive) return;
+    if (mainBtn) mainBtn.removeEventListener('click', onMainClick, { capture: true });
+    document.removeEventListener('click', onOutsideClick);
+    if (widget) {
+      widget.querySelectorAll('.social-widget__others .social-widget__btn').forEach((btn) => {
+        btn.removeEventListener('click', onOtherClick);
+      });
+    }
+    closeMenu();
+    mobileActive = false;
+  }
+
+  function initMobileMode() {
+    if (isMobileMode()) {
+      if (!mobileActive) enableMobile();
+    } else if (mobileActive) {
+      disableMobile();
+    }
+  }
+
+  function init() {
+    // При навигации старый widget удалён → берём новый
+    widget = document.getElementById('socialWidget');
+    if (!widget) return;
+
+    // Сбрасываем состояние — на новой странице скролл может быть в начале
+    widgetShown = false;
+    mobileActive = false;
+    savedHref = null;
+    mainBtn = widget.querySelector('.social-widget__btn--phone');
+
+    widget.classList.add('is-hidden');
+    checkScrollAndShow();
+
+    initMobileMode();
+  }
+
+  // Глобальные scroll/resize/document-click навешиваем ОДИН РАЗ за жизнь страницы,
+  // иначе на каждой навигации добавлялись бы новые листенеры (window не пересоздаётся).
+  if (!window.__socialWidgetBound) {
+    window.__socialWidgetBound = true;
 
     let scrollTimer = null;
-    function scrollHandler() {
+    window.addEventListener('scroll', () => {
       if (scrollTimer) clearTimeout(scrollTimer);
       scrollTimer = setTimeout(checkScrollAndShow, 100);
-    }
+    }, { passive: true });
 
     let resizeTimer = null;
-    function resizeHandler() {
+    window.addEventListener('resize', () => {
       if (resizeTimer) clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => { if (!widgetShown) checkScrollAndShow(); }, 200);
-    }
+      resizeTimer = setTimeout(() => {
+        if (!widgetShown) checkScrollAndShow();
+        initMobileMode();
+      }, 200);
+    });
+  }
 
-    function closeMenu() {
-      if (!widget) return;
-      widget.classList.remove('is-open');
-      if (mainBtn && savedHref) mainBtn.setAttribute('href', savedHref);
-    }
-    function openMenu() {
-      if (!widget || !mainBtn) return;
-      savedHref = mainBtn.getAttribute('href');
-      mainBtn.setAttribute('href', 'javascript:void(0)');
-      widget.classList.add('is-open');
-    }
-
-    function onMainClick(e) {
-      if (!widget) return;
-      const isOpen = widget.classList.contains('is-open');
-      if (!isOpen) {
-        e.preventDefault();
-        openMenu();
-      } else {
-        if (savedHref && savedHref.startsWith('tel:')) window.location.href = savedHref;
-        closeMenu();
-      }
-    }
-
-    function onOutsideClick(e) {
-      if (widget && !widget.contains(e.target)) closeMenu();
-    }
-
-    function onOtherClick() {
-      setTimeout(closeMenu, 100);
-    }
-
-    function enableMobile() {
-      if (!widget) return;
-      mainBtn = widget.querySelector('.social-widget__btn--phone');
-      if (!mainBtn) return;
-      mainBtn.addEventListener('click', onMainClick, { capture: true });
-      document.addEventListener('click', onOutsideClick);
-      widget.querySelectorAll('.social-widget__others .social-widget__btn').forEach((btn) => {
-        btn.addEventListener('click', onOtherClick);
-      });
-      mobileActive = true;
-    }
-
-    function disableMobile() {
-      if (!mobileActive) return;
-      if (mainBtn) mainBtn.removeEventListener('click', onMainClick, { capture: true });
-      document.removeEventListener('click', onOutsideClick);
-      if (widget) {
-        widget.querySelectorAll('.social-widget__others .social-widget__btn').forEach((btn) => {
-          btn.removeEventListener('click', onOtherClick);
-        });
-      }
-      closeMenu();
-      mobileActive = false;
-    }
-
-    function initMobileMode() {
-      if (isMobileMode()) {
-        if (!mobileActive) enableMobile();
-      } else if (mobileActive) {
-        disableMobile();
-      }
-    }
-
-    function init() {
-      widget = document.getElementById('socialWidget');
-      if (!widget) return;
-
-      if (!widgetShown) widget.classList.add('is-hidden');
-      checkScrollAndShow();
-
-      window.addEventListener('scroll', scrollHandler);
-      window.addEventListener('resize', resizeHandler);
-
-      initMobileMode();
-      window.addEventListener('resize', initMobileMode);
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init);
-    } else {
-      init();
-    }
-  })();
+  document.addEventListener('astro:page-load', init);
 </script>

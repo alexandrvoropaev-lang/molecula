@@ -72,7 +72,14 @@ const { endDate, endDateText } = Astro.props;
 </style>
 
 <script>
+  // Храним таймеры, чтобы очищать их при повторном срабатывании (при переходах)
+  let countdownIntervals = [];
+
   function initCountdowns() {
+    // Очищаем старые интервалы перед новой инициализацией
+    countdownIntervals.forEach(clearInterval);
+    countdownIntervals = [];
+
     document.querySelectorAll('[data-countdown]').forEach((el) => {
       const endDateStr = el.getAttribute('data-countdown');
       if (!endDateStr) return;
@@ -107,13 +114,10 @@ const { endDate, endDateText } = Astro.props;
 
       // Запускаем сразу и обновляем каждую минуту
       updateTimer();
-      setInterval(updateTimer, 60000);
+      const intervalId = setInterval(updateTimer, 60000);
+      countdownIntervals.push(intervalId);
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initCountdowns);
-  } else {
-    initCountdowns();
-  }
+  document.addEventListener('astro:page-load', initCountdowns);
 </script>

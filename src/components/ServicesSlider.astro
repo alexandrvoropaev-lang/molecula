@@ -1,5 +1,7 @@
 ---
 import type { ServiceItem } from '../data/services';
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
 
 interface Props {
   title?: string;
@@ -46,19 +48,34 @@ const {
       <div class="serv-slider__slider-wrap">
         <div class="serv-slider__slider swiper">
           <div class="swiper-wrapper">
-            {services.map((s) => (
-              <div class="swiper-slide">
-                <a href={s.href} class="s-card">
-                  <div class="s-card__image">
-                    <img src={s.image} alt={s.title} loading="lazy" />
-                  </div>
-                  <div class="s-card__body">
-                    <h3 class="s-card__title">{s.title}</h3>
-                    {s.hoverText && <p class="s-card__desc">{s.hoverText}</p>}
-                  </div>
-                </a>
-              </div>
-            ))}
+            {services.map((s) => {
+              // Получаем оптимизированные данные картинки
+              const img = getImage(s.image);
+
+              return (
+                <div class="swiper-slide">
+                  <a href={s.href} class="s-card">
+                    <div class="s-card__image">
+                      {img ? (
+                        <Image 
+                          src={img} 
+                          alt={s.title} 
+                          loading="lazy" 
+                          widths={[400, 800]} 
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" 
+                        />
+                      ) : (
+                        <img src={s.image} alt={s.title} loading="lazy" />
+                      )}
+                    </div>
+                    <div class="s-card__body">
+                      <h3 class="s-card__title">{s.title}</h3>
+                      {s.hoverText && <p class="s-card__desc">{s.hoverText}</p>}
+                    </div>
+                  </a>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -265,15 +282,15 @@ const {
 </style>
 
 <script>
+  import Swiper from 'swiper/bundle';
+
   function initServSlider() {
     document.querySelectorAll('.serv-slider__slider').forEach((el) => {
-      if (typeof window.Swiper === 'undefined') return;
-      
       const root = el.closest('.serv-slider');
       const prevBtn = root.querySelector('.serv-slider__arrow--prev');
       const nextBtn = root.querySelector('.serv-slider__arrow--next');
 
-      new window.Swiper(el, {
+      new Swiper(el, {
         slidesPerView: 1.1, 
         spaceBetween: 20,
         grabCursor: true,
@@ -289,9 +306,5 @@ const {
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initServSlider);
-  } else {
-    initServSlider();
-  }
+  document.addEventListener('astro:page-load', initServSlider);
 </script>

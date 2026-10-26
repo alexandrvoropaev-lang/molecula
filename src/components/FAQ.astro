@@ -241,6 +241,15 @@ const faqSchema = items.length > 0 ? {
 </style>
 
 <script>
+  function handleFaqResize() {
+    document.querySelectorAll('.faq__item').forEach((item) => {
+      if (item.classList.contains('is-active')) {
+        const answer = item.querySelector('.faq__answer');
+        if (answer) answer.style.maxHeight = answer.scrollHeight + 'px';
+      }
+    });
+  }
+
   function initFAQ() {
     const root = document.querySelector('[data-faq]');
     if (!root) return;
@@ -268,23 +277,10 @@ const faqSchema = items.length > 0 ? {
       });
     });
 
-    // Пересчёт при ресайзе
-    window.addEventListener('resize', () => {
-      items.forEach((item) => {
-        if (item.classList.contains('is-active')) {
-          const answer = item.querySelector('.faq__answer');
-          answer.style.maxHeight = answer.scrollHeight + 'px';
-        }
-      });
-    });
-
-    // Открываем первый по умолчанию (если хочешь)
-    // if (items[0]) items[0].querySelector('.faq__question').click();
+    // Защита от дублирования слушателя при переходах
+    window.removeEventListener('resize', handleFaqResize);
+    window.addEventListener('resize', handleFaqResize);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initFAQ);
-  } else {
-    initFAQ();
-  }
+  document.addEventListener('astro:page-load', initFAQ);
 </script>

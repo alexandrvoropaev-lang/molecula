@@ -124,21 +124,50 @@ const { items } = Astro.props;
       if (active) active.link.classList.add('is-active');
     }
 
-    function onScroll() {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    // Вызываем здесь, чтобы сразу подсветить нужный пункт на свежей странице
     update();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initServiceNavHighlight);
-  } else {
-    initServiceNavHighlight();
+  // Scroll/resize вешаем на window один раз за жизнь страницы — иначе при каждом
+  // переходе добавлялся бы новый листенер (window при навигации не пересоздаётся).
+  if (!window.__serviceNavBound) {
+    window.__serviceNavBound = true;
+
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const active = document.querySelector('.service-nav__link.is-active');
+        // лёгкий триггер: пересчитываем позицию через initServiceNavHighlight
+        // (targets и navLinks ищутся заново — они пересоздаются при навигации)
+        const navLinks = Array.from(document.querySelectorAll('.service-nav__link'));
+        if (!navLinks.length) return;
+        const targets = navLinks
+          .map(link => ({ link, el: document.getElementById(link.getAttribute('href').slice(1)) }))
+          .filter(t => t.el);
+        if (!targets.length) return;
+
+        const OFFSET = 160;
+        let activeT = null;
+        let bestAbove = null;
+        let bestBelow = null;
+        for (const t of targets) {
+          const rect = t.el.getBoundingClientRect();
+          if (rect.top <= OFFSET && rect.bottom > OFFSET) { activeT = t; break; }
+          if (rect.top <= OFFSET) bestAbove = t;
+          else if (!bestBelow) bestBelow = t;
+        }
+        if (!activeT) activeT = bestAbove || bestBelow;
+        navLinks.forEach(l => l.classList.remove('is-active'));
+        if (activeT) activeT.link.classList.add('is-active');
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
   }
+
+  document.addEventListener('astro:page-load', initServiceNavHighlight);
 </script>

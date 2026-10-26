@@ -1,6 +1,7 @@
 ---
 import { siteConfig } from '../data/site';
 import { services, menu } from '../data/menu';
+
 const { phone, phoneHref, address, hours } = siteConfig;
 ---
 
@@ -195,6 +196,7 @@ const { phone, phoneHref, address, hours } = siteConfig;
           {menu.slice(1).map((item) => (
             <a
               href={item.href}
+              data-astro-reload={item.href === '/reviews/' ? true : undefined}
               class="w-full flex items-center justify-between py-4 border-b border-gray-100 text-[#2c3e50] text-[15px] uppercase tracking-[0.05em] hover:text-[#a0b9e4] transition"
             >
               <span>{item.title}</span>
@@ -260,6 +262,7 @@ const { phone, phoneHref, address, hours } = siteConfig;
           {menu[0].submenu.map((sub) => (
             <a
               href={sub.href}
+              data-astro-reload={sub.href === '/reviews/' ? true : undefined}
               class="block py-4 border-b border-gray-100 text-[#2c3e50] text-[15px] font-medium hover:text-[#a0b9e4] transition"
             >
               {sub.title}
@@ -310,7 +313,7 @@ const { phone, phoneHref, address, hours } = siteConfig;
                 <div class="absolute left-0 top-full pt-3 hidden group-hover:block z-40">
                   <div class="bg-white shadow-lg rounded border border-gray-100 py-2 min-w-[240px]">
                     {item.submenu.map((sub) => (
-                      <a href={sub.href} class="block px-5 py-2.5 text-[14px] font-medium text-[#2c3e50] hover:bg-[#f6f8fb] hover:text-[#a0b9e4] transition whitespace-nowrap">
+                      <a href={sub.href} data-astro-reload={sub.href === '/reviews/' ? true : undefined} class="block px-5 py-2.5 text-[14px] font-medium text-[#2c3e50] hover:bg-[#f6f8fb] hover:text-[#a0b9e4] transition whitespace-nowrap">
                         {sub.title}
                       </a>
                     ))}
@@ -318,7 +321,7 @@ const { phone, phoneHref, address, hours } = siteConfig;
                 </div>
               </div>
             ) : (
-              <a href={item.href} class="px-2.5 py-2 text-[15px] font-medium text-[#2c3e50] hover:text-[#a0b9e4] transition whitespace-nowrap shrink-0">
+              <a href={item.href} data-astro-reload={item.href === '/reviews/' ? true : undefined} class="px-2.5 py-2 text-[15px] font-medium text-[#2c3e50] hover:text-[#a0b9e4] transition whitespace-nowrap shrink-0">
                 {item.title}
               </a>
             )
@@ -522,32 +525,33 @@ const { phone, phoneHref, address, hours } = siteConfig;
 </style>
 
 <script>
-  // Открытие модалки Pagefind
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('#my-custom-search-btn');
-    if (!btn) return;
-
-    const modal = document.querySelector('pagefind-modal');
+  // Открытие модалки Pagefind (добавляем слушатель только один раз)
+  if (!window.__pagefindListenerAdded) {
+    window.__pagefindListenerAdded = true;
     
-    // Выведем в консоль, что мы нашли (для отладки)
-    console.log('Найдена модалка:', modal);
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('#my-custom-search-btn');
+      if (!btn) return;
 
-    if (modal) {
-      // Пробуем разные методы открытия
-      if (typeof modal.open === 'function') {
-        modal.open();
-      } else if (typeof modal.showModal === 'function') {
-        modal.showModal();
-      } else if (typeof modal.show === 'function') {
-        modal.show();
+      const modal = document.querySelector('pagefind-modal');
+      
+      console.log('Найдена модалка:', modal);
+
+      if (modal) {
+        if (typeof modal.open === 'function') {
+          modal.open();
+        } else if (typeof modal.showModal === 'function') {
+          modal.showModal();
+        } else if (typeof modal.show === 'function') {
+          modal.show();
+        } else {
+          const dialog = modal.querySelector('dialog');
+          if (dialog) dialog.showModal();
+          else modal.setAttribute('open', '');
+        }
       } else {
-        // Если методов нет, пробуем найти внутри диалог и открыть его
-        const dialog = modal.querySelector('dialog');
-        if (dialog) dialog.showModal();
-        else modal.setAttribute('open', '');
+        console.error('pagefind-modal не найден в DOM!');
       }
-    } else {
-      console.error('pagefind-modal не найден в DOM!');
-    }
-  });
+    });
+  }
 </script>

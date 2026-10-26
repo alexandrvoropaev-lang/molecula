@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
+
 interface CaseItem {
   before: string;
   after: string;
@@ -23,46 +26,73 @@ const { title = 'До и после', cases } = Astro.props;
 
     <div class="ba__slider swiper">
       <div class="swiper-wrapper">
-        {cases.map((c) => (
-          <div class="swiper-slide ba__slide">
-            <article class="ba__card">
-              <!-- Фото До/После -->
-              <div class="ba__images">
-                <img src={c.before} alt="До" loading="lazy" />
-                <img src={c.after} alt="После" loading="lazy" />
-              </div>
+        {cases.map((c) => {
+          // Получаем оптимизированные данные для картинок
+          const imgBefore = getImage(c.before);
+          const imgAfter = getImage(c.after);
 
-              <!-- Информация -->
-              <div class="ba__info">
-                <div class="ba__desc">{c.description}</div>
-                
-                <div class="ba__meta-row">
-                  <span class="ba__meta-label">Оказываемая услуга</span> 
-                  <span class="ba__meta-sep">–</span>
-                  <span class="ba__meta-links">
-                    {c.services.map((s, i) => (
-                      <span>
-                        <a href={s.href}>{s.title}</a>{i !== c.services.length - 1 ? ', ' : ''}
-                      </span>
-                    ))}
-                  </span>
+          return (
+            <div class="swiper-slide ba__slide">
+              <article class="ba__card">
+                <!-- Фото До/После -->
+                <div class="ba__images">
+                  {imgBefore ? (
+                    <Image 
+                      src={imgBefore} 
+                      alt="До" 
+                      loading="lazy" 
+                      widths={[400, 800]} 
+                      sizes="(max-width: 768px) 50vw, 25vw"
+                    />
+                  ) : (
+                    <img src={c.before} alt="До" loading="lazy" />
+                  )}
+
+                  {imgAfter ? (
+                    <Image 
+                      src={imgAfter} 
+                      alt="После" 
+                      loading="lazy" 
+                      widths={[400, 800]} 
+                      sizes="(max-width: 768px) 50vw, 25vw"
+                    />
+                  ) : (
+                    <img src={c.after} alt="После" loading="lazy" />
+                  )}
                 </div>
-                
-                <div class="ba__meta-row">
-                  <span class="ba__meta-label">Специалист</span> 
-                  <span class="ba__meta-sep">–</span>
-                  <span class="ba__meta-links">
-                    {c.specialists.map((s, i) => (
-                      <span>
-                        <a href={s.href}>{s.name}</a>{i !== c.specialists.length - 1 ? ', ' : ''}
-                      </span>
-                    ))}
-                  </span>
+
+                <!-- Информация -->
+                <div class="ba__info">
+                  <div class="ba__desc">{c.description}</div>
+                  
+                  <div class="ba__meta-row">
+                    <span class="ba__meta-label">Оказываемая услуга</span> 
+                    <span class="ba__meta-sep">–</span>
+                    <span class="ba__meta-links">
+                      {c.services.map((s, i) => (
+                        <span>
+                          <a href={s.href}>{s.title}</a>{i !== c.services.length - 1 ? ', ' : ''}
+                        </span>
+                      ))}
+                    </span>
+                  </div>
+                  
+                  <div class="ba__meta-row">
+                    <span class="ba__meta-label">Специалист</span> 
+                    <span class="ba__meta-sep">–</span>
+                    <span class="ba__meta-links">
+                      {c.specialists.map((s, i) => (
+                        <span>
+                          <a href={s.href}>{s.name}</a>{i !== c.specialists.length - 1 ? ', ' : ''}
+                        </span>
+                      ))}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            </article>
-          </div>
-        ))}
+              </article>
+            </div>
+          );
+        })}
       </div>
     </div>
 
@@ -114,7 +144,10 @@ const { title = 'До и после', cases } = Astro.props;
     display: flex;
     flex-direction: column;
     background: #f7f9fc;
-    border: 1px solid #ececec;
+    border: 2px solid #c8ad8c; 
+    border-radius: 12px;       
+    overflow: hidden;          
+    box-shadow: 0 8px 24px rgba(44, 62, 80, 0.08); 
     height: 100%;
   }
 
@@ -123,14 +156,15 @@ const { title = 'До и после', cases } = Astro.props;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 2px;
-    background: #000;
+    background: #c8ad8c; 
+    border-bottom: 2px solid #c8ad8c; 
   }
   
-  /* НОВЫЕ СТИЛИ: Контейнер для картинки + подписи */
+  /* Контейнер для картинки + подписи */
   .ba__img-wrap {
     display: flex;
     flex-direction: column;
-    background: #f7f9fc; /* Фон под картинкой, как у карточки */
+    background: #f7f9fc; 
   }
 
   .ba__img-wrap img {
@@ -141,7 +175,7 @@ const { title = 'До и после', cases } = Astro.props;
     display: block;
   }
 
-  /* НОВЫЕ СТИЛИ: Подписи До/После */
+  /* Подписи До/После */
   .ba__label {
     display: block;
     text-align: center;
@@ -154,11 +188,11 @@ const { title = 'До и после', cases } = Astro.props;
   }
 
   .ba__label--before {
-    color: #8ba7d6; /* Голубой цвет для "До" */
+    color: #8ba7d6; 
   }
 
   .ba__label--after {
-    color: #e15b64; /* Розово-красный цвет для "После" */
+    color: #e15b64; 
   }
 
   /* Текстовая часть */
@@ -180,7 +214,7 @@ const { title = 'До и после', cases } = Astro.props;
   /* Строки с мета-данными */
   .ba__meta-row {
     font-family: 'Montserrat', sans-serif;
-    font-size: 14px;
+    font-size: 15px; 
     line-height: 1.5;
     color: #5a6b7a;
   }
@@ -191,15 +225,18 @@ const { title = 'До и после', cases } = Astro.props;
   .ba__meta-sep {
     margin: 0 6px;
   }
+  
+  /* ОБНОВЛЕННЫЕ ССЫЛКИ */
   .ba__meta-links a {
-    color: #5a6b7a;
+    color: #007aff; 
+    font-size: 16px; 
     text-decoration: none;
-    border-bottom: 1px solid #5a6b7a;
-    transition: color .2s ease, border-color .2s ease;
+    border-bottom: 1px solid #007aff;
+    transition: opacity .2s ease, border-color .2s ease;
   }
   .ba__meta-links a:hover {
-    color: #a0b9e4;
-    border-color: #a0b9e4;
+    opacity: 0.7;
+    border-color: transparent;
   }
 
   /* ================= КОНТРОЛЫ ================= */
@@ -265,7 +302,10 @@ const { title = 'До и после', cases } = Astro.props;
       font-size: 14px;
     }
     .ba__meta-row {
-      font-size: 13px;
+      font-size: 14px;
+    }
+    .ba__meta-links a {
+      font-size: 14px; 
     }
     .ba__controls {
       margin-top: 26px;
@@ -283,6 +323,8 @@ const { title = 'До и после', cases } = Astro.props;
 </style>
 
 <script>
+  import Swiper from 'swiper/bundle';
+
   function initBeforeAfter() {
     // 1. Сначала динамически оборачиваем картинки и добавляем подписи (До/После)
     document.querySelectorAll('.ba__images').forEach((container) => {
@@ -319,13 +361,13 @@ const { title = 'До и после', cases } = Astro.props;
     // 2. Инициализируем слайдер
     document.querySelectorAll('[data-ba]').forEach((root) => {
       const sliderEl = root.querySelector('.ba__slider');
-      if (!sliderEl || typeof window.Swiper === 'undefined') return;
+      if (!sliderEl) return;
 
       const prevBtn = root.querySelector('.ba__arrow--prev');
       const nextBtn = root.querySelector('.ba__arrow--next');
       const barEl = root.querySelector('.ba__progress-bar');
 
-      const swiper = new window.Swiper(sliderEl, {
+      const swiper = new Swiper(sliderEl, {
         slidesPerView: 1,
         spaceBetween: 24,
         speed: 600,
@@ -358,9 +400,5 @@ const { title = 'До и после', cases } = Astro.props;
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initBeforeAfter);
-  } else {
-    initBeforeAfter();
-  }
+  document.addEventListener('astro:page-load', initBeforeAfter);
 </script>

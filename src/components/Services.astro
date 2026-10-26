@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
+
 interface Service {
   title: string;
   text: string;
@@ -22,44 +25,63 @@ const {
     {intro && <p class="services__intro">{intro}</p>}
 
     <div class="services__list">
-      {items.map((s, i) => (
-        <article class="services__card" data-service>
-          <div class="services__card-bg" style={`background-image: url(${s.image});`}></div>
-          <div class="services__card-overlay"></div>
+      {items.map((s, i) => {
+        // Получаем оптимизированные данные картинки
+        const img = getImage(s.image);
 
-          <div class="services__card-content">
-            <h2 class="services__card-title">
-              <a href={s.href}>{s.title}</a>
-            </h2>
-            <p class="services__card-text">{s.text}</p>
+        return (
+          <article class="services__card" data-service>
+            <!-- ИЗМЕНЕНО: Фон теперь через тег img -->
+            <div class="services__card-bg">
+              {img ? (
+                <Image 
+                  src={img} 
+                  alt={s.title} 
+                  widths={[800, 1600]} 
+                  sizes="100vw" 
+                  loading="lazy" 
+                  class="services__card-bg-img" 
+                />
+              ) : (
+                <img src={s.image} alt={s.title} loading="lazy" class="services__card-bg-img" />
+              )}
+            </div>
+            <div class="services__card-overlay"></div>
 
-            <button
-              type="button"
-              class="services__toggle"
-              data-service-toggle
-              aria-expanded="false"
-            >
-              <span class="services__toggle-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 5v14M5 12h14"/>
-                </svg>
-              </span>
-              <span class="services__toggle-text" data-toggle-text>Посмотреть процедуры</span>
-            </button>
-          </div>
+            <div class="services__card-content">
+              <h2 class="services__card-title">
+                <a href={s.href}>{s.title}</a>
+              </h2>
+              <p class="services__card-text">{s.text}</p>
 
-          <!-- Панель с тегами -->
-          <div class="services__panel" data-service-panel>
-            <div class="services__panel-inner">
-              <div class="services__tags">
-                {s.tags.map((t) => (
-                  <a href={t.href} class="services__tag">{t.label}</a>
-                ))}
+              <button
+                type="button"
+                class="services__toggle"
+                data-service-toggle
+                aria-expanded="false"
+              >
+                <span class="services__toggle-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </span>
+                <span class="services__toggle-text" data-toggle-text>Посмотреть процедуры</span>
+              </button>
+            </div>
+
+            <!-- Панель с тегами -->
+            <div class="services__panel" data-service-panel>
+              <div class="services__panel-inner">
+                <div class="services__tags">
+                  {s.tags.map((t) => (
+                    <a href={t.href} class="services__tag">{t.label}</a>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-        </article>
-      ))}
+          </article>
+        );
+      })}
     </div>
   </div>
 </section>
@@ -104,11 +126,21 @@ const {
   .services__card-bg {
     position: absolute;
     inset: 0;
-    background-size: cover;
-    background-position: center right;
     z-index: 0;
     transition: transform .6s ease;
+    overflow: hidden; /* Чтобы картинка не вылезала за скругления */
+    /* Убрали background-size и background-position */
   }
+  
+  /* НОВЫЙ КЛАСС: Стили для оптимизированной картинки */
+  .services__card-bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center right;
+    display: block;
+  }
+
   .services__card:hover .services__card-bg {
     transform: scale(1.03);
   }
@@ -275,9 +307,11 @@ const {
     }
     .services__list { gap: 16px; }
 
-    .services__card-bg {
-      background-position: center center;
+    /* На мобильных меняем позиционирование картинки */
+    .services__card-bg-img {
+      object-position: center center;
     }
+    
     .services__card-overlay {
       background: linear-gradient(
         180deg,
@@ -332,9 +366,5 @@ const {
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initServices);
-  } else {
-    initServices();
-  }
+  document.addEventListener('astro:page-load', initServices);
 </script>

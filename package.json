@@ -12,11 +12,16 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@alpinejs/collapse": "^3.17.5",
     "@arraypress/pagefind-modal-astro": "^1.0.1",
     "@astrojs/sitemap": "^3.7.4",
+    "@fontsource/montserrat": "^5.3.0",
+    "@fontsource/philosopher": "^5.3.0",
     "@tailwindcss/vite": "^4.3.3",
+    "alpinejs": "^3.17.5",
     "astro": "^7.4.0",
     "csv-parse": "^7.0.3",
+    "swiper": "^14.3.0",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {

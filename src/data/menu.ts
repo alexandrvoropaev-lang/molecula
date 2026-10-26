@@ -11,8 +11,8 @@ export const services = [
 { title: 'Ультразвуковая чистка лица', href: '/uslugi/apparatnaya-cosmetologia/uz-chistka-liza/' },
 { title: 'Микротоковая терапия', href: '/uslugi/apparatnaya-cosmetologia/microtoki/' },
 { title: 'Аппаратный лимфодренаж', href: '/uslugi/apparatnaya-cosmetologia/limfodrenage/' },
-{ title: 'Фототерапия акне', href: 'javascript:void(0)' },
-{ title: 'Инвазивный RF-лифтинг', href: 'javascript:void(0)' },
+{ title: 'Фототерапия акне', href: '/uslugi/apparatnaya-cosmetologia/fototerapiya-akne/' },
+{ title: 'Инвазивный RF-лифтинг', href: '/uslugi/apparatnaya-cosmetologia/invazivnyj-rf-lifting/' },
 ],
 },
   {
@@ -43,7 +43,7 @@ export const services = [
 { title: 'Фотоэпиляция', href: '/uslugi/lazernaya-cosmetologia/fotoepilyacziya/' },
 { title: 'Карбоновый пилинг', href: '/uslugi/lazernaya-cosmetologia/karbonovyj-piling/' },
 { title: 'Удаление татуировок', href: '/uslugi/lazernaya-cosmetologia/udalenie-tatuirovok/' },
-{ title: 'Удаление перманентного макияжа', href: '/uslugi/lazernaya-cosmetologia/udalenie-permanentnogo/' },
+{ title: 'Удаление перманентного макияжа', href: '/uslugi/lazernaya-cosmetologia/udalenie-permanentnogo-makiyazha-lazerom/' },
 { title: 'Удаление мелких сосудов', href: '/uslugi/lazernaya-cosmetologia/udalenie-melkih-sosudov/' },
     ],
   },
@@ -66,7 +66,7 @@ export const services = [
     icon: 'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z',
     items: [
 { title: 'Лечение акне (угревой болезни)', href: '/uslugi/esteticheskaya-cosmetologia/ugrevaya-bolezn/' },
-{ title: 'Дерматоскопия', href: 'javascript:void(0)' },
+{ title: 'Дерматоскопия', href: '/uslugi/dermatologiya/dermatoskopiya/' },
     ],
   },
   {

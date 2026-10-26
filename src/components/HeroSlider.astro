@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
+
 const slides = [
   {
     title: 'Скидка 50% на эпиляцию александритовым лазером!',
@@ -21,29 +24,46 @@ const slides = [
 
 <section class="hero-slider swiper">
   <div class="swiper-wrapper">
-    {slides.map((s) => (
-      <div class="swiper-slide">
-        <picture class="hero-slider__bg">
-          <source media="(max-width: 768px)" srcset={s.mobileImg} />
-          <img src={s.desktopImg} alt="" />
-        </picture>
+    {slides.map((s) => {
+      // Получаем оптимизированные данные картинок
+      const deskImg = getImage(s.desktopImg);
+      const mobImg = getImage(s.mobileImg);
 
-        <div class="hero-slider__content">
-          <div class="hero-slider__container">
-           <div class="hero-slider__title">{s.title}</div>
-            <p class="hero-slider__text">{s.text}</p>
-            <a class="hero-slider__link" href={s.href}>
-              <span class="hero-slider__plus">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 5v14M5 12h14"/>
-                </svg>
-              </span>
-              <span>{s.linkText}</span>
-            </a>
+      return (
+        <div class="swiper-slide">
+          <picture class="hero-slider__bg">
+            {mobImg && <source media="(max-width: 768px)" srcset={mobImg.src} />}
+            
+            {deskImg ? (
+              <Image 
+                src={deskImg} 
+                alt="" 
+                widths={[800, 1200, 1600]} 
+                sizes="100vw" 
+                loading="eager" 
+              />
+            ) : (
+              <img src={s.desktopImg} alt="" loading="eager" />
+            )}
+          </picture>
+
+          <div class="hero-slider__content">
+            <div class="hero-slider__container">
+             <div class="hero-slider__title">{s.title}</div>
+              <p class="hero-slider__text">{s.text}</p>
+              <a class="hero-slider__link" href={s.href}>
+                <span class="hero-slider__plus">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </span>
+                <span>{s.linkText}</span>
+              </a>
+            </div>
           </div>
         </div>
-      </div>
-    ))}
+      );
+    })}
   </div>
 
   <!-- Пагинация "01 / 02" + прогресс + пауза -->
@@ -283,9 +303,16 @@ const slides = [
 </style>
 
 <script>
+  import Swiper from 'swiper/bundle';
+
   function initHeroSlider() {
     const el = document.querySelector('.hero-slider');
-    if (!el || typeof window.Swiper === 'undefined') return;
+    if (!el) return;
+
+    // Уничтожаем старый инстанс, если он есть (защита от багов при переходах)
+    if (el.swiper) {
+      el.swiper.destroy(true, true);
+    }
 
     const currentEl = el.querySelector('.hero-slider__current');
     const totalEl = el.querySelector('.hero-slider__total');
@@ -294,7 +321,7 @@ const slides = [
 
     if (totalEl) totalEl.textContent = String(total).padStart(2, '0');
 
-    const swiper = new window.Swiper(el, {
+    const swiper = new Swiper(el, {
       loop: true,
       effect: 'fade',
       fadeEffect: { crossFade: true },
@@ -330,9 +357,5 @@ const slides = [
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initHeroSlider);
-  } else {
-    initHeroSlider();
-  }
+  document.addEventListener('astro:page-load', initHeroSlider);
 </script>
