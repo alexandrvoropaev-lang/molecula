@@ -13,14 +13,33 @@ import Equipment from '../../../components/Equipment.astro';
 import Video from '../../../components/Video.astro';
 import { allDoctors } from '../../../data/doctors';
 import { getPriceItemsBySlug } from '../../../utils/priceParser';
+import { beforeAfterData } from '../../../data/beforeafter';
 
-const doctors = [allDoctors[0], allDoctors[1]];
+// Выбираем врачей по их ID
+const doctors = [
+  allDoctors.find(d => d.id === 'sumina'),
+  allDoctors.find(d => d.id === 'shvetsova')
+].filter(Boolean); // filter(Boolean) уберет ошибку, если какого-то id вдруг не окажется в базе
+
 const faqItems = [
   { q: 'С какого возраста рекомендована процедура?', a: 'С 18 лет. Однако по показаниям врач может назначить процедуру и раньше.' },
   { q: 'Сколько процедур требуется?', a: 'Для выраженного результата обычно требуется курс из 3-4 процедур с интервалом в 1 месяц.' },
   { q: 'Можно ли делать летом?', a: 'Да, RF-лифтинг не вызывает фотосенсибилизации. Но в первые 2 недели после процедуры обязательно использовать SPF.' },
 ];
 
+// Находим кейсы для категории 'rf' (микроигольчатый RF-лифтинг)
+const rfCategory = beforeAfterData.find(c => c.id === 'epil');
+const rfCases = rfCategory ? rfCategory.cases : [];
+
+// Данные для блока "Другие услуги"
+const otherServices = [
+  { title: 'Микротоковая терапия', href: '/uslugi/apparatnaya-cosmetologia/microtoki/' },
+  { title: 'УЗ-чистка лица', href: '/uslugi/apparatnaya-cosmetologia/uz-chistka-liza/' },
+  { title: 'Аппаратный лимфодренаж', href: '/uslugi/apparatnaya-cosmetologia/limfodrenage/' },
+  { title: 'Фототерапия акне', href: '/uslugi/apparatnaya-cosmetologia/fototerapiya-akne/' }
+];
+
+// Данные для прайса
 const priceItems = getPriceItemsBySlug('lifting-inus'); 
 
 const sectionsConfig = [
@@ -31,22 +50,22 @@ const sectionsConfig = [
   { id: 'recommendations', label: 'Рекомендации' },
   { id: 'specialists', label: 'Специалисты' },
   { id: 'equipment', label: 'Оборудование' },
-  { id: 'gallery', label: 'Галерея' },
-  { id: 'video', label: 'Видео' }, // <-- ДОБАВЛЕНО: пункт меню
-  { id: 'before-after', label: 'До/после' },
+  // { id: 'gallery', label: 'Галерея' },
+  { id: 'video', label: 'Видео' },
+  // { id: 'before-after', label: 'До/после' },
   { id: 'prices', label: 'Цены' },
   { id: 'faq', label: 'Вопрос/ответ' },
 ];
 ---
 
 <Layout
-  title="Микроигольчатый RF-лифтинг — Клиника «Молекула» в Курске"
-  description="Микроигольчатый RF-лифтинг в клинике «Молекула». Подтяжка кожи, омоложение, лечение рубцов."
+  title="Микроигольчатый RF лифтинг в Курске | Аппаратная косметология для лица"
+  description="Микроигольчатый RF лифтинг на аппарате Inus представляет собой усовершенствованный вариант игольчатого радиоволнового лифтинга. Подтяжка кожи, омоложение, лечение рубцов."
 >
   <ServiceSchema />
   <PageHero
     title="Микроигольчатый RF-лифтинг"
-    image="/images/page-hero/apparatnaya.jpg"
+    image="/images/page-hero/micro.jpg"
   >
     <p class="text-[16px] text-[#5a6b7a] max-w-[500px] mt-4">
       Процедура проводится для подтяжки кожи, повышения её эластичности и омоложения.
@@ -65,20 +84,34 @@ const sectionsConfig = [
     <section id="about" class="s-section">
       <div class="s-container s-grid-2">
         <div>
-          <h2 class="s-title">Биоревитализация</h2>
+          <h2 class="s-title">Микроигольчатый RF-лифтинг</h2>
         </div>
         <div>
           <table class="s-table">
             <tbody>
-              <tr><td>Зона коррекции</td><td>Лицо, Шея, Веки, Декольте</td></tr>
-              <tr><td>Ожидаемый результат</td><td>Снятие всех видов, Улучшение внешнего вида кожи, Уменьшение морщин, Подтяжка контура лица</td></tr>
-              <tr><td>Оборудование</td><td>Аппарат «Inus» (MEDRO, Южная Корея)</td></tr>
-              <tr><td>Анестезия</td><td>аппликационная анестезия</td></tr>
+              <tr><td>Зона коррекции</td><td>Лицо, шея, декольте, передняя и боковая поверхность живота, спина, руки, область над коленями, бедра, ягодицы</td></tr>
+              <tr><td>Ожидаемый результат</td><td>Уменьшить дряблость кожи, разгладить мелкие морщины, улучшить цвет и тон кожи, лечение постакне, растяжек, рубцов.</td></tr>
+                <tr><td>Сезон</td><td>Всесезонно</td></tr>
+              <tr><td>Оборудование</td><td>Аппарат «Inus»</td></tr>
+              <tr><td>Безопасно</td><td>Индивидуальные позолоченные насадки на 10, или 25 микроигл</td></tr>
+               <tr><td>Анестезия</td><td>Аппликационная</td></tr>
               <tr><td>Продолжительность</td><td>30-60 минут</td></tr>
-              <tr><td>Длительность курса</td><td>3-5 процедур</td></tr>
+              <tr><td>Длительность курса</td><td>2-4 процедуры, с интервалом 1 месяц</td></tr>
               <tr><td>Восстановление</td><td>До 14 дней</td></tr>
             </tbody>
           </table>
+          
+          <!-- Блок с текстом, который будет скрываться -->
+          <div class="s-about-text-wrap" data-about-wrap>
+            <p>Микроигольчатый RF лифтинг на аппарате Inus представляет собой усовершенствованный вариант игольчатого RF-лифтинга. Главным достоинством методики является запатентованная клеточная сберегающая технология Icell, которая благодаря вакуумному захвату кожи обеспечивает безопасную и менее травматичную работу, даже на сложных географиях лица, более комфортные ощущения пациента во время процедуры. </p>
+            <p>Механизм процедуры основан на том, что вода, коллаген, эластин, меланин, а также дермальная часть поверхностно сосудистого сплетения поглощают радиоволновую энергию, поступающую с изолированных микроигл, что приводит к нагреву дермы.</p>
+             <p>Таким образом осуществляется запрограммированное, контролируемое тепловое повреждение кожи, которое приводит к сокращению старого деформированного коллагена, что внешне проявляется в эффекте лифтинга кожи. Кроме того активируется иммунитет и происходит выработка факторов роста, запускающих процессы регенерации тканей.</p>
+              <p>В поверхностном слое кожи также запускаются процессы регенерации, что внешне проявляется в выравнивании тона и микрорельефа, уменьшении морщин и складок, уплотнении и подтяжки кожи.</p>
+          </div>
+
+          <button type="button" class="s-about-read-more" data-about-more>
+            Показать полностью
+          </button>
         </div>
       </div>
     </section>
@@ -96,13 +129,12 @@ const sectionsConfig = [
                  Показания
                 </h3>
                 <ul>
-                  <li>дряблость, низкий тонус кожи</li>
-                  <li>мимические и возрастные морщины</li>
-                  <li>признаки фотостарения</li>
-                  <li>возрастные изменения и обезвоживание кожи</li>
-                  <li>последствия хирургических вмешательств</li>
-                  <li>травмирующие кожу косметологические процедуры</li>
-                  <li>воздействие стрессов, солнечного света, вредных привычек</li>
+                  <li>расширенные поры, неровный рельеф кожи;</li>
+                  <li>первые возрастные изменения, проявляющиеся ухудшением качества кожи — потеря тонуса, дряблость, мелкие морщины;</li>
+                  <li>опущение век, мешки, грыжи под глазами;</li>
+                  <li>птоз (провисание мягких тканей) средней и нижней трети лица;</li>
+                  <li>постакне;</li>
+                  <li>стрии (растяжки), рубцы, шрамы на теле.</li>
                 </ul>
               </div>
             </div>
@@ -113,17 +145,16 @@ const sectionsConfig = [
                   Противопоказания
                 </h3>
                 <ul>
-                  <li>кожные заболевания</li>
-                  <li>воспаления в области процедуры</li>
-                  <li>повышенная температура тела</li>
-                  <li>ослабленный иммунитет</li>
-                  <li>герпес</li>
-                  <li>склонность к образованию келоидов</li>
-                  <li>эпилепсия</li>
-                  <li>онкология</li>
-                  <li>низкая свертываемость крови</li>
-                  <li>беременность, лактация</li>
-                  <li>индивидуальная непереносимость</li>
+                  <li>воспаления, повреждения кожи в зоне воздействия;</li>
+                  <li>большое количество родинок в обрабатываемой области;</li>
+                  <li>острый период акне;</li>
+                  <li>острые инфекции, ОРЗ, ОРВИ;</li>
+                  <li>экзема, псориаз, другие кожные заболевания в зоне RF-лифтинга;</li>
+                  <li>ссклонность к образованию келоидных рубцов;</li>
+                  <li>наличие кардиостимулятора, металлических имплантов, золотых нитей, татуировок в обрабатываемой области;</li>
+                  <li>онкология;</li>
+                  <li>низкая свертываемость крови;</li>
+                  <li>беременность, лактация.</li>
                 </ul>
               </div>
             </div>
@@ -136,10 +167,10 @@ const sectionsConfig = [
   {sectionsConfig.some(s => s.id === 'benefits') && (
     <section id="benefits" class="s-section">
       <div class="s-container">
-        <h2 class="s-title mb-8">Преимущества процедуры</h2>
+      <h2 class="s-title mb-8 title-brackets">Преимущества микроигольчатого RF-лифтинга</h2>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8">
           {[
-            { t: 'Улучшение цвета лица', d: 'Свежий и сияющий тон – устраняет тусклость, возвращает коже здоровое сияние.' },
+            { t: 'Комфортные ощущения во время процедуры', d: 'Минимальная травматизация, быстрая реабилитация' },
             { t: 'Глубокое увлажнение кожи', d: 'Уходит чувство стянутости, возвращается эластичность.' },
             { t: 'Омоложение кожи лица и шеи', d: 'Лифтинг-эффект без операции – четкий овал, сокращение птоза.' },
             { t: 'Запуск естественных процессов выработки эластина и коллагена', d: 'Стимуляция "кожного каркаса" – кожа сама восстанавливается.' },
@@ -154,13 +185,14 @@ const sectionsConfig = [
     </section>
   )}
 
-  {(sectionsConfig.some(s => s.id === 'process') || sectionsConfig.some(s => s.id === 'recommendations')) && (
-    <section class="s-section">
-      <div class="s-container max-w-[1400px] mx-auto">
-        {sectionsConfig.some(s => s.id === 'process') && (
-          <div id="process" class="s-acc-item" data-acc-item>
+  <!-- ОБОРАЧИВАЕМ ТОЛЬКО ПРОЦЕСС В ФОН -->
+  {sectionsConfig.some(s => s.id === 'process') && (
+    <div class="bg-beige">
+      <section id="process" class="s-section">
+        <div class="s-container max-w-[1400px] mx-auto">
+          <div class="s-acc-item" data-acc-item>
             <button class="s-acc-head" data-acc-head>
-              <span class="md:text-[32px] md:font-normal md:mb-6 md:block">Процесс процедуры</span>
+              <span class="md:text-[32px] md:font-normal md:mb-6 md:block">Как проходит процедура</span>
               <svg class="s-acc-icon md:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 5v14M5 12h14"/></svg>
             </button>
             <div class="s-acc-body" data-acc-body>
@@ -168,66 +200,71 @@ const sectionsConfig = [
                 <div class="process-grid pb-6 md:pb-0">
                   <div class="process-step">
                     <div class="text-gray-400 text-sm mb-2 font-mono">01</div>
-                    <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50]">Консультация</h4>
-                    <p class="text-gray-500 text-[14px] leading-relaxed">До проведения процедуры врач-косметолог проводит консультацию и сбор анамнеза, далее последует очищение кожи и нанесение анестетика.</p>
+                    <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50] title-brackets">Подготовка</h4>
+                    <p class="text-gray-500 text-[14px] leading-relaxed">За несколько дней до сеанса игольчатого RF-лифтинга рекомендуется не загорать, не делать агрессивных пилингов, чтобы не провоцировать повышенную чувствительность кожи.</p>
                   </div>
                   <div class="process-step">
                     <div class="text-gray-400 text-sm mb-2 font-mono">02</div>
-                    <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50]">Подготовка</h4>
-                    <p class="text-gray-500 text-[14px] leading-relaxed">Врач приступит к проведению инъекций препарата в кожу сверхтонкой иглой. Глубина введения иглы составляет не более 5 мм.</p>
+                    <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50] title-brackets">Обезболивание</h4>
+                    <p class="text-gray-500 text-[14px] leading-relaxed">Микроигольчатый RF-лифтинг выполняется под местным обезболиванием. В зависимости от зоны проведения процедуры, ее планируемых параметров, чувствительности пациента к боли, косметолог выбирает метод анестезии — аппликационную или инъекционную.</p>
                   </div>
                   <div class="process-step">
                     <div class="text-gray-400 text-sm mb-2 font-mono">03</div>
-                    <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50]">Процедура</h4>
-                    <p class="text-gray-500 text-[14px] leading-relaxed">Количество проделанных уколов достаточно велико, поэтому длительность процедуры от 30-60 минут. Косметолог завершит нанесением успокаивающей маски.</p>
+                    <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50] title-brackets">Процедура</h4>
+                    <p class="text-gray-500 text-[14px] leading-relaxed">врач-косметолог приступает к обработке выбранной зоны лица или тела. На разных участках глубина проникновения электродов будет отличаться: 1 мм — в периорбитальной зоне, 2-3 мм — на лице, 3-7 мм — на теле. В зависимости от выраженности решаемой проблемы доктор может изменять мощность, количество импульсов, а также выполнять в каждой зоне по 2-3 прохода на различной глубине.</p>
                   </div>
                   <div class="process-step">
                     <div class="text-gray-400 text-sm mb-2 font-mono">04</div>
-                    <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50]">Завершение</h4>
-                    <p class="text-gray-500 text-[14px] leading-relaxed">Восстановление кожи после сеанса происходит достаточно быстро, но необходимо придерживаться рекомендаций врача.</p>
+                    <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50] title-brackets">Завершение</h4>
+                    <p class="text-gray-500 text-[14px] leading-relaxed">По завершению процедуры кожа обрабатывается антисептиком, на нее наносится успокаивающее средство.</p>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        )}
+        </div>
+      </section>
+    </div>
+  )}
 
-        {sectionsConfig.some(s => s.id === 'recommendations') && (
-          <div id="recommendations" class="s-acc-item" data-acc-item>
-            <button class="s-acc-head" data-acc-head>
-              <span>Рекомендации после процедуры</span>
-              <svg class="s-acc-icon md:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 5v14M5 12h14"/></svg>
-            </button>
-            <div class="s-acc-body" data-acc-body>
-              <div class="s-acc-content">
-                <div class="text-[15px] text-gray-500 leading-relaxed">
-                  <p class="mb-5">Биоревитализация восполняет запасы гиалуроновой кислоты, глубоко увлажняет кожу и запускает процессы ее восстановления. Позволяет подготовить кожу к аппаратным процедурам и усилить их действие.</p>
-                  <ul class="list-none p-0 m-0 space-y-2">
-                    <li>– Не посещайте баню и сауну в течение 2 дней</li>
-                    <li>– Откажитесь от кардионагрузок в течение 2 дней</li>
-                    <li>– Ограничьте потребление алкоголя в течение 2 дней</li>
-                  </ul>
-                </div>
+  <!-- РЕКОМЕНДАЦИИ ОСТАЮТСЯ ОТДЕЛЬНО НА БЕЛОМ ФОНЕ -->
+  {sectionsConfig.some(s => s.id === 'recommendations') && (
+    <section id="recommendations" class="s-section">
+      <div class="s-container max-w-[1400px] mx-auto">
+        <div class="s-acc-item" data-acc-item>
+          <button class="s-acc-head" data-acc-head>
+            <span>Рекомендации после процедуры</span>
+            <svg class="s-acc-icon md:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <div class="s-acc-body" data-acc-body>
+            <div class="s-acc-content">
+              <div class="text-[15px] text-gray-500 leading-relaxed">
+                <p class="mb-5">Около 3-5 дней после процедуры кожа может быть гиперемированной, отечной, болезненной. В местах проколов возможно возникновение небольших гематом. Эти симптомы постепенно уменьшаются и проходят самостоятельно. При необходимости, по согласованию с косметологом, можно применять местные средства, ускоряющие заживление. По мере исчезновения симптомов возможно легкое шелушение кожи.</p>
+                 <p class="mb-5">Первые результаты становятся заметны уже через 7-10 дней после сеанса игольчатого РФ-лифтинга лица или тела. Однако эффект будет усиливаться в течение нескольких месяцев (около полугода) — по мере выработке в организме новых волокон коллагена и эластина. Конечный результат процедуры сохраняется от 1 до 2-3 лет.</p>
               </div>
             </div>
           </div>
-        )}
+        </div>
       </div>
     </section>
   )}
-
+<div class="bg-soft">
   {sectionsConfig.some(s => s.id === 'specialists') && (
     <section id="specialists" class="s-section !px-0">
-      <SpecialistsSlider title="Специалисты" doctors={doctors} />
+      <SpecialistsSlider 
+        title="Специалисты" 
+        doctors={doctors} 
+        intro="Проводящие процедуру микроигольчатого RF-лифтинга" 
+      />
     </section>
   )}
-
+</div>
   {sectionsConfig.some(s => s.id === 'equipment') && (
     <section id="equipment" class="s-section !px-0">
       <Equipment 
         ids={['inus', 'scarlet-rf-s']} 
         title="Оборудование" 
-        intro="Для процедуры используется следующее оборудование:"
+        intro=""
       />
     </section>
   )}
@@ -250,8 +287,8 @@ const sectionsConfig = [
       <Video 
         title="Видео"
         videos={[
-          { src: "/video/about.mp4", title: "О клинике", poster: "/cover.jpg" },
-          { src: "/video/preparaty.mp4", title: "Препараты", poster: "/cover.jpg" }
+          { src: "/video/microigol.mp4", title: "Микроигольчатый RF-лифтинг", poster: "/video/cover.jpg" },
+          // { src: "/video/preparaty.mp4", title: "Препараты", poster: "/video/cover.jpg" }
         ]} 
       />
     </section>
@@ -261,15 +298,7 @@ const sectionsConfig = [
     <section id="before-after" class="s-section !px-0">
       <BeforeAfter 
         title="До и после"
-        cases={[
-          {
-            before: '/images/do-posle/rf-1-1.jpg',
-            after: '/images/do-posle/rf-1-2.jpg',
-            description: 'Результат после микроигольчатого RF-лифтинга',
-            services: [{ title: 'RF-лифтинг', href: '#' }],
-            specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
-          }
-        ]}
+        cases={rfCases} 
       />
     </section>
   )}
@@ -280,6 +309,7 @@ const sectionsConfig = [
         <h2 class="s-title mb-6">Цены на микроигольчатый RF-лифтинг в Курске</h2>
         <PriceList 
           alwaysOpen={true}
+          hideTitle={true}
           items={priceItems}
         />
       </div>
@@ -293,13 +323,15 @@ const sectionsConfig = [
       </div>
     </section>
   )}
-
- <section id="other-services" class="s-section">
+<hr>
+  <section id="other-services" class="s-section">
     <div class="s-container">
       <h2 class="s-title mb-6 text-[24px] md:text-[28px]">Другие услуги направления</h2>
       <div class="flex flex-wrap gap-2 md:gap-3">
-        {['Микротоковая терапия', 'УЗ-чистка лица', 'Аппаратный лимфодренаж', 'Фототерапия акне'].map(t => (
-          <a href="#" class="px-5 py-2.5 bg-gray-100 text-[13px] md:text-sm text-gray-700 rounded-full hover:bg-[#a0b9e4] hover:text-white transition">{t}</a>
+        {otherServices.map(service => (
+          <a href={service.href} class="px-5 py-2.5 bg-gray-100 text-[13px] md:text-sm text-gray-700 rounded-full hover:bg-[#a0b9e4] hover:text-white transition">
+            {service.title}
+          </a>
         ))}
       </div>
     </div>
@@ -355,14 +387,14 @@ const sectionsConfig = [
   .s-title { 
     font-family: 'Montserrat', sans-serif; 
     font-weight: 400; 
-    font-size: 28px; 
+    font-size: 22px; /* УМЕНЬШИЛИ ШРИФТ ДЛЯ МОБИЛЬНЫХ */
     color: #2c3e50; 
     line-height: 1.25; 
     margin-bottom: 24px; 
   }
   @media (min-width: 768px) { 
     .s-title { 
-      font-size: 32px; 
+      font-size: 32px; /* ВОЗВРАЩАЕМ БОЛЬШОЙ ШРИФТ НА ДЕСКТОПЕ */
     } 
   }
 
@@ -530,18 +562,17 @@ const sectionsConfig = [
   .ba, 
   .equipment, 
   .spec-slider,
-  .video-section { /* <-- ДОБАВЛЕНО */
+  .video-section {
     padding: 0 !important;
     margin: 0 !important;
   }
 
-  /* Убираем лишние отступы у заголовков этих компонентов */
   .gallery__title,
   .ba__title,
   .faq__title,
   .equipment__title,
   .price__title,
-  .video-title { /* <-- ДОБАВЛЕНО */
+  .video-title {
     margin-top: 0 !important;
     padding-top: 0 !important;
     margin-bottom: 24px !important; 
@@ -551,7 +582,7 @@ const sectionsConfig = [
   #specialists .spec-slider__title,
   #equipment .equipment__title,
   #gallery .gallery__title,
-  #video .video-title, /* <-- ДОБАВЛЕНО */
+  #video .video-title,
   #before-after .ba__title,
   #faq .faq__title {
     font-family: 'Montserrat', serif !important;
@@ -568,7 +599,7 @@ const sectionsConfig = [
   /* ================= ЛИНИИ СНИЗУ (не на всю ширину) ================= */
   #equipment,
   #gallery,
-  #video, /* <-- ДОБАВЛЕНО */
+  #video,
   #before-after,
   #prices,
   #faq {
@@ -576,10 +607,9 @@ const sectionsConfig = [
     padding-bottom: 50px;
   }
 
-  /* Линии для компонентов с контейнером 1200px */
   #equipment::after,
   #gallery::after,
-  #video::after, /* <-- ДОБАВЛЕНО */
+  #video::after,
   #before-after::after {
     content: '';
     position: absolute;
@@ -592,7 +622,6 @@ const sectionsConfig = [
     background: #e5e7eb;
   }
 
-  /* Линии для секций с контейнером 1400px */
   #prices::after,
   #faq::after {
     content: '';
@@ -661,7 +690,7 @@ const sectionsConfig = [
   #prices .s-title {
     font-family: 'Montserrat', serif !important;
     text-align: left !important;
-     margin-bottom: 64px !important;
+     margin-bottom: 24px !important;
   }
   #faq .faq__title {
     font-family: 'Montserrat', serif !important;
@@ -673,13 +702,94 @@ const sectionsConfig = [
     text-align: left !important;
      margin-bottom: 64px !important;
   }
+
+  /* ================= СКРЫТИЕ ТЕКСТА НА ДЕСКТОПЕ ================= */
+  .s-about-text-wrap {
+    position: relative;
+    max-height: 100px; /* Высота видимой части (примерно 3 строки) */
+    overflow: hidden;
+    transition: max-height 0.5s ease-in-out;
+    margin-top: 24px;
+  }
+
+  .s-about-text-wrap p {
+    font-family: 'Montserrat', sans-serif;
+    color: #5a6b7a;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  /* Градиент затухания снизу */
+  .s-about-text-wrap::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1));
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  /* Состояние "развернуто" */
+  .s-about-text-wrap.is-expanded {
+    max-height: 2000px; 
+  }
+  .s-about-text-wrap.is-expanded::after {
+    opacity: 0;
+  }
+
+  /* Стили кнопки */
+  .s-about-read-more {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 10px 24px;
+    background: #a0b9e4;
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .2s ease;
+    z-index: 10; /* Защита от перекрытия */
+    position: relative;
+  }
+  .s-about-read-more:hover {
+    background: #8ba7d6;
+  }
+
+  /* НА МОБИЛЬНЫХ ПОЛНОСТЬЮ СКРЫВАЕМ ТЕКСТ И КНОПКУ, И ДОБАВЛЯЕМ ОТСТУП ПРОЦЕССАМ */
+  @media (max-width: 768px) {
+    .s-about-text-wrap {
+      display: none !important; /* Текст исчезает */
+    }
+    .s-about-read-more {
+      display: none !important; /* Кнопка исчезает */
+    }
+    
+    /* УВЕЛИЧИВАЕМ ОТСТУП МЕЖДУ ШАГАМИ ПРОЦЕССА */
+    .process-step {
+      margin-bottom: 32px;
+    }
+    .process-step:last-child {
+      margin-bottom: 0;
+    }
+  }
 </style>
 
 <script>
+  import Swiper from 'swiper/bundle';
+
   function initIndicationsSwiper() {
     const el = document.querySelector('.ind-swiper');
-    if (!el || typeof window.Swiper === 'undefined') return;
-    new window.Swiper(el, {
+    if (!el) return;
+    new Swiper(el, {
       slidesPerView: 1.1, spaceBetween: 16, grabCursor: true,
       breakpoints: { 768: { slidesPerView: 2, spaceBetween: 30, allowTouchMove: false } },
     });
@@ -695,9 +805,32 @@ const sectionsConfig = [
     });
   }
 
+  // ФУНКЦИЯ ДЛЯ РАСКРЫТИЯ ТЕКСТА ПОД ТАБЛИЦЕЙ
+  function initAboutText() {
+    const btn = document.querySelector('[data-about-more]');
+    const wrap = document.querySelector('[data-about-wrap]');
+    
+    if (!btn || !wrap) return;
+
+    // Защита от дублирования слушателей при переходах
+    if (btn.dataset.bound === 'true') return;
+    btn.dataset.bound = 'true';
+
+    // Если текст короткий и не обрезается, скрываем кнопку
+    if (wrap.scrollHeight <= wrap.clientHeight + 10) {
+      btn.style.display = 'none';
+    }
+
+    btn.addEventListener('click', () => {
+      const isExpanded = wrap.classList.toggle('is-expanded');
+      btn.textContent = isExpanded ? 'Скрыть' : 'Показать полностью';
+    });
+  }
+
   function initAll() {
     initIndicationsSwiper();
     initProcessAccordions();
+    initAboutText();
   }
 
   document.addEventListener('astro:page-load', initAll);

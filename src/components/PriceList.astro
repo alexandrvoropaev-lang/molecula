@@ -8,9 +8,10 @@ interface PriceItem {
 interface Props {
   items: PriceItem[];
   alwaysOpen?: boolean;
+  hideTitle?: boolean;
 }
 
-const { items, alwaysOpen = false } = Astro.props;
+const { items, alwaysOpen = false, hideTitle = false } = Astro.props;
 ---
 
 <section class="price">
@@ -27,12 +28,19 @@ const { items, alwaysOpen = false } = Astro.props;
         <div class:list={['price__content', { 'is-open-content': alwaysOpen }]} data-price-content>
           <div class="price__content-inner">
             <div class="price__table-wrap">
-              {alwaysOpen && <h3 class="price__table-title">{item.title}</h3>}
+              {alwaysOpen && !hideTitle && <h3 class="price__table-title">{item.title}</h3>}
               <table class="price__table">
                 <thead>
                   <tr>
                     {item.columns.map((c) => (
-                      <th set:html={c} />
+                      <th 
+                        class:list={[
+                          { 'col-code': c === 'Номенклатура' },
+                          { 'col-procedure': c === 'Процедура' },
+                          { 'col-equipment': c === 'Аппарат' }
+                        ]} 
+                        set:html={c} 
+                      />
                     ))}
                   </tr>
                 </thead>
@@ -54,9 +62,19 @@ const { items, alwaysOpen = false } = Astro.props;
 
                     return (
                       <tr>
-                        {row.map((cell) => (
-                          <td set:html={cell} />
-                        ))}
+                        {row.map((cell, i) => {
+                          const colName = item.columns[i];
+                          return (
+                            <td 
+                              class:list={[
+                                { 'col-code': colName === 'Номенклатура' },
+                                { 'col-procedure': colName === 'Процедура' },
+                                { 'col-equipment': colName === 'Аппарат' }
+                              ]} 
+                              set:html={cell} 
+                            />
+                          );
+                        })}
                       </tr>
                     );
                   })}
@@ -182,6 +200,11 @@ const { items, alwaysOpen = false } = Astro.props;
     font-weight: 600;
     color: #2c3e50;
   }
+    /* Выравниваем колонку "Наименование" (вторую) по левому краю на всех экранах */
+  .price__table thead th:nth-child(2),
+  .price__table tbody td:nth-child(2) {
+    text-align: left;
+  }
 
   /* Ячейки-заголовки секций внутри таблицы */
   .price__table tbody td strong {
@@ -194,7 +217,7 @@ const { items, alwaysOpen = false } = Astro.props;
   /* ================= СТИЛИ ДЛЯ ПОДЗАГОЛОВКОВ ================= */
   .price__table tbody td.price__subheading {
     background: transparent !important; /* убираем полоски зебры */
-    text-align: left; /* или center, как тебе больше нравится */
+    text-align: left;
     font-weight: 700;
     font-size: 18px;
     color: #2c3e50;
@@ -246,20 +269,36 @@ const { items, alwaysOpen = false } = Astro.props;
       padding-left: 16px;
       padding-right: 16px;
     }
-    /* Скрываем первую колонку (номенклатура) */
-    .price__table thead th:nth-child(1),
-    .price__table tbody td:nth-child(1) {
-      display: none;
+    
+    /* СКРЫВАЕМ ЛИШНИЕ КОЛОНКИ НА МОБИЛЬНЫХ */
+    .col-code,
+    .col-procedure,
+    .col-equipment {
+      display: none !important;
     }
+
     .price__table thead th {
       font-size: 11px;
       padding: 8px 6px;
+      text-align: left; /* Выравниваем текст влево для удобства чтения на мобилках */
     }
     .price__table tbody td {
       font-size: 12px;
       padding: 8px 6px;
+      text-align: left;
     }
-    .price__table tbody td.price__subheading { font-size: 14px; padding-top: 15px; }
+    
+    /* Возвращаем центрирование для цены */
+    .price__table thead th:last-child,
+    .price__table tbody td:last-child {
+      text-align: center;
+    }
+
+    .price__table tbody td.price__subheading { 
+      font-size: 14px; 
+      padding-top: 15px; 
+      text-align: left;
+    }
   }
 </style>
 

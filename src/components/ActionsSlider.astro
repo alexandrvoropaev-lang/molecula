@@ -84,14 +84,30 @@ const { items, title = 'Актуальные акции', showAllLink = true } =
   .actions-slider__wrap { overflow: hidden; padding: 10px 40px; max-width: 1200px; margin: 0 auto; }
   .actions-slider__wrap .swiper-slide { height: auto; display: flex; }
   
-  .act-card { position: relative; display: flex; background: #a0b9e4; border-radius: 12px; overflow: hidden; text-decoration: none; width: 100%; min-height: 320px; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+  .act-card { position: relative; display: flex; background: #f5f0eb; border-radius: 12px; overflow: hidden; text-decoration: none; width: 100%; min-height: 320px; transition: transform 0.3s ease, box-shadow 0.3s ease; }
   .act-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.1); }
-  .act-card__text { width: 55%; padding: 30px; display: flex; flex-direction: column; position: relative; z-index: 2; }
+  .act-card__text { 
+    width: 55%; 
+    padding: 30px; 
+    display: flex; 
+    flex-direction: column; 
+    position: relative; 
+    z-index: 2; 
+  }
   .act-card__date { font-family: 'Montserrat', sans-serif; font-size: 13px; color: #d32f2f; margin-bottom: 20px; font-weight: 600; }
-  .act-card__title { font-family: 'Montserrat', sans-serif; font-size: 22px; font-weight: 700; color: #fff; margin: 0 0 16px; line-height: 1.3; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15); }
+   .act-card__title { 
+    font-family: 'Montserrat', sans-serif; 
+    font-size: 22px; 
+    font-weight: 700; 
+    color: #fff; 
+    margin: 0 0 16px; 
+    line-height: 1.3; 
+    /* Оставляем только плотную тень */
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 4px 12px rgba(0, 0, 0, 0.7); 
+  }
   .act-card__desc { font-family: 'Montserrat', sans-serif; font-size: 15px; color: #2c3e50; font-weight: 500; line-height: 1.5; margin: 0 0 30px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .act-card__btn { margin-top: auto; display: inline-block; background: #ffffff; color: #333333; padding: 12px 30px; font-size: 13px; font-weight: 600; text-align: center; align-self: flex-start; font-family: 'Montserrat', sans-serif; border-radius: 6px; transition: background 0.2s ease; }
-  .act-card:hover .act-card__btn { background: #f0f0f0; }
+  .act-card:hover .act-card__btn { background: #e8d2a6; }
   .act-card__image { position: absolute; top: 0; right: 0; bottom: 0; width: 50%; z-index: 1; }
   .act-card__image img { width: 100%; height: 100%; object-fit: cover; }
 

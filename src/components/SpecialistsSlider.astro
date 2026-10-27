@@ -6,15 +6,19 @@ import { getImage } from '../utils/getImage';
 interface Props {
   title?: string;
   intro?: string;
+  titleFont?: 'montserrat' | 'philosopher';
+  doctors?: any[]; // <-- ДОБАВЛЯЕМ ПРОПС
 }
 
 const {
   title = 'Специалисты',
   intro = 'Тут будет небольшой вводный текст про специалистов.',
+  titleFont = 'montserrat',
+  doctors: propDoctors, // <-- ЗАБИРАЕМ ПЕРЕДАННЫХ ВРАЧЕЙ
 } = Astro.props;
 
-// Берем данные врачей
-const doctors = allDoctors;
+// Если врачи переданы в пропсах — берем их, иначе берем всех (для главной страницы)
+const doctors = propDoctors || allDoctors;
 ---
 
 <section class="spec-slider">
@@ -24,7 +28,9 @@ const doctors = allDoctors;
       
       <!-- ЛЕВАЯ КОЛОНКА: Заголовок, текст, стрелки -->
       <div class="spec-slider__header">
-        <h2 class="spec-slider__title">{title}</h2>
+        <h2 class:list={['spec-slider__title', { 'spec-slider__title--philosopher': titleFont === 'philosopher' }]}>
+  {title}
+</h2>
         {intro && <p class="spec-slider__intro">{intro}</p>}
         
         <!-- Стрелки (на десктопе внизу, на мобилке переедут наверх через CSS) -->
@@ -90,7 +96,8 @@ const doctors = allDoctors;
   /* ================= СЕКЦИЯ ================= */
   .spec-slider {
     padding: 60px 0 80px;
-    background: #fff;
+    /* background: #fff; */
+    background: transparent;
     overflow: hidden;
   }
   .spec-slider__container {
@@ -121,6 +128,9 @@ const doctors = allDoctors;
     color: #2c3e50;
     margin: 0 0 24px;
     letter-spacing: -0.02em;
+  }
+    .spec-slider__title.spec-slider__title--philosopher {
+    font-family: 'Philosopher', serif;
   }
   .spec-slider__intro {
     font-family: 'Montserrat', sans-serif;

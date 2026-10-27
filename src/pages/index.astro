@@ -17,9 +17,12 @@ import Gallery from '../components/Gallery.astro';
 import BeforeAfter from '../components/BeforeAfter.astro';
 import SpecialistsSlider from '../components/SpecialistsSlider.astro';
 import PriceCards from '../components/PriceCards.astro';
+import { getMainCases } from '../data/beforeafter';
+
+const mainCases = getMainCases();
 ---
 
-<Layout title="Главная — Косметологическая клиника «Молекула»">
+<Layout title="Клиника косметологии в Курске «Молекула» | Медицинский центр">
   <HeroSlider />
 
 <section class="py-16 md:py-20 px-6">
@@ -35,113 +38,103 @@ import PriceCards from '../components/PriceCards.astro';
     </p>
   </div>
 </section>
-
+	<div class="bg-beige">
   <Counters />
+</div>
+  <!-- Оборачиваем Преимущества и кнопку в бежевый фон -->
+  
+    <Benefits />
+   
+    <section class="pb-20 px-6">
+      <div class="max-w-[1200px] mx-auto text-center">
+        <a
+          href="/about/"
+          class="inline-block text-[13px] font-semibold tracking-[0.1em] uppercase text-[#a0b9e4] border-b border-[#a0b9e4] pb-2 hover:text-[#7f9cd6] hover:border-[#7f9cd6] transition-colors"
+        >
+          Узнать больше о клинике Молекула
+        </a>
+      </div>
+    </section>
+  
 
-  <section class="pb-20 px-6">
-    <div class="max-w-[1200px] mx-auto text-center">
-      <a
-        href="/about/"
-        class="inline-block text-[13px] font-semibold tracking-[0.1em] uppercase text-[#a0b9e4] border-b border-[#a0b9e4] pb-2 hover:text-[#7f9cd6] hover:border-[#7f9cd6] transition-colors"
-      >
-        Узнать больше о клинике Молекула
-      </a>
-    </div>
-  </section>
+  <Directions title="Наши направления" />
 
-    <Directions />
-	<Equipment />
-	<Preparations />
-	<Specialists />
-<ActionsSlider items={homeActions} title="Акции и спецпредложения" />
-	<Benefits />
-	<OnlineBooking />
-	<FAQ
-  title="Часто задаваемые вопросы"
-  intro="Потеря близкого человека — всегда тяжелое испытание..." 
-  items={[
-    {
-      q: 'Как выбрать надежную клинику косметологии?',
-      a: 'При выборе клиники обращайте внимание на лицензию, опыт врачей, наличие современного оборудования и отзывы пациентов. Мы работаем с 2015 года, все наши специалисты имеют профильное медицинское образование.'
-    },
-    {
-      q: 'Есть ли противопоказания к процедурам?',
-      a: 'Да, у каждой процедуры есть свои противопоказания. На первичной консультации врач собирает анамнез и оценивает возможные риски. Беременность, онкология, обострение хронических заболеваний — частые поводы отложить процедуру.'
-    },
-    {
-      q: 'Сколько стоит консультация врача?',
-      a: 'Первичная консультация косметолога — 1000 рублей. Если после консультации вы записываетесь на процедуру, стоимость консультации вычитается из её цены.'
-    },
-    {
-      q: 'Как проходит запись на приём?',
-      a: 'Записаться можно через форму на сайте, по телефону или в нашей группе ВКонтакте. Администратор подтвердит запись и напомнит о визите за день до приёма.'
-    },
-    {
-      q: 'Можно ли вернуть деньги, если процедура не подошла?',
-      a: 'Да, если процедура не была проведена или оказана некачественно — мы вернём стоимость. Все спорные ситуации решаются в индивидуальном порядке.'
-    },
-    {
-      q: 'Работаете ли вы с мужчинами?',
-      a: 'Да, у нас есть отдельное направление мужской косметологии. Мужчины обращаются за чисткой лица, лазерной эпиляцией, борьбой с выпадением волос и уходовыми процедурами.'
-    },
-  ]}
-/>
-<Blog 
-  title="Новости и полезные статьи" 
-  ids={['massage', 'nosogubnie-skladki', 'korrekciya-nosa','pyatna']} 
-/>
-<Reviews title="Отзывы наших пациентов" />
-<Gallery
-  title="Лицензии и сертификаты"
-  items={[
-    { image: '/images/gallery/license1.jpg', full: '/images/gallery/license1.jpg', alt: 'Лицензия 1' },
-    { image: '/images/gallery/license2.jpg', full: '/images/gallery/license2.jpg', alt: 'Лицензия 2' },
-    { image: '/images/gallery/license3.jpg', full: '/images/gallery/license3.jpg', alt: 'Лицензия 3' },
-	  { image: '/images/gallery/license3.jpg', full: '/images/gallery/license3.jpg', alt: 'Лицензия 3' },
-  ]}
-/>
-<BeforeAfter
-  title="До и после"
-  cases={[
-    {
-      before: '/images/do-posle/71-1.jpg',
-      after: '/images/do-posle/71-2.jpg',
-      description: 'Ботулинотерапия, SMAS лифтинг Ultraformer MPT',
-      services: [
-        { title: 'Ботулинотерапия', href: '/uslugi/inekcionnaya/botox/' },
-        { title: 'SMAS лифтинг Ultraformer MPT', href: '/uslugi/apparatnaya/smas-lifting/' }
-      ],
-      specialists: [
-        { name: 'Томс А. В.', href: '/doctors/toms/' }
-      ]
-    },
-    {
-      before: '/images/do-posle/20-1.jpg',
-      after: '/images/do-posle/20-2.jpg',
-      description: 'Микроигольчатый RF-лифтинг',
-      services: [
-        { title: 'Микроигольчатый RF-лифтинг', href: '/uslugi/apparatnaya/lifting-inus/' }
-      ],
-      specialists: [
-        { name: 'Сумина Д. С.', href: '/doctors/sumina/' }
-      ]
-    },
-    {
-      before: '/images/do-posle/21-1.jpg',
-      after: '/images/do-posle/21-2.jpg',
-      description: 'Микроигольчатый RF-лифтинг',
-      services: [
-        { title: 'Микроигольчатый RF-лифтинг', href: '/uslugi/apparatnaya/lifting-inus/' }
-      ],
-      specialists: [
-        { name: 'Сумина Д. С.', href: '/doctors/sumina/' }
-      ]
-    }
-  ]}
-/>
-<SpecialistsSlider 
-  title="Специалисты" 
-  intro="Наши врачи — эксперты в области эстетической медицины с многолетним опытом."
-/>
-<PriceCards />
+  <!-- Оборачиваем Специалистов в голубой фон -->
+  <div class="bg-soft">
+    <SpecialistsSlider 
+      title="Специалисты" 
+      intro="Наши врачи — эксперты в области эстетической медицины с многолетним опытом."
+      titleFont="philosopher"
+    />
+  </div>
+
+  <Equipment ids={['light-a-evo', 'inus', 'capello-e-light', 'innofill-iii']} />
+
+  
+    <Preparations />
+  
+<div class="bg-soft">
+  <BeforeAfter
+    title="До и после"
+    cases={mainCases}
+  /></div>
+
+ 
+ 
+    <ActionsSlider items={homeActions} title="Акции и спецпредложения" />
+ 
+ <div class="bg-soft">
+  <Blog 
+    title="Новости и полезные статьи" 
+    ids={['massage', 'nosogubnie-skladki', 'korrekciya-nosa','pyatna']} 
+  />
+</div>
+
+    <FAQ
+      title="Часто задаваемые вопросы"
+      intro="Потеря близкого человека — всегда тяжелое испытание..." 
+      items={[
+        {
+          q: 'Как выбрать надежную клинику косметологии?',
+          a: 'При выборе клиники обращайте внимание на лицензию, опыт врачей, наличие современного оборудования и отзывы пациентов. Мы работаем с 2015 года, все наши специалисты имеют профильное медицинское образование.'
+        },
+        {
+          q: 'Есть ли противопоказания к процедурам?',
+          a: 'Да, у каждой процедуры есть свои противопоказания. На первичной консультации врач собирает анамнез и оценивает возможные риски. Беременность, онкология, обострение хронических заболеваний — частые поводы отложить процедуру.'
+        },
+        {
+          q: 'Сколько стоит консультация врача?',
+          a: 'Первичная консультация косметолога — 1000 рублей. Если после консультации вы записываетесь на процедуру, стоимость консультации вычитается из её цены.'
+        },
+        {
+          q: 'Как проходит запись на приём?',
+          a: 'Записаться можно через форму на сайте, по телефону или в нашей группе ВКонтакте. Администратор подтвердит запись и напомнит о визите за день до приёма.'
+        },
+        {
+          q: 'Можно ли вернуть деньги, если процедура не подошла?',
+          a: 'Да, если процедура не была проведена или оказана некачественно — мы вернём стоимость. Все спорные ситуации решаются в индивидуальном порядке.'
+        },
+        {
+          q: 'Работаете ли вы с мужчинами?',
+          a: 'Да, у нас есть отдельное направление мужской косметологии. Мужчины обращаются за чисткой лица, лазерной эпиляцией, борьбой с выпадением волос и уходовыми процедурами.'
+        },
+      ]}
+    />
+ 
+<hr>
+ 
+    <Reviews title="Отзывы наших пациентов" />
+ 
+
+  <!-- <Gallery
+    title="Лицензии и сертификаты"
+    items={[
+      { image: '/images/gallery/license1.jpg', full: '/images/gallery/license1.jpg', alt: 'Лицензия 1' },
+      { image: '/images/gallery/license2.jpg', full: '/images/gallery/license2.jpg', alt: 'Лицензия 2' },
+      { image: '/images/gallery/license3.jpg', full: '/images/gallery/license3.jpg', alt: 'Лицензия 3' },
+    ]}
+  /> -->
+
+  <OnlineBooking />
+  <!-- <PriceCards /> -->
 </Layout>

@@ -475,14 +475,24 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
       document.addEventListener('astro:page-load', initScrollAnimations);
 	</script>
   <script>
-               // Регистрация Service Worker для PWA (только в production)
-      if ('serviceWorker' in navigator && import.meta.env.PROD) {
+    if ('serviceWorker' in navigator) {
+      if (import.meta.env.PROD) {
+        // Регистрация Service Worker для PWA (только в production)
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js').catch(() => {
             // Тихо игнорируем ошибку, если SW не зарегистрировался
           });
         });
+      } else {
+        // В dev-режиме принудительно удаляем Service Worker,
+        // чтобы он не ломал кэш при локальной разработке
+        navigator.serviceWorker.getRegistrations().then((registrations) => {
+          for (let registration of registrations) {
+            registration.unregister();
+          }
+        });
       }
+    }
   </script>
   <script>
       // Внедряем подсветку mark внутрь shadowRoot Pagefind
@@ -525,6 +535,22 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
   // не видит новые x-data автоматически, поэтому переинициализируем дерево.
   document.addEventListener('astro:after-swap', () => {
     Alpine.initTree(document.body);
+  });
+</script>
+<script>
+  // Плавный скролл к якорю при переходах через ClientRouter
+  document.addEventListener('astro:page-load', () => {
+    if (window.location.hash) {
+      const id = window.location.hash;
+      const element = document.querySelector(id);
+      
+      if (element) {
+        // Небольшая задержка, чтобы DOM успел отрисоваться и картинки заняли свои места
+        setTimeout(() => {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+      }
+    }
   });
 </script>
   <pagefind-modal></pagefind-modal>

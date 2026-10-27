@@ -49,7 +49,7 @@ const { items } = Astro.props;
   .actions-grid__container { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
   .actions-grid__list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
   .act-card {
-    position: relative; display: flex; background: #a0b9e4; border-radius: 12px; overflow: hidden; text-decoration: none; min-height: 320px;
+    position: relative; display: flex; background: #f5f0eb; border-radius: 12px; overflow: hidden; text-decoration: none; min-height: 320px;
     opacity: 0; transform: translateY(20px); transition: opacity 1.5s ease-in-out, transform 1.5s ease-in-out, box-shadow 0.3s ease;
   }
   .act-card.is-visible { opacity: 1; transform: translateY(0); }
@@ -60,9 +60,26 @@ const { items } = Astro.props;
   .act-card:nth-child(5) { transition-delay: 0.9s; }
   .act-card:nth-child(6) { transition-delay: 1.1s; }
   .act-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.1); }
-  .act-card__text { width: 55%; padding: 30px; display: flex; flex-direction: column; position: relative; z-index: 2; }
+ .act-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.1); }
+  .act-card__text { 
+    width: 55%; 
+    padding: 30px; 
+    display: flex; 
+    flex-direction: column; 
+    position: relative; 
+    z-index: 2; 
+  }
   .act-card__date { font-family: 'Montserrat', sans-serif; font-size: 13px; color: #d32f2f; margin-bottom: 20px; font-weight: 600; }
-  .act-card__title { font-family: 'Montserrat', sans-serif; font-size: 22px; font-weight: 700; color: #fff; margin: 0 0 16px; line-height: 1.3; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15); }
+   .act-card__title { 
+    font-family: 'Montserrat', sans-serif; 
+    font-size: 22px; 
+    font-weight: 700; 
+    color: #fff; 
+    margin: 0 0 16px; 
+    line-height: 1.3; 
+    /* Оставляем только плотную тень */
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 4px 12px rgba(0, 0, 0, 0.7); 
+  }
   .act-card__desc { font-family: 'Montserrat', sans-serif; font-size: 15px; color: #2c3e50; font-weight: 500; line-height: 1.5; margin: 0 0 30px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .act-card__desc p { margin: 0 0 10px; }
   .act-card__desc p:last-child { margin-bottom: 0; }

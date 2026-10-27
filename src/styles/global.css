@@ -252,3 +252,45 @@ dialog::backdrop {
       margin-bottom: 16px;
     }
   }
+  /* ================= ЦВЕТНЫЕ БЛОКИ (ОБЕРТКИ) ================= */
+
+/* Твой бежевый цвет (чуть сделал прозрачнее, чтобы не было слишком темно) */
+.bg-beige {
+  background-color: rgba(210, 193, 175, 0.1); 
+}
+
+/* Легкий голубой цвет (в тон твоему акцентному #a0b9e4) для чередования */
+.bg-soft {
+  background-color: rgba(160, 185, 228, 0.12);
+}
+
+/* Автоматически делаем фон внутренних секций прозрачным, 
+   чтобы был виден цвет обертки */
+.bg-beige > section,
+.bg-soft > section {
+  background-color: transparent !important;
+}
+/* ================= СТИЛЬ ЗАГОЛОВКОВ В СКОБКАХ ================= */
+.title-brackets {
+  position: relative;
+}
+
+/* Левая скобка */
+.title-brackets::before {
+  content: '[';
+  color: #a0b9e4;
+  margin-right: 10px;
+  font-weight: 300; /* Делаем скобку тонкой и изящной */
+  display: inline-block;
+  transform: translateY(-1px); /* Легкая коррекция по высоте */
+}
+
+/* Правая скобка */
+.title-brackets::after {
+  content: ']';
+  color: #a0b9e4;
+  margin-left: 10px;
+  font-weight: 300;
+  display: inline-block;
+  transform: translateY(-1px);
+}

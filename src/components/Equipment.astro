@@ -1,14 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { getImage } from '../utils/getImage';
-
-interface EquipmentItem {
-  id?: string;
-  title: string;
-  text: string;
-  image: string;
-  href: string;
-}
+import { equipmentList, type EquipmentItem } from '../data/equipment'; // <-- ИМПОРТ
 
 interface Props {
   ids?: string | string[];
@@ -17,38 +10,6 @@ interface Props {
   intro?: string;
 }
 
-// Единая база всех аппаратов клиники
-const allEquipment: EquipmentItem[] = [
-  {
-    id: 'harmony-xl',
-    title: 'Harmony XL',
-    text: 'Инновационная многофункциональная система, объединившая сразу пять передовых технологий, каждая из которых обеспечивает высокую эффективность и безопасность процедур.',
-    image: '/images/equipment/eq-1.jpg',
-    href: '/oborudovanie/harmony-xl/',
-  },
-  {
-    id: 'scarlet-rf-s',
-    title: 'Scarlet RF S',
-    text: 'Медицинский косметологический аппарат Scarlet RF S — первое в мире фракционное микроигольчатое радиочастотное устройство, стимулирующее регенерацию кожи.',
-    image: '/images/equipment/eq-2.jpg',
-    href: '/oborudovanie/scarlet-rf-s/',
-  },
-  {
-    id: 'inus',
-    title: 'Аппарат «Inus» (MEDRO, Южная Корея)',
-    text: 'Аппарат Inus — это прорыв в технологии микроигольчатого RF-лифтинга. Он сочетает биполярную RF-энергию и изолированные позолоченные иглы, что обеспечивает максимальную безопасность, комфорт и выраженный лифтинг-эффект без длительной реабилитации.',
-    image: '/images/apparats/05.jpg',
-    href: '/oborudovanie/#inus'
-  },
-  {
-    id: 'ultraformer',
-    title: 'Ultraformer',
-    text: 'SMAS-лифтинг без операции. Подтяжка овала лица и коррекция второго подбородка.',
-    image: '/images/equipment/eq-4.jpg',
-    href: '/oborudovanie/ultraformer/',
-  },
-];
-
 const { 
   ids,
   items,
@@ -56,11 +17,11 @@ const {
   intro = 'Наша косметологическая практика неизменно ориентирована на передовые технологии и оснащена самым современным оборудованием.'
 } = Astro.props;
 
-let displayItems = allEquipment;
+let displayItems = equipmentList;
 
 if (ids) {
   const idArray = Array.isArray(ids) ? ids : [ids];
-  displayItems = idArray.map(id => allEquipment.find(e => e.id === id)).filter(Boolean) as EquipmentItem[];
+  displayItems = idArray.map(id => equipmentList.find(e => e.id === id)).filter(Boolean) as EquipmentItem[];
 } else if (items) {
   displayItems = items;
 }
@@ -71,20 +32,24 @@ const total = displayItems.length;
 <section class:list={['equipment', { 'equipment--single': total === 1 }]}>
   <div class="equipment__container">
     <h2 class="equipment__title">{title}</h2>
-    <p class="equipment__intro">{intro}</p>
+        {intro && <p class="equipment__intro">{intro}</p>}
   </div>
 
   <div class="equipment__slider swiper">
     <div class="swiper-wrapper">
-      {displayItems.map((item) => {
-        const img = getImage(item.image);
+            {displayItems.map((item) => {
+        const targetImage = item.sliderImage || item.image;
+        const targetMobileImage = item.mobileImage || targetImage;
+        
+        const img = getImage(targetImage);
+        const mobImg = getImage(targetMobileImage);
 
         return (
           <div class="swiper-slide">
             <article class="equipment__card">
               <div class="equipment__card-text">
                 <h3 class="equipment__card-title">{item.title}</h3>
-                <p class="equipment__card-desc">{item.text}</p>
+               <p class="equipment__card-desc">{item.shortText}</p>
                 <a href={item.href} class="equipment__card-link">
                   <span class="equipment__plus">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -94,18 +59,23 @@ const total = displayItems.length;
                   <span>Подробнее</span>
                 </a>
               </div>
-              <div class="equipment__card-image">
-                {img ? (
-                  <Image 
-                    src={img} 
-                    alt={item.title} 
-                    loading="lazy" 
-                    widths={[400, 800]} 
-                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  />
-                ) : (
-                  <img src={item.image} alt={item.title} loading="lazy" />
-                )}
+                          <div class="equipment__card-image">
+                <picture>
+                  <!-- Мобильная версия картинки -->
+                  {mobImg && <source media="(max-width: 768px)" srcset={mobImg.src} />}
+                  <!-- Десктопная версия -->
+                  {img ? (
+                    <Image 
+                      src={img} 
+                      alt={item.title} 
+                      loading="lazy" 
+                      widths={[400, 800]} 
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    />
+                  ) : (
+                    <img src={targetImage} alt={item.title} loading="lazy" />
+                  )}
+                </picture>
               </div>
             </article>
           </div>
@@ -245,6 +215,17 @@ const total = displayItems.length;
     text-transform: uppercase;
     transition: color .2s ease;
     align-self: flex-start;
+   text-decoration: none !important; 
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+    /* Убираем стандартную обводку браузера при клике/фокусе */
+  .equipment__card-link:focus,
+  .equipment__card-link:focus-visible,
+  .equipment__card-link:active {
+    outline: none;
+    box-shadow: none;
   }
   .equipment__card-link:hover { color: #7f9cd6; }
   .equipment__plus {
@@ -258,10 +239,18 @@ const total = displayItems.length;
     justify-content: center;
     flex-shrink: 0;
     transition: transform .25s ease, background .2s ease;
+overflow: hidden; 
+    will-change: transform;
+  }
+    .equipment__plus:focus,
+  .equipment__plus:focus-visible {
+    outline: none;
   }
   .equipment__card-link:hover .equipment__plus {
     transform: rotate(90deg);
     background: #7f9cd6;
+    overflow: hidden; 
+    will-change: transform;
   }
 
   /* ================= ПАГИНАЦИЯ ================= */
@@ -385,33 +374,42 @@ const total = displayItems.length;
     
     .equipment__card {
       flex-direction: column;
-      background: transparent;
-      border-radius: 0;
+      background: #fff; /* Белый фон карточки */
+      border-radius: 20px;
+      border: 1px solid #e5e7eb; /* Рамка, как у карточек направлений */
+      overflow: hidden;
       min-height: auto;
-      overflow: visible;
       gap: 0;
     }
+    
     .equipment__card-image {
-      position: static;
+      position: relative;
       order: -1;
+      width: 100%;
+      aspect-ratio: 1 / 1; /* Квадратная картинка сверху */
+      margin-bottom: 0;
       background: #f5f0eb;
-      border-radius: 20px;
-      padding: 30px 20px;
-      margin-bottom: 22px;
-      min-height: 280px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      padding: 0; /* Убрали отступы, чтобы картинка заполнила весь блок */
     }
+    
+    .equipment__card-image picture {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    
     .equipment__card-image img {
-      max-height: 240px;
-      max-width: 100%;
-      object-fit: contain;
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* Картинка заполняет всю площадь */
+      object-position: center;
+      display: block;
     }
+    
     .equipment__card-text {
-      position: static;
+      position: relative;
       background: none;
-      padding: 0;
+      padding: 24px 20px; /* Вернули отступы для текста */
       max-width: 100%;
       display: flex;
       flex-direction: column;
@@ -437,6 +435,29 @@ const total = displayItems.length;
     }
     .equipment__progress { margin-left: 16px; width: 110px; }
     .equipment__toggle { margin-left: 12px; width: 30px; height: 30px; }
+  }
+    /* ================= ТОТАЛЬНОЕ УНИЧТОЖЕНИЕ ЛИНИИ ПРИ HOVER ================= */
+  .equipment__card-link,
+  .equipment__card-link:hover,
+  .equipment__card-link:focus,
+  .equipment__card-link:active,
+  .equipment__card-link span,
+  .equipment__card-link span:hover {
+    text-decoration: none !important; 
+    border: none !important; 
+    border-bottom: none !important; 
+    outline: none !important; 
+    box-shadow: none !important;
+  }
+
+  /* На случай, если линия нарисована через псевдоэлемент (::after или ::before) */
+  .equipment__card-link::after,
+  .equipment__card-link::before,
+  .equipment__card-link span::after,
+  .equipment__card-link span::before {
+    content: none !important;
+    display: none !important;
+    border: none !important;
   }
 </style>
 

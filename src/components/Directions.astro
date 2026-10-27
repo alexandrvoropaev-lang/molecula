@@ -3,13 +3,20 @@ import { getServicesByDirection } from '../data/services';
 import { Image } from 'astro:assets';
 import { getImage } from '../utils/getImage';
 
+// ДОБАВЛЕНО: Интерфейс для приема заголовка
+interface Props {
+  title?: string;
+}
+// ДОБАВЛЕНО: Значение по умолчанию
+const { title = 'Все направления' } = Astro.props;
+
 const directions = [
-  { title: 'Аппаратная косметология', slug: 'apparatnaya-cosmetologia', icon: '/images/directions/icon-apparatnaya.jpg' },
-  { title: 'Инъекционная косметология', slug: 'ineczionnaya-cosmetologia', icon: '/images/directions/icon-inekcionnaya.jpg' },
-  { title: 'Лазерная косметология', slug: 'lazernaya-cosmetologia', icon: '/images/directions/icon-lazernaya.jpg' },
-  { title: 'Эстетическая косметология', slug: 'esteticheskaya-cosmetologia', icon: '/images/directions/icon-esteticheskaya.jpg' },
-  { title: 'Трихология', slug: 'trihologia', icon: '/images/directions/icon-epilyaciya.jpg' },
-  { title: 'Дерматология', slug: 'dermatologiya', icon: '/images/directions/icon-muzhskaya.jpg' },
+  { title: 'Аппаратная косметология', slug: 'apparatnaya-cosmetologia', icon: '/images/directions/apparat.png' },
+  { title: 'Инъекционная косметология', slug: 'ineczionnaya-cosmetologia', icon: '/images/directions/ukol.png' },
+  { title: 'Лазерная косметология', slug: 'lazernaya-cosmetologia', icon: '/images/directions/lazer.png' },
+  { title: 'Эстетическая косметология', slug: 'esteticheskaya-cosmetologia', icon: '/images/directions/estet.png' },
+  { title: 'Трихология', slug: 'trihologia', icon: '/images/directions/triho.png' },
+  { title: 'Дерматология', slug: 'dermatologiya', icon: '/images/directions/niti.png' },
 ];
 
 const total = directions.length;
@@ -17,7 +24,8 @@ const total = directions.length;
 
 <section class="directions" x-data={`{ active: 2, total: ${total} }`}>
   <div class="directions__container">
-    <h2 class="directions__title">Все направления</h2>
+    <!-- ИЗМЕНЕНО: Теперь выводится переменная title -->
+    <h2 class="directions__title">{title}</h2>
   </div>
 
   <!-- Swiper с категориями -->
@@ -200,7 +208,6 @@ const total = directions.length;
     text-decoration: none;
   }
   
-  /* ИЗМЕНЕНО: Убрали background-image, теперь это контейнер для тега img */
   .directions__card-bg {
     position: absolute;
     inset: 0;
@@ -208,7 +215,6 @@ const total = directions.length;
     transition: opacity .35s ease;
     z-index: 0;
   }
-  /* НОВОЕ: Стили для оптимизированной картинки */
   .directions__card-bg img {
     width: 100%;
     height: 100%;
@@ -328,7 +334,6 @@ const total = directions.length;
       height: 34px;
     }
     
-    /* ИСПРАВЛЕННЫЙ МОБИЛЬНЫЙ ВИД */
     .directions__grid {
       grid-template-columns: repeat(2, 1fr);
       gap: 16px;
@@ -343,14 +348,13 @@ const total = directions.length;
       border-radius: 0;
     }
     
-    /* ИЗМЕНЕНО: На мобилке делаем относительное позиционирование и скрываем лишнее */
     .directions__card-bg {
       position: relative;
       opacity: 1;
       width: 100%;
       aspect-ratio: 1 / 1;
       border-radius: 16px;
-      overflow: hidden; /* Чтобы картинка не вылезала за скругления */
+      overflow: hidden;
       margin-bottom: 12px;
     }
     .directions__card-bg img {

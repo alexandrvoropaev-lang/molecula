@@ -19,37 +19,48 @@ import BeforeAfter from '../components/BeforeAfter.astro';
 import SpecialistsSlider from '../components/SpecialistsSlider.astro';
 ---
 
-<Layout title="Главная — Косметологическая клиника «Молекула»">
+<Layout title="Клиника косметологии «Молекула» в Курске | О клинике «Молекула»">
   <PageHero
     title="О клинике врачебной косметологии «Молекула»"
     image="/images/page-hero/fon-47.jpg"
   />
 
-<section class="py-16 md:py-20 px-6">
+<section class="pt-8 pb-16 md:pt-10 md:pb-20 px-6">
   <div class="max-w-[1200px] mx-auto">
-    <p class="text-long max-w-[1200px] mx-auto mt-6">
+    <p class="text-long">
      Приветствуем вас в клинике врачебной косметологии «Молекула» в Курске — месте, где красота встречается с наукой, а эстетика сочетается с доказательной медициной. Прием ведет врач-косметолог, к.м.н Сумина Дарья Сергеевна, которая не просто выполняет процедуры, а подходит к каждому случаю как диагност и исследователь.
     </p>
-	<p class="text-long max-w-[1200px] mx-auto mt-6">
+	<p class="text-long mt-6">
     Если вы ищете не просто «салон красоты», а медицинский подход к уходу за кожей, хотите получить не временный эффект, а долгосрочный результат, основанный на физиологии и индивидуальных особенностях вашего организма, — вы пришли по адресу, косметология «Молекула» - это ваш выбор!
     </p>
-
   </div>
 </section>
-
+<div class="bg-beige">
   <Counters />
+</div>
 
 
   <Benefits />
-  <SpecialistsSlider 
-  title="Специалисты" 
-  intro="Наши врачи — эксперты в области эстетической медицины с многолетним опытом."
-/>
+  <div class="bg-soft">
+    <SpecialistsSlider 
+      title="Специалисты" 
+      intro="Наши врачи — эксперты в области эстетической медицины с многолетним опытом."
+      titleFont="philosopher"
+    />
+  </div>
 	<Equipment />
 	<Preparations />
-	
+  <!-- Блок с видео -->
+   <div class="bg-beige">
+  <Video 
+    title="Видео"
+    videos={[
+      { src: "/video/about.mp4", title: "О клинике", poster: "/cover.jpg" },
+      { src: "/video/preparaty.mp4", title: "Препараты", poster: "/cover.jpg" }
+    ]} 
+  /></div>	
 
-<Reviews title="Отзывы наших пациентов" />
+
 <Gallery
   title="Лицензии и сертификаты"
   items={[
@@ -58,14 +69,7 @@ import SpecialistsSlider from '../components/SpecialistsSlider.astro';
     { image: '/images/gallery/license3.jpg', full: '/images/gallery/license3.jpg', alt: 'Лицензия 3' },
   ]}
 />
-  <!-- Блок с видео -->
-  <Video 
-    title="Видео"
-    videos={[
-      { src: "/video/about.mp4", title: "О клинике", poster: "/cover.jpg" },
-      { src: "/video/preparaty.mp4", title: "Препараты", poster: "/cover.jpg" }
-    ]} 
-  />
-
+<hr>
+<Reviews title="Отзывы наших пациентов" />
 <OnlineBooking />
 </Layout>

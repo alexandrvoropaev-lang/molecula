@@ -3,6 +3,32 @@ import { siteConfig } from '../data/site';
 import { services, menu } from '../data/menu';
 
 const { phone, phoneHref, address, hours } = siteConfig;
+
+const currentPath = Astro.url.pathname.endsWith('/') 
+  ? Astro.url.pathname 
+  : Astro.url.pathname + '/';
+
+function isActive(href: string) {
+  if (href === '/') return currentPath === '/';
+  return currentPath.startsWith(href);
+}
+
+function isAboutActive() {
+  const aboutItem = menu[0];
+  if (isActive(aboutItem.href)) return true;
+  if (aboutItem.submenu) {
+    return aboutItem.submenu.some(sub => isActive(sub.href));
+  }
+  return false;
+}
+
+// Вычисляем индекс активной услуги для мега-меню
+let activeServiceIndex = 0;
+services.forEach((s, i) => {
+  if (isActive(s.href)) {
+    activeServiceIndex = i;
+  }
+});
 ---
 
 <header class="relative font-[Montserrat,sans-serif]" @mouseleave="servicesOpen = false">
@@ -29,7 +55,7 @@ const { phone, phoneHref, address, hours } = siteConfig;
           <circle cx="12" cy="10" r="3"/>
         </svg>
         <div class="leading-tight min-w-0">
-          <a href="/contacts/" class="block text-[#2c3e50] hover:text-[#a0b9e4] transition whitespace-nowrap">{address}</a>
+          <a href="/contacts/" class:list={['block transition whitespace-nowrap', isActive('/contacts/') ? 'text-[#a0b9e4]' : 'text-[#2c3e50] hover:text-[#a0b9e4]']}>{address}</a>
           <div class="hidden xl:block text-[13px] text-gray-400 mt-0.5 whitespace-nowrap">{hours}</div>
         </div>
       </div>
@@ -174,7 +200,10 @@ const { phone, phoneHref, address, hours } = siteConfig;
           <button
             type="button"
             @click="mobileScreen = 'about'"
-            class="w-full flex items-center justify-between py-4 border-b border-gray-100 text-[#2c3e50] text-[15px] uppercase tracking-[0.05em] hover:text-[#a0b9e4] transition"
+            class:list={[
+              "w-full flex items-center justify-between py-4 border-b border-gray-100 text-[15px] uppercase tracking-[0.05em] transition",
+              isAboutActive() ? "text-[#a0b9e4]" : "text-[#2c3e50] hover:text-[#a0b9e4]"
+            ]}
           >
             <span>О клинике</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="text-gray-400">
@@ -185,7 +214,10 @@ const { phone, phoneHref, address, hours } = siteConfig;
           <button
             type="button"
             @click="mobileScreen = 'services'"
-            class="w-full flex items-center justify-between py-4 border-b border-gray-100 text-[#2c3e50] text-[15px] uppercase tracking-[0.05em] hover:text-[#a0b9e4] transition"
+            class:list={[
+              "w-full flex items-center justify-between py-4 border-b border-gray-100 text-[15px] uppercase tracking-[0.05em] transition",
+              currentPath.startsWith('/uslugi/') ? "text-[#a0b9e4]" : "text-[#2c3e50] hover:text-[#a0b9e4]"
+            ]}
           >
             <span>Услуги</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="text-gray-400">
@@ -197,7 +229,10 @@ const { phone, phoneHref, address, hours } = siteConfig;
             <a
               href={item.href}
               data-astro-reload={item.href === '/reviews/' ? true : undefined}
-              class="w-full flex items-center justify-between py-4 border-b border-gray-100 text-[#2c3e50] text-[15px] uppercase tracking-[0.05em] hover:text-[#a0b9e4] transition"
+              class:list={[
+                "w-full flex items-center justify-between py-4 border-b border-gray-100 text-[15px] uppercase tracking-[0.05em] transition",
+                isActive(item.href) ? "text-[#a0b9e4]" : "text-[#2c3e50] hover:text-[#a0b9e4]"
+              ]}
             >
               <span>{item.title}</span>
             </a>
@@ -223,7 +258,10 @@ const { phone, phoneHref, address, hours } = siteConfig;
             <button
               type="button"
               @click={`mobileGoCategory(${i}, '${s.title.replace(/'/g, "\\'")}')`}
-              class="w-full flex items-center justify-between py-4 border-b border-gray-100 text-[#2c3e50] text-[15px] hover:text-[#a0b9e4] transition text-left"
+              class:list={[
+                "w-full flex items-center justify-between py-4 border-b border-gray-100 text-[15px] transition text-left",
+                isActive(s.href) ? "text-[#a0b9e4]" : "text-[#2c3e50] hover:text-[#a0b9e4]"
+              ]}
             >
               <span>{s.title}</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="text-gray-400 flex-shrink-0">
@@ -244,7 +282,10 @@ const { phone, phoneHref, address, hours } = siteConfig;
               {s.items.map((sub) => (
               <a
                 href={sub.href}
-                class="block py-4 border-b border-gray-100 text-[#2c3e50] text-[15px] font-medium hover:text-[#a0b9e4] transition"
+                class:list={[
+                  "block py-4 border-b border-gray-100 text-[15px] font-medium transition",
+                  isActive(sub.href) ? "text-[#a0b9e4]" : "text-[#2c3e50] hover:text-[#a0b9e4]"
+                ]}
               >
                 {sub.title}
               </a>
@@ -263,7 +304,10 @@ const { phone, phoneHref, address, hours } = siteConfig;
             <a
               href={sub.href}
               data-astro-reload={sub.href === '/reviews/' ? true : undefined}
-              class="block py-4 border-b border-gray-100 text-[#2c3e50] text-[15px] font-medium hover:text-[#a0b9e4] transition"
+              class:list={[
+                "block py-4 border-b border-gray-100 text-[15px] font-medium transition",
+                isActive(sub.href) ? "text-[#a0b9e4]" : "text-[#2c3e50] hover:text-[#a0b9e4]"
+              ]}
             >
               {sub.title}
             </a>
@@ -284,9 +328,12 @@ const { phone, phoneHref, address, hours } = siteConfig;
       <!-- Все услуги -->
       <button
         type="button"
-        @click="servicesOpen = !servicesOpen"
-        @mouseenter="servicesOpen = true"
-        class="flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-[#eef2fa] text-[#2c3e50] text-[15px] hover:bg-[#e0e7f5] transition flex-shrink-0 min-w-[190px] cursor-pointer"
+        @click={`servicesOpen = !servicesOpen; if (servicesOpen) servicesActive = ${activeServiceIndex}`}
+        @mouseenter={`servicesOpen = true; servicesActive = ${activeServiceIndex}`}
+        class:list={[
+          "flex items-center justify-center gap-2.5 px-6 py-3 rounded-full text-[15px] transition flex-shrink-0 min-w-[190px] cursor-pointer",
+          currentPath.startsWith('/uslugi/') ? "bg-[#a0b9e4] text-white" : "bg-[#eef2fa] text-[#2c3e50] hover:bg-[#e0e7f5]"
+        ]}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" x-show="!servicesOpen">
           <path d="M3 6h18M3 12h18M3 18h18"/>
@@ -299,7 +346,7 @@ const { phone, phoneHref, address, hours } = siteConfig;
 
       <!-- Навигация -->
       <nav class="flex items-center gap-0.5 flex-1 justify-center">
-        <a href="/" class="px-2.5 py-2 text-[15px] font-medium text-[#2c3e50] hover:text-[#a0b9e4] transition whitespace-nowrap">
+        <a href="/" class:list={['px-2.5 py-2 text-[15px] font-medium transition whitespace-nowrap shrink-0', isActive('/') ? 'text-[#a0b9e4]' : 'text-[#2c3e50] hover:text-[#a0b9e4]']}>
           Главная
         </a>
         
@@ -307,13 +354,13 @@ const { phone, phoneHref, address, hours } = siteConfig;
           menu.map((item) =>
             item.submenu ? (
               <div class="relative group shrink-0">
-                <a href={item.href} class="px-2.5 py-2 text-[15px] font-medium text-[#2c3e50] hover:text-[#a0b9e4] transition inline-flex items-center gap-1 whitespace-nowrap">
+                <a href={item.href} class:list={['px-2.5 py-2 text-[15px] font-medium transition inline-flex items-center gap-1 whitespace-nowrap', isAboutActive() ? 'text-[#a0b9e4]' : 'text-[#2c3e50] hover:text-[#a0b9e4]']}>
                   {item.title}
                 </a>
                 <div class="absolute left-0 top-full pt-3 hidden group-hover:block z-40">
                   <div class="bg-white shadow-lg rounded border border-gray-100 py-2 min-w-[240px]">
                     {item.submenu.map((sub) => (
-                      <a href={sub.href} data-astro-reload={sub.href === '/reviews/' ? true : undefined} class="block px-5 py-2.5 text-[14px] font-medium text-[#2c3e50] hover:bg-[#f6f8fb] hover:text-[#a0b9e4] transition whitespace-nowrap">
+                      <a href={sub.href} data-astro-reload={sub.href === '/reviews/' ? true : undefined} class:list={['block px-5 py-2.5 text-[14px] font-medium transition whitespace-nowrap', isActive(sub.href) ? 'text-[#a0b9e4]' : 'text-[#2c3e50] hover:bg-[#f6f8fb] hover:text-[#a0b9e4]']}>
                         {sub.title}
                       </a>
                     ))}
@@ -321,7 +368,7 @@ const { phone, phoneHref, address, hours } = siteConfig;
                 </div>
               </div>
             ) : (
-              <a href={item.href} data-astro-reload={item.href === '/reviews/' ? true : undefined} class="px-2.5 py-2 text-[15px] font-medium text-[#2c3e50] hover:text-[#a0b9e4] transition whitespace-nowrap shrink-0">
+              <a href={item.href} data-astro-reload={item.href === '/reviews/' ? true : undefined} class:list={['px-2.5 py-2 text-[15px] font-medium transition whitespace-nowrap shrink-0', isActive(item.href) ? 'text-[#a0b9e4]' : 'text-[#2c3e50] hover:text-[#a0b9e4]']}>
                 {item.title}
               </a>
             )
@@ -401,7 +448,7 @@ const { phone, phoneHref, address, hours } = siteConfig;
                 <ul x-ref="sc" @scroll="refresh()" class="subcat-scroll">
                   {s.items.map((sub) => (
                     <li>
-                      <a href={sub.href} class="block text-[15px] font-medium text-[#2c3e50] hover:text-[#a0b9e4] transition py-2.5">
+                      <a href={sub.href} class:list={['block text-[15px] font-medium transition py-2.5', isActive(sub.href) ? 'text-[#a0b9e4]' : 'text-[#2c3e50] hover:text-[#a0b9e4]']}>
                         {sub.title}
                       </a>
                     </li>

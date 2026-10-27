@@ -2,135 +2,12 @@
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import BeforeAfter from '../components/BeforeAfter.astro';
-
-// ============================================================
-// ДАННЫЕ ТАБОВ
-// ============================================================
-const tabs = [
-  {
-    id: 'epil',
-    label: 'Эпиляция',
-    cases: [
-      {
-        before: '/images/do-posle/20-1.jpg',
-        after: '/images/do-posle/20-2.jpg',
-        description: 'Результат после лазерной эпиляции александритовым лазером',
-        services: [
-          { title: 'Лазерная эпиляция', href: '/uslugi/lazernaya-cosmetologia/epilyacziya/' }
-        ],
-        specialists: [
-          { name: 'Сумина Д. С.', href: '/doctors/sumina/' }
-        ]
-      },
-      {
-        before: '/images/do-posle/epil-2-1.jpg',
-        after: '/images/do-posle/epil-2-2.jpg',
-        description: 'Результат после лазерной эпиляции',
-        services: [
-          { title: 'Лазерная эпиляция', href: '/uslugi/lazernaya-cosmetologia/epilyacziya/' }
-        ],
-        specialists: [
-          { name: 'Сумина Д. С.', href: '/doctors/sumina/' }
-        ]
-      },
-       {
-        before: '/images/do-posle/epil-2-1.jpg',
-        after: '/images/do-posle/epil-2-2.jpg',
-        description: 'Результат после лазерной эпиляции',
-        services: [
-          { title: 'Лазерная эпиляция', href: '/uslugi/lazernaya-cosmetologia/epilyacziya/' }
-        ],
-        specialists: [
-          { name: 'Сумина Д. С.', href: '/doctors/sumina/' }
-        ]
-      },
-    ],
-  },
-  {
-    id: 'chistka',
-    label: 'Чистка лица',
-    cases: [
-      {
-        before: '/images/do-posle/chistka-1-1.jpg',
-        after: '/images/do-posle/chistka-1-2.jpg',
-        description: 'Результат после косметологической чистки лица',
-        services: [
-          { title: 'Чистка лица', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/' }
-        ],
-        specialists: [
-          { name: 'Пантюхова В. Е.', href: '/doctors/pantyukhova/' }
-        ]
-      },
-    ],
-  },
-  {
-    id: 'inekcii',
-    label: 'Инъекционная косметология',
-    cases: [
-      {
-        before: '/images/do-posle/inekcii-1-1.jpg',
-        after: '/images/do-posle/inekcii-1-2.jpg',
-        description: 'Результат после биоревитализации',
-        services: [
-          { title: 'Биоревитализация', href: '/uslugi/ineczionnaya-cosmetologia/biorevitalizacia/' }
-        ],
-        specialists: [
-          { name: 'Сумина Д. С.', href: '/doctors/sumina/' }
-        ]
-      },
-    ],
-  },
-  {
-    id: 'rf',
-    label: 'RF-лифтинг',
-    cases: [
-      {
-        before: '/images/do-posle/rf-1-1.jpg',
-        after: '/images/do-posle/rf-1-2.jpg',
-        description: 'Результат после микроигольчатого RF-лифтинга',
-        services: [
-          { title: 'Микроигольчатый RF-лифтинг', href: '/uslugi/apparatnaya-cosmetologia/lifting-inus/' }
-        ],
-        specialists: [
-          { name: 'Сумина Д. С.', href: '/doctors/sumina/' }
-        ]
-      },
-      {
-        before: '/images/do-posle/rf-2-1.jpg',
-        after: '/images/do-posle/rf-2-2.jpg',
-        description: 'Результат после RF-лифтинга',
-        services: [
-          { title: 'RF-лифтинг', href: '/uslugi/apparatnaya-cosmetologia/' }
-        ],
-        specialists: [
-          { name: 'Сумина Д. С.', href: '/doctors/sumina/' }
-        ]
-      },
-    ],
-  },
-  {
-    id: 'apparat',
-    label: 'Аппаратная косметология',
-    cases: [
-      {
-        before: '/images/do-posle/apparat-1-1.jpg',
-        after: '/images/do-posle/apparat-1-2.jpg',
-        description: 'Результат после аппаратной процедуры',
-        services: [
-          { title: 'Аппаратная косметология', href: '/uslugi/apparatnaya-cosmetologia/' }
-        ],
-        specialists: [
-          { name: 'Сумина Д. С.', href: '/doctors/sumina/' }
-        ]
-      },
-    ],
-  },
-];
+import { beforeAfterData } from '../data/beforeafter';
 ---
 
 <Layout
-  title="Фото до и после — Клиника «Молекула» в Курске"
-  description="Результаты процедур клиники «Молекула»: до и после лазерной эпиляции, чистки лица, инъекций и аппаратных процедур."
+  title="Фото до и после | Клиника «Молекула» в Курске"
+  description="Результаты процедур клиники «Молекула»: до и после лазерной эпиляции, чистки лица, инъекций и аппаратных процедур. Запишитесь: ☎ +7 (4712) 749-800."
 >
   <PageHero
     title="До и после"
@@ -141,7 +18,7 @@ const tabs = [
     <div class="do-posle__container">
       <!-- ТАБЫ -->
       <div class="do-posle__tabs" role="tablist">
-        {tabs.map((t, i) => (
+        {beforeAfterData.map((t, i) => (
           <button
             type="button"
             class:list={['do-posle__tab', { 'is-active': i === 0 }]}
@@ -155,12 +32,14 @@ const tabs = [
       </div>
 
       <!-- КОНТЕНТ ТАБОВ -->
-      {tabs.map((t, i) => (
+      {beforeAfterData.map((t, i) => (
         <div
           class="do-posle__panel"
           data-panel={t.id}
           data-active={i === 0 ? 'true' : 'false'}
         >
+          <h2 class="do-posle__panel-title">{t.label}</h2>
+          
           <BeforeAfter cases={t.cases} title="" />
         </div>
       ))}
@@ -175,7 +54,7 @@ const tabs = [
     background: #fff;
   }
   .do-posle__container {
-    max-width: 1200px;
+    max-width: 1400px;
     margin: 0 auto;
     padding: 0 40px;
   }
@@ -184,13 +63,14 @@ const tabs = [
   .do-posle__tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
     justify-content: center;
-    margin-bottom: 32px;
+    /* УВЕЛИЧИЛИ ОТСТУП СНИЗУ (от табов до заголовка) */
+    margin-bottom: 56px; 
   }
   .do-posle__tab {
-    padding: 10px 22px;
-    border-radius: 1px; /* Скругление как в блоге */
+    padding: 10px 18px;
+    border-radius: 1px;
     border: 1px solid #e5e7eb;
     background: #fff;
     color: #5a6b7a;
@@ -200,7 +80,7 @@ const tabs = [
     cursor: pointer;
     transition: background .2s ease, color .2s ease, border-color .2s ease;
     white-space: nowrap;
-    text-transform: none; /* Убрали капс, чтобы выглядело как в блоге */
+    text-transform: none;
     letter-spacing: normal;
   }
   .do-posle__tab:hover {
@@ -213,6 +93,18 @@ const tabs = [
     color: #fff;
   }
 
+  /* ================= ЗАГОЛОВОК ПАНЕЛИ ================= */
+  .do-posle__panel-title {
+    text-align: center;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 32px;
+    color: #2c3e50;
+    /* УМЕНЬШИЛИ ОТСТУП СНИЗУ (от заголовка до карточек) */
+    margin: 0 0 -18px; 
+    line-height: 1.25;
+  }
+
   /* ================= ПАНЕЛИ ================= */
   .do-posle__panel {
     display: none;
@@ -223,9 +115,18 @@ const tabs = [
 
   /* ================= ПЛАНШЕТ ================= */
   @media (max-width: 1024px) {
+    .do-posle__container {
+      padding: 0 24px;
+    }
     .do-posle__tab {
-      padding: 12px 16px;
+      padding: 10px 14px;
       font-size: 12px;
+    }
+    .do-posle__tabs {
+      margin-bottom: 40px; 
+    }
+    .do-posle__panel-title {
+      font-size: 26px;
     }
   }
 
@@ -238,14 +139,13 @@ const tabs = [
       padding: 0;
     }
     
-    /* Горизонтальный скролл табов */
     .do-posle__tabs {
       flex-wrap: nowrap;
       overflow-x: auto;
-      justify-content: flex-start; /* Прижимаем влево для скролла */
-      margin-bottom: 26px;
+      justify-content: flex-start;
+      margin-bottom: 30px; /* Увеличили на мобилке */
       padding: 0 24px;
-      padding-bottom: 6px; /* Отступ, чтобы скролл не перекрывал кнопки */
+      padding-bottom: 6px;
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
@@ -253,10 +153,16 @@ const tabs = [
       display: none;
     }
     
-    /* Размеры табов как в блоге */
     .do-posle__tab {
-      padding: 8px 18px;
+      padding: 8px 16px;
       font-size: 13px;
+    }
+
+    .do-posle__panel-title {
+      font-size: 22px;
+      text-align: left;
+      padding: 0 24px;
+      margin-bottom: 20px; /* Уменьшили на мобилке */
     }
     
     .do-posle__panel {
@@ -293,11 +199,11 @@ const tabs = [
           p.dataset.active = p.dataset.panel === id ? 'true' : 'false';
         });
 
-        // Обновляем все Swiper-ы — ранее скрытые могли иметь 0 ширину
         requestAnimationFrame(() => {
-          if (window.__baSwipers) {
-            window.__baSwipers.forEach((s) => {
-              try { s.update(); } catch (_) {}
+          const activePanel = root.querySelector(`.do-posle__panel[data-panel="${id}"]`);
+          if (activePanel) {
+            activePanel.querySelectorAll('.swiper').forEach((el) => {
+              if (el.swiper) el.swiper.update();
             });
           }
           window.dispatchEvent(new Event('resize'));
@@ -305,11 +211,11 @@ const tabs = [
       });
     });
 
-    // После загрузки всех Swiper — синхронизируем (первый таб активный)
     setTimeout(() => {
-      if (window.__baSwipers) {
-        window.__baSwipers.forEach((s) => {
-          try { s.update(); } catch (_) {}
+      const activePanel = root.querySelector('.do-posle__panel[data-active="true"]');
+      if (activePanel) {
+        activePanel.querySelectorAll('.swiper').forEach((el) => {
+          if (el.swiper) el.swiper.update();
         });
       }
     }, 300);

@@ -51,8 +51,15 @@ const imgAction = getImage(action.image);
           {action.pageText && (
             <div class="action-text" set:html={action.pageText} />
           )}
-                 <div class="action-content__actions">
-            <a href="#" data-open-modal="modal-appointment" class="btn-primary">Записаться</a>
+                                  <div class="action-content__actions">
+            <a 
+              href="#" 
+              data-open-modal="modal-appointment" 
+              class="btn-primary"
+              data-service={action.formService || action.title}
+            >
+              Записаться
+            </a>
 
             {action.detailLink && (
               <a href={action.detailLink} class="btn-secondary">

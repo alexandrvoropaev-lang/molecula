@@ -85,17 +85,29 @@
     
     if (!banner || !acceptBtn) return;
 
-    // Проверяем, давал ли пользователь согласие
-    if (!localStorage.getItem('cookieAccepted')) {
-      // Небольшая задержка, чтобы баннер не выскакивал мгновенно при загрузке
-      setTimeout(() => {
-        banner.style.display = 'block';
-      }, 1500);
+    // Если согласие уже дано, просто скрываем баннер и выходим
+    if (localStorage.getItem('cookieAccepted')) {
+      banner.style.display = 'none';
+      return;
     }
 
+    // Защита от дублирования слушателей и таймеров при переходах
+    if (banner.dataset.bound === 'true') return;
+    banner.dataset.bound = 'true';
+
+    // Запускаем таймер показа
+    const timer = setTimeout(() => {
+      // Проверяем еще раз: если за это время пользователь согласился, не показываем
+      if (!localStorage.getItem('cookieAccepted')) {
+        banner.style.display = 'block';
+      }
+    }, 1500);
+
+    // Обработчик клика
     acceptBtn.addEventListener('click', () => {
       localStorage.setItem('cookieAccepted', 'true');
       banner.style.display = 'none';
+      clearTimeout(timer); // Отменяем таймер, если он еще тикает
     });
   }
 
