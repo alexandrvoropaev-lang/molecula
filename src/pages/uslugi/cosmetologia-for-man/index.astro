@@ -1,0 +1,440 @@
+---
+// ПРОВЕРЬ ПУТИ, ЕСЛИ ФАЙЛ ЛЕЖИТ В ДРУГОЙ ПАПКЕ
+import Layout from '../../../layouts/Layout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import OnlineBooking from '../../../components/OnlineBooking.astro';
+
+// ==========================================
+// 1. ЗДЕСЬ ТЫ МЕНЯЕШЬ ВЕСЬ КОНТЕНТ СТРАНИЦЫ
+// ==========================================
+const pageData = {
+  title: 'Косметология для мужчин', // Заголовок (H1)
+  intro: 'Системный подход к эстетике мужского лица и тела',
+  
+  // Блок "Как лечить" (или "Как проходит уход")
+  howToTreatTitle: 'Уход и уверенность',
+howToTreatText: `
+  <p>Косметология для мужчин — это не адаптация женских протоколов, а отдельное направление, учитывающее физиологические, анатомические и психологические особенности. Мужская кожа имеет принципиальные отличия: она примерно на 20–25% толще, содержит больше коллагеновых волокон, но при этом более плотная и склонная к жирности из-за высокой активности сальных желёз, стимулируемой андрогенами. Кроме того, регулярное бритьё истончает роговой слой и нарушает барьерную функцию, а мимика часто более активна, что приводит к формированию глубоких заломов. Именно поэтому врач-косметолог подбирает методики и дозировки, ориентируясь на эти особенности, чтобы сохранить мужественные черты лица и естественный результат.</p>
+
+  <h3>С какими запросами обращаются мужчины</h3>
+  <p>Наиболее частые жалобы связаны с повышенной жирностью, расширенными порами, чёрными точками и воспалительными элементами, особенно в Т-зоне. Также пациентов беспокоит раздражение и врастание волос после бритья, тусклый цвет лица и следы усталости. С возрастом добавляются гравитационные изменения: опускаются уголки рта, формируется второй подбородок, углубляются носогубные складки и морщины на лбу. Отдельный запрос — коррекция рубцов постакне и профилактика возрастных изменений без потери индивидуальности.</p>
+
+  <h3>Основные направления коррекции</h3>
+  <p>В зависимости от задачи врач может предложить несколько групп процедур. Для контроля жирности и очищения пор применяются профессиональные чистки, ультразвуковая терапия, себорегулирующие пилинги и фототерапия, направленная на подавление активности сальных желёз. Для улучшения качества кожи и борьбы с постакне используются фракционный радиочастотный лифтинг с микроиглами, лазерные методики и химические пилинги. Для восстановления объёмов и коррекции возрастных деформаций — контурная пластика плотными филлерами на основе гиалуроновой кислоты и ботулинотерапия для расслабления гипертонусных мышц. В программу также часто включают биоревитализацию для увлажнения и укрепления барьера.</p>
+
+  <h3>Как строится протокол</h3>
+  <p>Программа всегда начинается с консультации и диагностики: врач оценивает тип кожи, толщину дермы, выраженность сосудистых изменений, состояние барьера и наличие противопоказаний. Мужчины часто выбирают процедуры с минимальной реабилитацией и быстрым видимым эффектом, поэтому протоколы выстраиваются с акцентом на эффективность и комфорт. Курсы могут включать как аппаратные, так и инъекционные методы, а интервалы между сеансами подбираются так, чтобы не нарушать привычный ритм жизни. Для закрепления результата врач даёт рекомендации по домашнему уходу, который должен быть простым, но регулярным.</p>
+
+  <h3>Ожидаемый результат</h3>
+  <p>Уже после первых процедур кожа становится более матовой, уменьшается жирный блеск и раздражение после бритья. При курсовом подходе улучшается текстура, сужаются поры, выравнивается тон и рельеф. Коррекция возрастных изменений позволяет вернуть чёткость контурам и уменьшить глубину заломов, сохраняя при этом естественную мимику и мужественные пропорции лица.</p>
+`,
+  
+  // Блок "Причины" (если не нужен, сделай пустой массив: [])
+  causes: [
+   
+  ],
+  
+  // Блок "Симптомы" (если не нужен, сделай пустой массив: [])
+  symptoms: [
+    
+  ],
+  
+  // Блок "Вопрос-ответ"
+faq: [
+  { q: 'Почему мужская кожа требует особого подхода в косметологии, а не просто адаптации женских процедур?', a: 'Мужская кожа физиологически отличается: она толще, содержит больше коллагена, но при этом активнее вырабатывает кожное сало под действием андрогенов, что делает её более склонной к жирности, расширенным порам и воспалениям. Кроме того, регулярное бритьё истончает роговой слой и нарушает защитный барьер, повышая риск раздражения и врастания волос. Мимика у мужчин часто более активна, а подкожно-жировой клетчатки меньше, поэтому морщины формируются глубже. Врач подбирает методики, дозировки и глубину воздействия с учётом этих нюансов, чтобы результат выглядел естественно и не менял мужественные черты лица.' },
+  { q: 'Какие процедуры наиболее востребованы у мужчин и почему?', a: 'Чаще всего мужчины обращаются за чистками лица, так как они быстро решают проблему чёрных точек, жирного блеска и воспалений. Также высоким спросом пользуются аппаратные методики с минимальной реабилитацией: фракционный радиочастотный лифтинг с микроиглами для сужения пор и улучшения текстуры, лазерное омоложение и фототерапия для выравнивания тона и борьбы с сосудистыми изменениями. Для коррекции возрастных изменений применяются ботулинотерапия для расслабления мимических мышц и контурная пластика плотными филлерами для восстановления объёмов. Выбор всегда зависит от конкретной задачи и состояния кожи.' },
+  { q: 'Насколько болезненны процедуры и требуется ли длительная реабилитация?', a: 'Большинство косметологических процедур для мужчин переносятся комфортно. Чистки и пилинги могут сопровождаться лёгким покалыванием, аппаратные методики — ощущением тепла. Инъекционные процедуры выполняются с применением анестезии, поэтому дискомфорт минимален. Реабилитация в большинстве случаев непродолжительная: после чисток возможно лёгкое покраснение, которое проходит в течение нескольких часов, после инъекций — небольшие гематомы, исчезающие за несколько дней. Более активные лазерные методики могут требовать нескольких дней восстановления, но врач всегда предупреждает о сроках заранее.' },
+  { q: 'Можно ли мужчинам делать контурную пластику и ботулинотерапию без риска выглядеть женственно?', a: 'Да, можно. Врачи используют специальные техники и дозировки, ориентированные на мужскую анатомию. Для контурной пластики подбираются более плотные и вязкие филлеры, которые вводятся в иные зоны и в других объёмах, чем у женщин, чтобы подчеркнуть углы челюсти и линию подбородка, а не создать округлость. Ботулинотерапия у мужчин также требует индивидуального подхода: дозы могут быть выше из-за более сильной мускулатуры, а точки введения выбираются так, чтобы сохранить естественную мимику и не придать лицу «застывшее» выражение. Результат при правильном подходе выглядит естественно и сохраняет мужественные черты.' },
+  { q: 'С какого возраста мужчинам стоит начинать профилактический уход и есть ли ограничения?', a: 'Профилактический уход можно начинать с 25–30 лет, когда появляются первые признаки изменения качества кожи: жирный блеск, расширенные поры, следы усталости. Однако чётких возрастных рамок нет — всё зависит от состояния кожи и образа жизни. Ограничения стандартные: процедуры не проводятся при острых воспалительных процессах, герпесе в активной стадии, онкологических заболеваниях, нарушениях свёртываемости крови и приёме антикоагулянтов. Также важно сообщить врачу о наличии кардиостимулятора или других имплантов, так как это может ограничить использование некоторых аппаратных методик. Окончательное решение всегда принимается после очного осмотра.' }
+]
+};
+
+
+---
+
+<Layout
+  title={`Косметология для мужчин в Курске | Косметология «Молекула» Курск`}
+  description={`Мужская косметология в «Молекуле»: уход, anti-age, коррекция. Запишитесь: ☎ +7 (4712) 749-800.`}
+>
+  <PageHero
+    title={pageData.title}
+    subtitle={pageData.intro}
+    image="/images/page-hero/fon-47.jpg"
+  />
+
+  <!-- БЛОК: КАК ЛЕЧИТЬ -->
+  {(pageData.howToTreatTitle || pageData.howToTreatText) && (
+    <section class="disease-how">
+      <div class="disease-how__container">
+        {pageData.howToTreatTitle && (
+          <div class="disease-how__left">
+            <h2 class="disease-how__title">{pageData.howToTreatTitle}</h2>
+          </div>
+        )}
+       {pageData.howToTreatText && (
+          <div class="disease-how__right text-long" set:html={pageData.howToTreatText} />
+        )}
+      </div>
+    </section>
+  )}
+
+  <!-- БЛОК: ПРИЧИНЫ И СИМПТОМЫ (СВАЙПЕР) -->
+  {(pageData.causes?.length || pageData.symptoms?.length) && (
+    <section class="disease-causes" data-causes>
+      <div class="disease-causes__container">
+        <div class="disease-causes__slider swiper">
+          <div class="swiper-wrapper">
+            
+            {pageData.causes && pageData.causes.length > 0 && (
+              <div class="swiper-slide">
+                <div class="disease-list">
+                  <h2 class="disease-list__title">Причины</h2>
+                  <ul class="disease-list__ul">
+                    {pageData.causes.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {pageData.symptoms && pageData.symptoms.length > 0 && (
+              <div class="swiper-slide">
+                <div class="disease-list">
+                  <h2 class="disease-list__title">Симптомы</h2>
+                  <ul class="disease-list__ul">
+                    {pageData.symptoms.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+            
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+
+
+  <!-- БЛОК: FAQ -->
+  {pageData.faq && pageData.faq.length > 0 && (
+    <section class="disease-faq">
+      <div class="disease-faq__container">
+        <div class="disease-faq__left">
+          <h2 class="disease-faq__title">Вопрос — ответ</h2>
+        </div>
+        <div class="disease-faq__right">
+          <div class="d-faq" data-d-faq>
+            {pageData.faq.map((item) => (
+              <div class="d-faq__item" data-d-item>
+                <button class="d-faq__head" data-d-head>
+                  <span>{item.q}</span>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </button>
+                <div class="d-faq__body" data-d-body>
+                  <div class="d-faq__content">{item.a}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <OnlineBooking />
+</Layout>
+
+<style is:global>
+  /* ================= БЛОК: КАК ЛЕЧИТЬ ================= */
+  .disease-how {
+    padding: 60px 0 40px;
+    background: #fff;
+  }
+  .disease-how__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+  }
+  .disease-how__title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 32px;
+    color: #2c3e50;
+    margin: 0;
+    line-height: 1.25;
+    max-width: 400px;
+  }
+  .disease-how__right {
+    color: #5a6b7a;
+    font-size: 16px;
+    line-height: 1.6;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  /* ================= БЛОК: ПРИЧИНЫ И СИМПТОМЫ ================= */
+  .disease-causes {
+    padding: 20px 0 60px;
+    background: #fff;
+  }
+  .disease-causes__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .disease-causes__slider {
+    overflow: hidden;
+  }
+  .disease-causes__slider .swiper-slide {
+    height: auto;
+  }
+
+  .disease-list {
+    background: #fdfaf7;
+    border-radius: 20px;
+    padding: 30px;
+    height: 100%;
+  }
+  .disease-list__title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 22px;
+    color: #2c3e50;
+    margin: 0 0 24px;
+  }
+  .disease-list__ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .disease-list__ul li {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    color: #2c3e50;
+    padding: 16px 0;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .disease-list__ul li:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .disease-list__ul li:first-child {
+    padding-top: 0;
+  }
+
+  /* ================= БЛОК: FAQ ================= */
+  .disease-faq {
+    padding: 60px 0 80px;
+    background: #fff;
+  }
+  .disease-faq__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+  .disease-faq__title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 32px;
+    color: #2c3e50;
+    margin: 0;
+  }
+  
+  .d-faq {
+    border-top: 1px solid #e5e7eb;
+  }
+  .d-faq__item {
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .d-faq__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 24px 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 18px;
+    color: #2c3e50;
+  }
+  .d-faq__head svg {
+    flex-shrink: 0;
+    transition: transform .3s ease;
+    color: #8a94a0;
+  }
+  .d-faq__item.is-open .d-faq__head svg {
+    transform: rotate(45deg);
+    color: #a0b9e4;
+  }
+  .d-faq__body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .4s ease;
+  }
+  .d-faq__item.is-open .d-faq__body {
+    grid-template-rows: 1fr;
+  }
+  .d-faq__content {
+    overflow: hidden;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #5a6b7a;
+    padding-right: 40px;
+  }
+  .d-faq__item.is-open .d-faq__content {
+    padding-bottom: 24px;
+  }
+
+  /* ================= АДАПТИВ ================= */
+  @media (max-width: 1024px) {
+    .disease-how__container,
+    .disease-faq__container {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+    .disease-how__title {
+      max-width: 100%;
+    }
+    .disease-faq__container {
+      gap: 20px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .disease-how,
+    .disease-causes,
+    .disease-faq {
+      padding: 30px 0;
+    }
+    .disease-how__container,
+    .disease-causes__container,
+    .disease-faq__container {
+      padding: 0 24px;
+    }
+    .disease-how__title,
+    .disease-faq__title {
+      font-size: 24px;
+    }
+    .disease-list {
+      padding: 24px 20px;
+    }
+    .d-faq__head {
+      font-size: 16px;
+      padding: 20px 0;
+    }
+  }
+  
+  /* ================= СТИЛИ ДЛЯ HTML В БЛОКЕ "КАК ЛЕЧИТЬ" ================= */
+  .disease-how__right p {
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .disease-how__right p:last-child {
+    margin-bottom: 0;
+  }
+  
+  .disease-how__right ul {
+    list-style-type: disc;
+    margin-bottom: 20px;
+    padding-left: 24px;
+  }
+  .disease-how__right ol {
+    list-style-type: decimal;
+    margin-bottom: 20px;
+    padding-left: 24px;
+  }
+  .disease-how__right li {
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+
+  .disease-how__right b,
+  .disease-how__right strong {
+    color: #2c3e50;
+    font-weight: 600;
+  }
+
+  .disease-how__right h3 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 22px;
+    color: #2c3e50;
+    margin: 24px 0 16px;
+    font-weight: 500;
+  }
+  .disease-how__right h4 {
+    font-size: 18px;
+    color: #2c3e50;
+    margin: 20px 0 12px;
+    font-weight: 500;
+  }
+
+  .disease-how__right a {
+    color: #a0b9e4;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.2s;
+  }
+  .disease-how__right a:hover {
+    color: #7f9cd6;
+  }
+</style>
+
+<script>
+  // ОБЯЗАТЕЛЬНО ИМПОРТИРУЕМ SWIPER ЗДЕСЬ
+  import Swiper from 'swiper/bundle';
+
+  // Swiper для причин/симптомов
+  function initCausesSwiper() {
+    const el = document.querySelector('.disease-causes__slider');
+    if (!el) return;
+
+    const slidesCount = el.querySelectorAll('.swiper-slide').length;
+    if (slidesCount < 1) return;
+
+    new Swiper(el, {
+      slidesPerView: 1.1,
+      spaceBetween: 16,
+      grabCursor: true,
+      breakpoints: {
+        768: {
+          slidesPerView: 2,
+          spaceBetween: 30,
+          allowTouchMove: false,
+        },
+      },
+    });
+  }
+
+  // FAQ аккордеон
+  function initDiseaseFaq() {
+    document.querySelectorAll('[data-d-head]').forEach(head => {
+      head.addEventListener('click', () => {
+        const item = head.closest('[data-d-item]');
+        item.classList.toggle('is-open');
+      });
+    });
+  }
+
+  function initAll() {
+    initCausesSwiper();
+    initDiseaseFaq();
+  }
+
+  document.addEventListener('astro:page-load', initAll);
+</script>

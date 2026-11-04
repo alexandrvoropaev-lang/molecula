@@ -1,0 +1,860 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import ServiceSchema from '../../../components/ServiceSchema.astro';
+import ServiceNav from '../../../components/ServiceNav.astro';
+import SpecialistsSlider from '../../../components/SpecialistsSlider.astro';
+import Gallery from '../../../components/Gallery.astro';
+import BeforeAfter from '../../../components/BeforeAfter.astro';
+import PriceList from '../../../components/PriceList.astro';
+import FAQ from '../../../components/FAQ.astro';
+import OnlineBooking from '../../../components/OnlineBooking.astro';
+import Equipment from '../../../components/Equipment.astro';
+import Video from '../../../components/Video.astro';
+import { allDoctors } from '../../../data/doctors';
+import { getPriceItemsBySlug } from '../../../utils/priceParser';
+import { beforeAfterData } from '../../../data/beforeafter';
+
+// Выбираем врачей по их ID
+const doctors = [
+  allDoctors.find(d => d.id === 'sumina'),
+  allDoctors.find(d => d.id === 'shvetsova')
+].filter(Boolean); // filter(Boolean) уберет ошибку, если какого-то id вдруг не окажется в базе
+
+const faqItems = [
+  { q: 'Почему бланширование не добавляет объём, хотя в основе процедуры лежит филлер?', a: 'Всё дело в глубине и дозировке. При классической контурной пластике препарат вводится в средние или глубокие слои дермы, где он создаёт объём и моделирует контуры. Бланширование — это поверхностная техника: микродозы гиалуроновой кислоты распределяются в самом верхнем слое кожи, буквально «подкладываясь» под морщину. Препарат не накапливается в толще тканей и не меняет форму лица, а работает как тонкая подложка, выравнивающая рельеф. Именно поэтому после процедуры мимика, черты лица и объёмы остаются прежними, а кожа выглядит более гладкой и ровной.' },
+  { q: 'Чем бланширование принципиально отличается от обычного введения филлера в морщину?', a: 'Ключевое отличие — в задаче и технике. При контурной пластике врач стремится восполнить дефицит объёма: препарат вводится глубже и в большем количестве, чтобы «приподнять» или «заполнить» зону. Бланширование решает другую задачу — выровнять поверхностную сетку морщин, не создавая искусственной приподнятости. Техника требует особой точности: используются сверхтонкие иглы, микродозы и поверхностное введение с формированием характерных папул. Если препарат ввести слишком глубоко, эффекта выравнивания не будет; если слишком поверхностно — риск сохраняющихся папул и неровностей. Поэтому методика считается более «ювелирной», чем стандартная контурная пластика.' },
+  { q: 'Насколько болезненна процедура и нужна ли анестезия?', a: 'Ощущения зависят от зоны и индивидуального порога чувствительности. Чаще всего пациенты описывают процедуру как серию быстрых покалываний; на подвижных зонах — вокруг глаз, губ — они могут быть заметнее. Для комфорта врач обычно применяет аппликационный анестетик. Бланширование выполняется сверхтонкими иглами, что минимизирует дискомфорт. Сама процедура непродолжительна, и большинство пациентов переносят её без выраженной боли. При повышенной чувствительности врач может предложить дополнительные меры охлаждения или местную анестезию.' },
+  { q: 'Сколько сеансов нужно и с каким интервалом их проводят?', a: 'Для поверхностной сетки морщин часто достаточно одной процедуры, однако многое зависит от исходного состояния кожи и выраженности изменений. В некоторых клиниках рекомендуется курс из 2–3 процедур с интервалом 2–4 недели для достижения более стойкого и равномерного результата. Оценка эффекта проводится через 1–2 недели, когда уходит отёчность и становится видна финальная картина. Повторную процедуру для поддержания результата обычно планируют через 6–12 месяцев, в зависимости от зоны и активности мимики.' },
+  { q: 'Сколько держится эффект и от чего зависит его длительность?', a: 'Средний срок сохранения результата составляет от 6 до 12 месяцев. Однако это диапазон, а не гарантия: длительность зависит от зоны, толщины кожи, активности мимики и индивидуальных особенностей обмена гиалуроновой кислоты. Наиболее подвижные зоны, например периоральная (вокруг рта) и зона вокруг глаз, «возвращаются» быстрее — иногда через 4–6 месяцев. Более спокойные зоны, такие как щёки или латеральные участки, могут удерживать эффект дольше. Шея и зоны с тонкой кожей требуют более осторожного прогноза. Именно поэтому врач всегда обсуждает реалистичные сроки индивидуально, а не называет одну универсальную цифру.' },
+  { q: 'Какие состояния являются противопоказанием к бланшированию?', a: 'Процедуру не проводят при беременности и лактации, онкологических заболеваниях, аутоиммунных процессах в активной фазе, нарушениях свёртываемости крови и приёме антикоагулянтов, а также при острых инфекционных и воспалительных процессах в зоне инъекций. Хронические инфекции и герпес в стадии обострения также являются ограничением. К относительным противопоказаниям относятся склонность к келоидным рубцам, декомпенсированный сахарный диабет и свежий загар. Окончательное решение принимает врач после очного осмотра и сбора анамнеза; при сомнительных состояниях процедура может быть отложена или заменена на альтернативный протокол.' },
+];
+
+// Находим кейсы для категории 'rf' (микроигольчатый RF-лифтинг)
+const rfCategory = beforeAfterData.find(c => c.id === 'epil');
+const rfCases = rfCategory ? rfCategory.cases : [];
+
+// Данные для блока "Другие услуги"
+const otherServices = [
+   { title: 'Биоревитализация', href: '/uslugi/ineczionnaya-cosmetologia/biorevitalizacia/' },
+  { title: 'Биорепарация', href: '/uslugi/ineczionnaya-cosmetologia/bioreparazia/' },
+  { title: 'Мезотерапия лица', href: '/uslugi/ineczionnaya-cosmetologia/mezoterapia/' },
+  { title: 'Мезотерапия волосистой части головы', href: '/uslugi/trihologia/mezoterapiya-dlya-volos/' },
+  // { title: 'Бланширование', href: '/uslugi/ineczionnaya-cosmetologia/blanshirovanie/' },
+  { title: 'Ботулинотерапия', href: '/uslugi/ineczionnaya-cosmetologia/botox/' },
+  { title: 'Интралипотерапия', href: '/uslugi/ineczionnaya-cosmetologia/intralipoterapia/' },
+  { title: '3D-моделирование лица', href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika/' },
+  { title: 'Контурная пластика губ', href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika-gub/' },
+  { title: 'Плазмотерапия (PRP)', href: '/uslugi/ineczionnaya-cosmetologia/plazmoterapia/' }
+];
+
+// Данные для прайса
+const priceItems = getPriceItemsBySlug('bioreparazia'); 
+
+const sectionsConfig = [
+  { id: 'about', label: 'О процедуре' },
+  { id: 'indications', label: 'Показания и противопоказания' },
+  { id: 'benefits', label: 'Преимущества' },
+  { id: 'process', label: 'Процесс' },
+  { id: 'recommendations', label: 'Рекомендации' },
+  { id: 'specialists', label: 'Специалисты' },
+  // { id: 'equipment', label: 'Оборудование' },
+//  { id: 'gallery', label: 'Галерея' },
+  // { id: 'video', label: 'Видео' },
+  // { id: 'before-after', label: 'До/после' },
+  // { id: 'prices', label: 'Цены' },
+  { id: 'faq', label: 'Вопрос/ответ' },
+];
+---
+
+<Layout
+  title="Бланширование в Курске | Инъекционная косметология для лица"
+  description="Процедура бланширования эффективно устраняет мимические морщины у глаз, губ и носогубных складок, на лбу, шее и области декольте."
+>
+  <ServiceSchema />
+  <PageHero
+    title="Бланширование"
+    image="/images/page-hero/micro.jpg"
+  >
+    <p class="text-[16px] text-[#5a6b7a] max-w-[500px] mt-4">
+ Уникальная методика заполнения поверхностных мелких морщин препаратом на основе гиалуроновой кислоты.
+    </p>
+        <div class="flex flex-col md:flex-row items-start md:items-center gap-4 mt-6 md:mt-8">
+      <div class="text-[20px] font-semibold text-[#2c3e50]">от 3 000 рублей</div>
+   <a href="#" data-open-modal="modal-appointment" data-preselect-service="Бланширование" class="inline-block px-10 py-3.5 bg-[#a0b9e4] text-white text-[13px] font-semibold uppercase tracking-wider rounded text-center hover:bg-[#8ba7d6] transition">
+  Записаться
+</a>
+    </div>
+  </PageHero>
+
+<ServiceNav items={sectionsConfig} />
+
+{sectionsConfig.some(s => s.id === 'about') && (
+  <section id="about" class="s-section">
+    <div class="s-container s-grid-2">
+      <div>
+        <h2 class="s-title">Бланширование</h2>
+      </div>
+      <div>
+        <table class="s-table">
+          <tbody>
+            <tr><td>Зона коррекции</td><td>Периорбитальная зона («гусиные лапки»), межбровные складки, лоб, периоральные морщины (кисетные складки над губой), поверхностная сетка на щеках, шея и декольте</td></tr>
+            <tr><td>Ожидаемый результат</td><td>Выравнивание поверхностного рельефа кожи, разглаживание мелких морщин и «сеточки», повышение плотности и увлажнённости кожи в зоне, визуальное осветление и свежесть без изменения мимики, формы и объёмов лица.</td></tr>
+            <tr><td>Сезон</td><td>Всесезонно; при активном солнце — с обязательной фотопротекцией</td></tr>
+            <tr><td>Оборудование</td><td>Гиалуроновые филлеры низкой плотности (например, Belotero Soft, Balance), сверхтонкие иглы (30G), аппликационный анестетик</td></tr>
+            <tr><td>Безопасно</td><td>Поверхностное внутрикожное введение микродоз, использование препаратов с регистрационными удостоверениями, индивидуальный подбор плотности филлера и глубины введения</td></tr>
+            <tr><td>Анестезия</td><td>Аппликационная, наносится перед процедурой</td></tr>
+            <tr><td>Продолжительность</td><td>15–40 минут в зависимости от площади зоны</td></tr>
+            <tr><td>Длительность курса</td><td>Часто достаточно одной процедуры; при необходимости — 2–3 процедуры с интервалом 2–4 недели; повтор для поддержания результата — через 6–12 месяцев</td></tr>
+            <tr><td>Восстановление</td><td>1–2 дня: возможны незначительные покраснения или белые очаги (папулы) в области укола, которые проходят самостоятельно</td></tr>
+          </tbody>
+        </table>
+
+        <!-- Блок с текстом, который будет скрываться -->
+        <div class="s-about-text-wrap" data-about-wrap>
+          <p>Бланширование — это техника поверхностного введения гиалуроновой кислоты для коррекции мелких морщин и поверхностной сетки, при которой препарат не добавляет объём, а работает как тонкая подложка, выравнивающая рельеф кожи. Метод применяется в деликатных зонах — вокруг глаз, на лбу, вокруг рта, на шее и декольте, где избыточный объём выглядел бы неестественно, а мимика должна оставаться живой и естественной.</p>
+          <p>Ключевое отличие от классической контурной пластики — в глубине и дозировке. При бланшировании микродозы филлера низкой плотности распределяются в самом верхнем слое дермы. Препарат с низкой степенью гидрофильности и высокой интеграцией в ткани не притягивает избыток воды и не создаёт эффекта «переполненности». Врач использует сверхтонкие иглы, вводит препарат почти параллельно коже и формирует характерные папулы, которые вскоре рассасываются. Именно такая техника позволяет добиться ровной поверхности без изменения черт лица.</p>
+          <p>Бланширование показано при первых признаках возрастных изменений, поверхностной сетке морщин, тонкой и чувствительной коже, а также когда важно сохранить естественную мимику. Метод не заменяет контурную пластику при выраженном дефиците объёмов и не работает с глубокими статическими морщинами или гравитационным птозом. В своей нише — деликатное выравнивание рельефа без «перегруженности» — бланширование остаётся одним из наиболее точных и предсказуемых инструментов современной инъекционной косметологии.</p>
+        </div>
+
+        <button type="button" class="s-about-read-more" data-about-more>
+          Показать полностью
+        </button>
+      </div>
+    </div>
+  </section>
+)}
+
+{sectionsConfig.some(s => s.id === 'indications') && (
+  <section id="indications" class="s-section">
+    <div class="s-container">
+      <div class="ind-swiper swiper">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide">
+            <div class="ind-box ind-box--yes h-full">
+              <h3 class="ind-title">
+                <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> 
+                Показания
+              </h3>
+              <ul>
+                <li>поверхностная сетка мелких морщин;</li>
+                <li>«гусиные лапки» и морщины в периорбитальной зоне;</li>
+                <li>межбровные складки и поверхностные линии на лбу;</li>
+                <li>кисетные морщины вокруг рта;</li>
+                <li>мелкие линии в области щёк;</li>
+                <li>поверхностные морщины на шее и в зоне декольте;</li>
+                <li>тонкая, склонная к сухости кожа, требующая деликатного выравнивания;</li>
+                <li>необходимость сохранить естественную мимику без изменения объёмов лица.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="swiper-slide">
+            <div class="ind-box ind-box--no h-full">
+              <h3 class="ind-title">
+                <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> 
+                Противопоказания
+              </h3>
+              <ul>
+                <li>беременность и период лактации;</li>
+                <li>онкологические заболевания;</li>
+                <li>аутоиммунные заболевания в активной фазе;</li>
+                <li>нарушения свёртываемости крови, приём антикоагулянтов;</li>
+                <li>острые инфекционные и воспалительные процессы в зоне инъекций;</li>
+                <li>герпес в стадии обострения;</li>
+                <li>хронические инфекции в активной фазе;</li>
+                <li>склонность к келоидным рубцам;</li>
+                <li>декомпенсированный сахарный диабет;</li>
+                <li>глубокие статические морщины и выраженный гравитационный птоз (метод неэффективен).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+{sectionsConfig.some(s => s.id === 'benefits') && (
+  <section id="benefits" class="s-section">
+    <div class="s-container">
+      <h2 class="s-title mb-8 title-brackets">Преимущества бланширования</h2>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8">
+        {[
+          { t: 'Естественный результат без объёма', d: 'Мимика, черты лица и объёмы остаются прежними; выравнивается только поверхностный рельеф.' },
+          { t: 'Работа в деликатных зонах', d: 'Метод подходит для тонкой кожи вокруг глаз и рта, где классические филлеры могут выглядеть неестественно.' },
+          { t: 'Быстрое начало эффекта', d: 'Первичное выравнивание заметно практически сразу; финальная картина оценивается через 1–2 недели.' },
+          { t: 'Минимальная реабилитация', d: 'Незначительные покраснения и папулы проходят за 1–2 дня; пациент возвращается к обычной жизни сразу.' },
+        ].map(b => (
+          <div class="pt-4 border-t border-gray-300">
+            <h4 class="font-semibold mb-3 text-[15px] md:text-[17px] leading-tight text-[#2c3e50]">{b.t}</h4>
+            <p class="text-[13px] md:text-[14px] text-gray-500 leading-snug">{b.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<!-- ОБОРАЧИВАЕМ ТОЛЬКО ПРОЦЕСС В ФОН -->
+{sectionsConfig.some(s => s.id === 'process') && (
+  <div class="bg-beige">
+    <section id="process" class="s-section">
+      <div class="s-container max-w-[1400px] mx-auto">
+        <div class="s-acc-item" data-acc-item>
+          <button class="s-acc-head" data-acc-head>
+            <span class="md:text-[32px] md:font-normal md:mb-6 md:block">Как проходит процедура</span>
+            <svg class="s-acc-icon md:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <div class="s-acc-body" data-acc-body>
+            <div class="s-acc-content">
+              <div class="process-grid pb-6 md:pb-0">
+                <div class="process-step">
+                  <div class="text-gray-400 text-sm mb-2 font-mono">01</div>
+                  <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50] title-brackets">Диагностика и подбор препарата</h4>
+                  <p class="text-gray-500 text-[14px] leading-relaxed">Врач оценивает состояние кожи, глубину морщин и активность мимики. Определяются зоны обработки и подбирается филлер гиалуроновой кислоты низкой плотности, подходящий для поверхностного введения. Обсуждаются ожидания и ограничения метода.</p>
+                </div>
+                <div class="process-step">
+                  <div class="text-gray-400 text-sm mb-2 font-mono">02</div>
+                  <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50] title-brackets">Подготовка и анестезия</h4>
+                  <p class="text-gray-500 text-[14px] leading-relaxed">Кожа очищается и обрабатывается антисептиком. Наносится аппликационный анестетик. Врач выполняет разметку зоны и выбирает точки введения с учётом направления морщин и анатомических особенностей. Используются сверхтонкие иглы.</p>
+                </div>
+                <div class="process-step">
+                  <div class="text-gray-400 text-sm mb-2 font-mono">03</div>
+                  <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50] title-brackets">Введение препарата</h4>
+                  <p class="text-gray-500 text-[14px] leading-relaxed">Врач вводит микродозы филлера в поверхностный слой дермы, формируя характерные папулы. Игла располагается почти параллельно коже, что обеспечивает точность и равномерность распределения. Пациент ощущает быстрые покалывания. Продолжительность этапа зависит от площади зоны и обычно занимает 15–40 минут.</p>
+                </div>
+                <div class="process-step">
+                  <div class="text-gray-400 text-sm mb-2 font-mono">04</div>
+                  <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50] title-brackets">Завершение</h4>
+                  <p class="text-gray-500 text-[14px] leading-relaxed">Кожа обрабатывается антисептиком, наносится успокаивающий крем. Врач даёт рекомендации по домашнему уходу и ограничениям, назначает дату контрольного осмотра. Незначительные покраснения и папулы обычно проходят в течение 1–2 дней.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+)}
+
+{sectionsConfig.some(s => s.id === 'recommendations') && (
+  <section id="recommendations" class="s-section">
+    <div class="s-container max-w-[1400px] mx-auto">
+      <div class="s-acc-item" data-acc-item>
+        <button class="s-acc-head" data-acc-head>
+          <span>Рекомендации после процедуры</span>
+          <svg class="s-acc-icon md:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <div class="s-acc-body" data-acc-body>
+          <div class="s-acc-content">
+            <div class="text-[15px] text-gray-500 leading-relaxed">
+              <p class="mb-5">Сразу после процедуры в местах инъекций могут оставаться небольшие папулы и лёгкое покраснение. Это нормальная реакция на поверхностное введение препарата, которая обычно проходит в течение 1–2 дней. В первые 12–24 часа не рекомендуется наносить декоративную косметику и прикасаться к обработанной зоне руками, чтобы не занести инфекцию и не травмировать кожу.</p>
+              <p class="mb-5">В течение нескольких дней после процедуры следует отказаться от посещения бани, сауны, бассейна и интенсивных физических нагрузок. На неделю исключаются скрабы, кислоты и ретиноиды на обработанной зоне. Кожа после процедуры более чувствительна к ультрафиолету, поэтому обязателен солнцезащитный крем с высоким фактором защиты на открытых участках. Для закрепления результата важен полный курс с соблюдением рекомендованных интервалов; оценка эффекта проводится через 1–2 недели, а повторную процедуру врач обычно планирует не ранее чем через 6–12 месяцев.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+<div class="bg-soft">
+  {sectionsConfig.some(s => s.id === 'specialists') && (
+    <section id="specialists" class="s-section !px-0">
+      <SpecialistsSlider 
+        title="Специалисты" 
+        doctors={doctors} 
+        intro="Проводящие процедуру бланширования" 
+      />
+    </section>
+  )}
+</div>
+  {sectionsConfig.some(s => s.id === 'equipment') && (
+    <section id="equipment" class="s-section !px-0">
+      <Equipment 
+        ids={['inus', 'scarlet-rf-s']} 
+        title="Оборудование" 
+        intro=""
+      />
+    </section>
+  )}
+
+  {sectionsConfig.some(s => s.id === 'gallery') && (
+    <section id="gallery" class="s-section !px-0">
+      <Gallery 
+        title="Галерея" 
+        items={[
+          { type: 'video', image: '/images/directions/card-1.jpg', full: '/videos/placeholder.mp4', alt: 'Видео процедуры' },
+          { type: 'image', image: '/images/directions/card-2.jpg', alt: 'Фото до' },
+        ]} 
+      />
+    </section>
+  )}
+
+  <!-- ================= БЛОК ВИДЕО ================= -->
+  {sectionsConfig.some(s => s.id === 'video') && (
+    <section id="video" class="s-section !px-0">
+      <Video 
+        title="Видео"
+        videos={[
+          { src: "/video/microigol.mp4", title: "Микроигольчатый RF-лифтинг", poster: "/video/cover.jpg" },
+          // { src: "/video/preparaty.mp4", title: "Препараты", poster: "/video/cover.jpg" }
+        ]} 
+      />
+    </section>
+  )}
+
+  {sectionsConfig.some(s => s.id === 'before-after') && (
+    <section id="before-after" class="s-section !px-0">
+      <BeforeAfter 
+        title="До и после"
+        cases={rfCases} 
+      />
+    </section>
+  )}
+
+  {sectionsConfig.some(s => s.id === 'prices') && (
+    <section id="prices" class="s-section !pb-0 !mb-20">
+      <div class="s-container !pb-0">
+        <h2 class="s-title mb-6">Цены на биорепарацию в Курске</h2>
+        <PriceList 
+          alwaysOpen={true}
+          hideTitle={true}
+          items={priceItems}
+        />
+      </div>
+    </section>
+  )}
+
+  {sectionsConfig.some(s => s.id === 'faq') && (
+    <section id="faq" class="s-section !pt-0 !mt-8">
+      <div class="s-container !pt-0">
+        <FAQ title="Вопрос — ответ" items={faqItems} />
+      </div>
+    </section>
+  )}
+<hr>
+  <section id="other-services" class="s-section">
+    <div class="s-container">
+      <h2 class="s-title mb-6 text-[24px] md:text-[28px]">Другие услуги направления</h2>
+      <div class="flex flex-wrap gap-2 md:gap-3">
+        {otherServices.map(service => (
+          <a href={service.href} class="px-5 py-2.5 bg-gray-100 text-[13px] md:text-sm text-gray-700 rounded-full hover:bg-[#a0b9e4] hover:text-white transition">
+            {service.title}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <OnlineBooking />
+</Layout>
+
+<style is:global>
+  /* ================= ГЛОБАЛЬНЫЕ НАСТРОЙКИ ================= */
+  html { 
+    scroll-behavior: smooth; 
+  }
+  
+  .s-section, 
+  .s-acc-item { 
+    scroll-margin-top: 160px; 
+  }
+
+  .s-section { 
+    padding: 40px 0; 
+  }
+  @media (min-width: 768px) { 
+    .s-section { 
+      padding: 60px 0; 
+    } 
+  }
+
+  .s-container { 
+    max-width: 1400px; 
+    margin: 0 auto; 
+    padding: 0 24px; 
+  }
+  @media (min-width: 768px) { 
+    .s-container { 
+      padding: 0 40px; 
+    } 
+  }
+
+  .s-grid-2 { 
+    display: grid; 
+    grid-template-columns: 350px 1fr; 
+    gap: 60px; 
+    align-items: start; 
+  }
+  @media (max-width: 1024px) { 
+    .s-grid-2 { 
+      grid-template-columns: 1fr; 
+      gap: 30px; 
+    } 
+  }
+
+  .s-title { 
+    font-family: 'Montserrat', sans-serif; 
+    font-weight: 400; 
+    font-size: 22px; /* УМЕНЬШИЛИ ШРИФТ ДЛЯ МОБИЛЬНЫХ */
+    color: #2c3e50; 
+    line-height: 1.25; 
+    margin-bottom: 24px; 
+  }
+  @media (min-width: 768px) { 
+    .s-title { 
+      font-size: 32px; /* ВОЗВРАЩАЕМ БОЛЬШОЙ ШРИФТ НА ДЕСКТОПЕ */
+    } 
+  }
+
+  .s-table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    font-size: 14px; 
+    font-family: 'Montserrat', sans-serif; 
+  }
+  .s-table td { 
+    padding: 14px 0; 
+    border-bottom: 1px solid #e5e7eb; 
+    vertical-align: top; 
+  }
+  .s-table td:first-child { 
+    width: 1%; 
+    white-space: nowrap; 
+    padding-right: 40px; 
+    color: #8a94a0; 
+  }
+  .s-table td:last-child { 
+    color: #2c3e50; 
+  }
+  .s-table tr:last-child td { 
+    border-bottom: none; 
+  }
+
+  .ind-swiper { 
+    overflow: hidden; 
+  }
+  .ind-box { 
+    padding: 24px; 
+    border-radius: 16px; 
+  }
+  .ind-box--yes { background: #f7f7f7; }
+  .ind-box--no { background: #fdf2f2; }
+  
+  .ind-title { 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    font-size: 18px; 
+    font-weight: 500; 
+    margin-bottom: 20px; 
+    color: #2c3e50; 
+  }
+  .ind-box ul { 
+    list-style: none; 
+    padding: 0; 
+    margin: 0; 
+  }
+  .ind-box ul li { 
+    padding: 12px 0; 
+    font-family: 'Montserrat', sans-serif; 
+    font-size: 14px; 
+    color: #5a6b7a; 
+    line-height: 1.4; 
+    border-bottom: 1px solid rgba(0,0,0,0.05); 
+  }
+  .ind-box ul li:last-child { border-bottom: none; padding-bottom: 0; }
+  .ind-box ul li:first-child { padding-top: 0; }
+
+  @media (min-width: 1025px) {
+    #process {
+      margin-bottom: 80px; 
+    }
+  }
+
+  .s-acc-item { 
+    border-top: 1px solid #e5e7eb; 
+  }
+  .s-acc-item:last-child { 
+    border-bottom: 1px solid #e5e7eb; 
+  }
+  .s-acc-head { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    width: 100%; 
+    padding: 24px 0; 
+    background: transparent; 
+    border: none; 
+    cursor: pointer; 
+    text-align: left; 
+    font-family: 'Montserrat', sans-serif; 
+    font-size: 18px; 
+    color: #2c3e50; 
+  }
+  .s-acc-icon { 
+    color: #8a94a0; 
+    transition: transform .3s ease; 
+  }
+  .s-acc-item.is-open .s-acc-icon { 
+    transform: rotate(45deg); 
+  }
+  
+  .s-acc-body { 
+    display: grid; 
+    grid-template-rows: 0fr; 
+    transition: grid-template-rows .3s ease; 
+  }
+  .s-acc-item.is-open .s-acc-body { 
+    grid-template-rows: 1fr; 
+  }
+  .s-acc-content { 
+    overflow: hidden; 
+    min-height: 0; 
+  }
+
+  @media (min-width: 1025px) {
+    .s-acc-item { 
+      display: grid !important;
+      grid-template-columns: 350px 1fr; 
+      gap: 60px; 
+      border: none !important; 
+      margin-bottom: 80px; 
+      align-items: start;
+    }
+    .s-acc-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .s-acc-head { 
+      grid-column: 1 !important;
+      cursor: default; 
+      pointer-events: none; 
+      padding: 0 !important; 
+      margin: 0 !important;
+      border: none !important;
+    }
+    .s-acc-head span {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 400;
+      font-size: 32px;
+      line-height: 1.25;
+      color: #2c3e50;
+      display: block;
+    }
+    .s-acc-icon { display: none; }
+
+    .s-acc-body { 
+      grid-column: 2 !important;
+      display: block !important; 
+      overflow: visible !important;
+    }
+    .s-acc-content {
+      overflow: visible !important;
+    }
+
+    .process-grid { 
+      display: grid; 
+      grid-template-columns: repeat(2, 1fr); 
+      gap: 30px; 
+    }
+    .process-step { 
+      border-top: 1px solid #e5e7eb; 
+      padding-top: 20px; 
+    }
+  }
+
+  /* ================= ЖЕСТКОЕ ОБНУЛЕНИЕ ОТСТУПОВ ВНУТРИ КОМПОНЕНТОВ ================= */
+  .price, 
+  .faq, 
+  .gallery, 
+  .ba, 
+  .equipment, 
+  .spec-slider,
+  .video-section {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .gallery__title,
+  .ba__title,
+  .faq__title,
+  .equipment__title,
+  .price__title,
+  .video-title {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    margin-bottom: 24px !important; 
+  }
+  
+  /* ================= ПЕРЕОПРЕДЕЛЕНИЕ ЗАГОЛОВКОВ КОМПОНЕНТОВ ================= */
+  #specialists .spec-slider__title,
+  #equipment .equipment__title,
+  #gallery .gallery__title,
+  #video .video-title,
+  #before-after .ba__title,
+  #faq .faq__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+  }
+
+  #recommendations {
+    border-top: 1px solid #e5e7eb !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    padding-top: 40px !important;    
+    padding-bottom: 40px !important; 
+  }
+
+  /* ================= ЛИНИИ СНИЗУ (не на всю ширину) ================= */
+  #equipment,
+  #gallery,
+  #video,
+  #before-after,
+  #prices,
+  #faq {
+    position: relative;
+    padding-bottom: 50px;
+  }
+
+  #equipment::after,
+  #gallery::after,
+  #video::after,
+  #before-after::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 80px);
+    max-width: 1120px; 
+    height: 1px;
+    background: #e5e7eb;
+  }
+
+  #prices::after,
+  #faq::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 80px);
+    max-width: 1320px; 
+    height: 1px;
+    background: #e5e7eb;
+  }
+
+  /* ================= СТИЛИ ЗАГОЛОВКОВ ПО БЛОКАМ ================= */
+  #about .s-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 24px;
+  }
+  .ind-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 20px;
+  }
+  #benefits .s-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 32px;
+  }
+  #process .s-acc-head span {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+  }
+  #recommendations .s-acc-head span {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+  }
+  
+  #specialists .spec-slider__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 24px;
+  }
+
+  #equipment .equipment__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+     margin-bottom: 64px !important;
+  }
+  #gallery .gallery__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 64px !important;
+  }
+  
+  /* Видео */
+  #video .video-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 44px !important;
+  }
+
+  #before-after .ba__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+     margin-bottom: 64px !important;
+  }
+  #prices .s-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+     margin-bottom: 24px !important;
+  }
+  #faq .faq__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 64px !important;
+  }
+  #other-services .s-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+     margin-bottom: 64px !important;
+  }
+
+  /* ================= СКРЫТИЕ ТЕКСТА НА ДЕСКТОПЕ ================= */
+  .s-about-text-wrap {
+    position: relative;
+    max-height: 100px; /* Высота видимой части (примерно 3 строки) */
+    overflow: hidden;
+    transition: max-height 0.5s ease-in-out;
+    margin-top: 24px;
+  }
+
+  .s-about-text-wrap p {
+    font-family: 'Montserrat', sans-serif;
+    color: #5a6b7a;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  /* Градиент затухания снизу */
+  .s-about-text-wrap::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1));
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  /* Состояние "развернуто" */
+  .s-about-text-wrap.is-expanded {
+    max-height: 2000px; 
+  }
+  .s-about-text-wrap.is-expanded::after {
+    opacity: 0;
+  }
+
+  /* Стили кнопки */
+  .s-about-read-more {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 10px 24px;
+    background: #a0b9e4;
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .2s ease;
+    z-index: 10; /* Защита от перекрытия */
+    position: relative;
+  }
+  .s-about-read-more:hover {
+    background: #8ba7d6;
+  }
+
+  /* НА МОБИЛЬНЫХ ПОЛНОСТЬЮ СКРЫВАЕМ ТЕКСТ И КНОПКУ, И ДОБАВЛЯЕМ ОТСТУП ПРОЦЕССАМ */
+  @media (max-width: 768px) {
+    .s-about-text-wrap {
+      display: none !important; /* Текст исчезает */
+    }
+    .s-about-read-more {
+      display: none !important; /* Кнопка исчезает */
+    }
+    
+    /* УВЕЛИЧИВАЕМ ОТСТУП МЕЖДУ ШАГАМИ ПРОЦЕССА */
+    .process-step {
+      margin-bottom: 32px;
+    }
+    .process-step:last-child {
+      margin-bottom: 0;
+    }
+
+    /* УМЕНЬШЕННЫЙ ШРИФТ СПЕЦИАЛИСТОВ НА МОБИЛЬНЫХ */
+    #specialists .spec-slider__title {
+      font-size: 22px !important;
+    }
+
+    /* ПОКАЗЫВАЕМ ОПИСАНИЕ СПЕЦИАЛИСТОВ НА МОБИЛЬНЫХ */
+    #specialists .spec-slider__intro {
+      display: block !important;
+      margin-top: 8px !important;
+      margin-bottom: 16px !important;
+    }
+  }
+</style>
+
+<script>
+  import Swiper from 'swiper/bundle';
+
+  function initIndicationsSwiper() {
+    const el = document.querySelector('.ind-swiper');
+    if (!el) return;
+    new Swiper(el, {
+      slidesPerView: 1.1, spaceBetween: 16, grabCursor: true,
+      breakpoints: { 768: { slidesPerView: 2, spaceBetween: 30, allowTouchMove: false } },
+    });
+  }
+
+  function initProcessAccordions() {
+    document.querySelectorAll('[data-acc-head]').forEach(head => {
+      head.addEventListener('click', () => {
+        if (window.innerWidth >= 1025) return;
+        const item = head.closest('[data-acc-item]');
+        item.classList.toggle('is-open');
+      });
+    });
+  }
+
+  // ФУНКЦИЯ ДЛЯ РАСКРЫТИЯ ТЕКСТА ПОД ТАБЛИЦЕЙ
+  function initAboutText() {
+    const btn = document.querySelector('[data-about-more]');
+    const wrap = document.querySelector('[data-about-wrap]');
+    
+    if (!btn || !wrap) return;
+
+    // Защита от дублирования слушателей при переходах
+    if (btn.dataset.bound === 'true') return;
+    btn.dataset.bound = 'true';
+
+    // Если текст короткий и не обрезается, скрываем кнопку
+    if (wrap.scrollHeight <= wrap.clientHeight + 10) {
+      btn.style.display = 'none';
+    }
+
+    btn.addEventListener('click', () => {
+      const isExpanded = wrap.classList.toggle('is-expanded');
+      btn.textContent = isExpanded ? 'Скрыть' : 'Показать полностью';
+    });
+  }
+
+  function initAll() {
+    initIndicationsSwiper();
+    initProcessAccordions();
+    initAboutText();
+  }
+
+  document.addEventListener('astro:page-load', initAll);
+</script>

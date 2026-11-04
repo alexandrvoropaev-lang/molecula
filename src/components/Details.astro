@@ -1,0 +1,407 @@
+---
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  items: {
+    id?: number | string;
+    title: string;
+    image: string;
+    overlayText?: string;
+    text: string;
+  }[];
+}
+
+const { title, subtitle, items = [] } = Astro.props;
+---
+
+<section class="details" data-details>
+  <div class="details__container">
+    
+    {(title || subtitle) && (
+      <div class="details__header">
+        {title && <h2 class="details__title">{title}</h2>}
+        {subtitle && <p class="details__subtitle">{subtitle}</p>}
+      </div>
+    )}
+
+    <div class="details__slider swiper">
+      <div class="swiper-wrapper">
+        {items.map((service) => {
+          const img = getImage(service.image);
+          
+          return (
+            <div class="swiper-slide details__slide">
+              <article class="details__card">
+                <div class="details__card-image-wrap">
+                  {img ? (
+                    <Image 
+                      src={img} 
+                      alt={service.title} 
+                      loading="lazy" 
+                      widths={[400, 800]} 
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      class="details__card-img"
+                    />
+                  ) : (
+                    <img src={service.image} alt={service.title} loading="lazy" class="details__card-img" />
+                  )}
+                  {service.overlayText && (
+                    <span class="details__overlay-text">{service.overlayText}</span>
+                  )}
+                </div>
+                <div class="details__card-body">
+                  <h3 class="details__card-title">{service.title}</h3>
+                  
+                  <div class="details__card-text-wrap">
+                    <p class="details__card-text">{service.text}</p>
+                  </div>
+                  
+                  <button type="button" class="details__read-more">Читать далее</button>
+                </div>
+              </article>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+
+    <div class="details__controls">
+      <button type="button" class="details__arrow details__arrow--prev" aria-label="Назад">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+      </button>
+      <div class="details__progress">
+        <div class="details__progress-bar"></div>
+      </div>
+      <button type="button" class="details__arrow details__arrow--next" aria-label="Вперёд">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .details {
+    padding: 60px 0;
+    background: #f7f9fa;
+  }
+  .details__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  .details__header {
+    margin-bottom: 32px;
+  }
+  .details__title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 22px;
+    color: #2c3e50;
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+  .details__subtitle {
+    font-family: 'Montserrat', sans-serif;
+    color: #5a6b7a;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  @media (min-width: 768px) {
+    .details__title { font-size: 32px; }
+  }
+
+  .details__slider {
+    overflow: hidden;
+    padding: 10px 0 20px;
+  }
+  
+  /* КЛЮЧЕВОЙ МОМЕНТ: Карточки не растягиваются друг под друга */
+  .details__slider .swiper-wrapper {
+    align-items: flex-start; 
+  }
+  
+  .details__slide {
+    height: auto;
+    display: flex;
+  }
+
+  .details__card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    /* Убрали min-height, теперь высота зависит только от контента */
+    background: #fff;
+    border-radius: 12px 12px 0 0;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    border: 1px solid #ececec;
+    position: relative;
+    transition: box-shadow .3s ease;
+  }
+
+  .details__card:hover {
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+  }
+
+  .details__card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background-color: #a0b9e4;
+    transition: width 0.3s ease-in-out;
+  }
+
+  .details__card:hover::after {
+    width: 100%;
+  }
+
+  .details__card-image-wrap {
+    position: relative;
+    height: 240px; 
+    width: 100%;
+    overflow: hidden;
+    background: #eef2f5;
+    flex-shrink: 0;
+  }
+
+  .details__card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .5s ease, filter .3s ease;
+  }
+
+  .details__card:hover .details__card-img {
+    transform: scale(1.03);
+    filter: brightness(0.85);
+  }
+
+  .details__overlay-text {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.9);
+    padding: 6px 16px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    color: #2c3e50;
+    border-radius: 4px 0 0 4px;
+    letter-spacing: 0.5px;
+    z-index: 2;
+  }
+
+  .details__card-body {
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+  }
+
+  .details__card-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    color: #1a1a1a;
+    font-size: 16px;
+    line-height: 1.4;
+    margin: 0 0 12px;
+    flex-shrink: 0;
+    min-height: 45px; /* Фиксируем высоту заголовка (2 строки) */
+  }
+
+  /* ФИКС: Задаем жесткую высоту только текстовому блоку (под 6 строк текста) */
+  .details__card-text-wrap {
+    height: 136px; /* 6 строк по 22.4px */
+    overflow: hidden;
+    transition: height 0.3s ease;
+    margin-bottom: 16px;
+  }
+
+  .details__card-text {
+    color: #5a6b7a;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+    
+    /* Умная обрезка по строкам */
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Когда карточка раскрыта, снимаем ограничения */
+  .details__card.is-expanded .details__card-text-wrap {
+    height: auto;
+  }
+  
+  .details__card.is-expanded .details__card-text {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+
+  .details__read-more {
+    display: none; 
+    background: none;
+    border: none;
+    padding: 0;
+    color: #a0b9e4;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    align-self: flex-start;
+    margin-top: auto; /* Прижимает кнопку к низу */
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .details__read-more:hover {
+    color: #7f9cd6;
+  }
+
+  .details__controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .details__arrow {
+    width: 34px;
+    height: 34px;
+    border: none;
+    background: transparent;
+    color: #a0b9e4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    transition: color .2s ease, opacity .2s ease;
+  }
+  .details__arrow:hover { color: #7f9cd6; }
+  .details__arrow.swiper-button-disabled {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  .details__progress {
+    position: relative;
+    height: 2px;
+    flex: 1;
+    background: #e8e2d8;
+    overflow: hidden;
+    border-radius: 1px;
+  }
+  .details__progress-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 0;
+    background: #2c3e50;
+    transition: left .35s ease, width .35s ease;
+  }
+
+  @media (max-width: 768px) {
+    .details { padding: 40px 0; }
+    .details__container { padding: 0 24px; }
+    .details__card-body { padding: 18px; }
+    .details__card-title { font-size: 15px; min-height: 42px; }
+    .details__card-text { font-size: 13px; }
+    .details__controls { margin-top: 16px; gap: 12px; }
+    .details__arrow { width: 30px; height: 30px; }
+    
+    .details__card-image-wrap { height: 200px; }
+    .details__card-text-wrap { height: 115px; } /* 5 строк для мобилок */
+    .details__card-text { -webkit-line-clamp: 5; } 
+    .details__title { font-size: 22px; margin-bottom: 20px; }
+  }
+</style>
+
+<script>
+  import Swiper from 'swiper/bundle';
+
+  function initDetailsSlider() {
+    document.querySelectorAll('[data-details]').forEach((root) => {
+      const sliderEl = root.querySelector('.details__slider');
+      if (!sliderEl) return;
+
+      const prevBtn = root.querySelector('.details__arrow--prev');
+      const nextBtn = root.querySelector('.details__arrow--next');
+      const barEl = root.querySelector('.details__progress-bar');
+
+      const swiper = new Swiper(sliderEl, {
+        slidesPerView: 1,
+        spaceBetween: 20,
+        speed: 600,
+        grabCursor: true,
+        watchOverflow: true,
+        autoHeight: false, 
+        navigation: { prevEl: prevBtn, nextEl: nextBtn },
+        breakpoints: {
+          0: { slidesPerView: 1, spaceBetween: 16 },
+          640: { slidesPerView: 2, spaceBetween: 18 },
+          1024: { slidesPerView: 3, spaceBetween: 20 },
+        },
+        on: {
+          init(sw) { updateProgress(sw); },
+          slideChange(sw) { updateProgress(sw); },
+          resize(sw) { updateProgress(sw); },
+        },
+      });
+
+      function updateProgress(sw) {
+        const spv = Number(sw.params.slidesPerView) || 1;
+        const total = sw.slides.length;
+        const maxIndex = Math.max(1, total - spv);
+        const pos = Math.min(sw.realIndex, maxIndex);
+        const width = (spv / total) * 100;
+        const left = (pos / total) * 100;
+        if (barEl) {
+          barEl.style.width = width + '%';
+          barEl.style.left = left + '%';
+        }
+      }
+
+      // Логика раскрытия
+      const cards = root.querySelectorAll('.details__card');
+
+      cards.forEach((card) => {
+        const textEl = card.querySelector('.details__card-text');
+        const btn = card.querySelector('.details__read-more');
+        
+        if (!textEl || !btn) return;
+
+        // Проверяем, влез ли текст в отведенные 6 строк
+        if (textEl.scrollHeight > textEl.clientHeight + 2) {
+          btn.style.display = 'inline-block';
+
+          btn.addEventListener('click', (e) => {
+            e.preventDefault(); 
+            const isExpanded = card.classList.toggle('is-expanded');
+            btn.textContent = isExpanded ? 'Скрыть' : 'Читать далее';
+          });
+        } else {
+          btn.style.display = 'none';
+        }
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initDetailsSlider);
+</script>

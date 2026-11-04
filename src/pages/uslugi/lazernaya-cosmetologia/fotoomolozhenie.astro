@@ -1,0 +1,858 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import ServiceSchema from '../../../components/ServiceSchema.astro';
+import ServiceNav from '../../../components/ServiceNav.astro';
+import SpecialistsSlider from '../../../components/SpecialistsSlider.astro';
+import Gallery from '../../../components/Gallery.astro';
+import BeforeAfter from '../../../components/BeforeAfter.astro';
+import PriceList from '../../../components/PriceList.astro';
+import FAQ from '../../../components/FAQ.astro';
+import OnlineBooking from '../../../components/OnlineBooking.astro';
+import Equipment from '../../../components/Equipment.astro';
+import Video from '../../../components/Video.astro';
+import { allDoctors } from '../../../data/doctors';
+import { getPriceItemsBySlug } from '../../../utils/priceParser';
+import { beforeAfterData } from '../../../data/beforeafter';
+
+// Выбираем врачей по их ID
+const doctors = [
+  allDoctors.find(d => d.id === 'sumina'),
+  allDoctors.find(d => d.id === 'shvetsova')
+].filter(Boolean); // filter(Boolean) уберет ошибку, если какого-то id вдруг не окажется в базе
+
+const faqItems = [
+    { q: 'Как проходит процедура омоложения кожи? ', a: 'Врач проводит консультацию и подбирает индивидуальный план лечения. Затем на очищенную кожу лица наносится проводящий гель. Во время процедуры врач обрабатывает кожу манипулой аппарата, воздействуя на нее совмещенной энергией IPL и RF. После процедуры гель снимется, на кожу наносят успокаивающий крем. ' },
+  { q: 'С какого возраста рекомендована процедура?', a: 'Оптимально с 25–30 лет, когда появляются первые признаки фотостарения: пигментация, сосудистая сеточка, снижение тонуса. По медицинским показаниям (например, постакне или купероз) процедура может быть назначена и раньше после консультации врача-косметолога.' },
+  { q: 'Сколько процедур требуется?', a: 'Базовый курс для выраженного результата — 3–5 процедур с интервалом 3–4 недели. Количество сеансов зависит от исходного состояния кожи, фототипа и задачи. Для поддержания эффекта врач может рекомендовать 1–2 процедуры в год.' },
+  { q: 'Можно ли делать летом?', a: 'Технически возможно, но врачи-косметологи рекомендуют планировать курс на осенне-зимний период, когда солнечная активность ниже. После процедуры кожа временно становится более чувствительной к ультрафиолету. При проведении сеанса летом обязательны строгий режим SPF 50+ и защита от прямого солнца.' },
+  { q: 'Это болезненно?', a: 'Процедура комфортна. Благодаря сочетанию световой и радиочастотной энергии, а также встроенной системе охлаждения, большинство пациентов ощущают лишь лёгкое покалывание и короткое тепло. Анестезия, как правило, не требуется.' },
+  { q: 'Как быстро виден результат?', a: 'Первые признаки «просветления» тона и свежести заметны уже через 5–7 дней. Выраженное выравнивание тона и уменьшение сосудистых дефектов происходит к 3–4 неделе. Пигментные пятна могут сначала немного потемнеть, а затем начать отшелушиваться. Максимальный эффект по плотности кожи нарастает к 6–8 неделе за счёт ремоделирования коллагена.' },
+  { q: 'Сколько держится эффект?', a: 'При соблюдении рекомендаций по фотопротекции и домашнему уходу результат сохраняется от 6 месяцев до 1–2 лет. Для поддержания тонуса и ровного цвета кожи рекомендуется проходить поддерживающие процедуры 1–2 раза в год.' },
+];
+
+// Находим кейсы для категории 'rf' (микроигольчатый RF-лифтинг)
+const rfCategory = beforeAfterData.find(c => c.id === 'epil');
+const rfCases = rfCategory ? rfCategory.cases : [];
+
+// Данные для блока "Другие услуги"
+const otherServices = [
+  { title: 'Микроигольчатый RF-лифтинг', href: '/uslugi/apparatnaya-cosmetologia/lifting-inus/' },
+  { title: 'Микротоковая терапия', href: '/uslugi/apparatnaya-cosmetologia/microtoki/' },
+  { title: 'УЗ-чистка лица', href: '/uslugi/apparatnaya-cosmetologia/uz-chistka-liza/' },
+  { title: 'Аппаратный лимфодренаж', href: '/uslugi/apparatnaya-cosmetologia/limfodrenage/' },
+  { title: 'Инвазивный RF-лифтинг', href: '/uslugi/apparatnaya-cosmetologia/invazivnyj-rf-lifting/' },
+  { title: 'Удаление мелких сосудов', href: '/uslugi/lazernaya-cosmetologia/udalenie-melkih-sosudov/' },
+  { title: 'Фотоэпиляция', href: '/uslugi/lazernaya-cosmetologia/fotoepilyacziya/' },
+  // { title: 'Фотоомоложение', href: '/uslugi/lazernaya-cosmetologia/fotoomolozhenie/' },
+  { title: 'Фототерапия акне', href: '/uslugi/apparatnaya-cosmetologia/fototerapiya-akne/' }
+];
+
+// Данные для прайса
+const priceItems = getPriceItemsBySlug('fotoomolozhenie'); 
+
+const sectionsConfig = [
+  { id: 'about', label: 'О процедуре' },
+  { id: 'indications', label: 'Показания и противопоказания' },
+  { id: 'benefits', label: 'Преимущества' },
+  { id: 'process', label: 'Процесс' },
+  { id: 'recommendations', label: 'Рекомендации' },
+  { id: 'specialists', label: 'Специалисты' },
+  { id: 'equipment', label: 'Оборудование' },
+//  { id: 'gallery', label: 'Галерея' },
+  // { id: 'video', label: 'Видео' },
+  // { id: 'before-after', label: 'До/после' },
+  { id: 'prices', label: 'Цены' },
+  { id: 'faq', label: 'Вопрос/ответ' },
+];
+---
+
+<Layout
+  title="Удаление пигментных пятен, фотоомоложение лица в Курске | Лазерная косметология"
+  description="Фотоомоложение – это безоперационная лазерная косметологическая процедура, направленная на омоложение кожи и устранение ряда эстетических дефектов. Данная методика позволяет восстановить микроструктуру кожи, увеличить эластические свойства дермы и сделать ее текстуру более гладкой и упругой"
+>
+  <ServiceSchema />
+  <PageHero
+    title="Омоложение кожи лица, удаление пигментных пятен с помощью технологии E-Light"
+    image="/images/page-hero/micro.jpg"
+  >
+    <p class="text-[16px] text-[#5a6b7a] max-w-[500px] mt-4">
+     Омоложение кожи импульсным светом. Уменьшает пигментацию и сосудистые звёздочки, выравнивает тон и улучшает текстуру без длительной реабилитации.
+    </p>
+        <div class="flex flex-col md:flex-row items-start md:items-center gap-4 mt-6 md:mt-8">
+      <div class="text-[20px] font-semibold text-[#2c3e50]">от 3 000 рублей</div>
+   <a href="#" data-open-modal="modal-appointment" data-preselect-service="Фотоомоложение" class="inline-block px-10 py-3.5 bg-[#a0b9e4] text-white text-[13px] font-semibold uppercase tracking-wider rounded text-center hover:bg-[#8ba7d6] transition">
+  Записаться
+</a>
+    </div>
+  </PageHero>
+
+<ServiceNav items={sectionsConfig} />
+
+{sectionsConfig.some(s => s.id === 'about') && (
+  <section id="about" class="s-section">
+    <div class="s-container s-grid-2">
+      <div>
+        <h2 class="s-title">Фотоомоложение E-Light</h2>
+      </div>
+      <div>
+        <table class="s-table">
+          <tbody>
+            <tr><td>Зона коррекции</td><td>Лицо, шея, декольте, кисти рук; по показаниям — отдельные участки тела</td></tr>
+            <tr><td>Ожидаемый результат</td><td>Выравнивание тона кожи, уменьшение пигментных пятен и сосудистой сеточки, сужение пор, разглаживание мелких морщин, повышение плотности и упругости кожи, общее омоложение.</td></tr>
+            <tr><td>Сезон</td><td>Преимущественно осенне-зимний период; летом — с обязательной фотопротекцией</td></tr>
+            <tr><td>Оборудование</td><td>Аппараты E-Light (сочетание IPL и RF), например, Syneron E-light, Capello E-light</td></tr>
+            <tr><td>Безопасно</td><td>Защитные очки для пациента, контактное охлаждение, индивидуальный подбор параметров под фототип и состояние кожи</td></tr>
+            <tr><td>Анестезия</td><td>Как правило, не требуется; применяется охлаждающий гель</td></tr>
+            <tr><td>Продолжительность</td><td>20–40 минут</td></tr>
+            <tr><td>Длительность курса</td><td>3–5 процедур с интервалом 3–4 недели</td></tr>
+            <tr><td>Восстановление</td><td>Минимальное: лёгкое покраснение проходит в течение нескольких часов; возможно кратковременное потемнение пигментных пятен</td></tr>
+          </tbody>
+        </table>
+
+        <!-- Блок с текстом, который будет скрываться -->
+        <div class="s-about-text-wrap" data-about-wrap>
+          <p>Фотоомоложение по технологии E-Light — это современная аппаратная методика, которая сочетает в себе воздействие широкополосным импульсным светом (IPL) и радиочастотной энергией (RF). Такая комбинация позволяет воздействовать на широкий спектр возрастных изменений кожи, обеспечивая комплексный омолаживающий эффект при высоком профиле безопасности.</p>
+          <p>Ключевой механизм основан на синергии двух видов энергии. Световая энергия избирательно поглощается мишенями в коже — меланином (пигментные пятна) и гемоглобином (сосудистые звёздочки), разрушая их. Радиочастотная энергия в это время прогревает более глубокие слои дермы, стимулируя фибробласты и запуская синтез нового коллагена и эластина. Встроенная система охлаждения защищает эпидермис, делая процедуру комфортной и минимизируя риск осложнений.</p>
+          <p>Благодаря сочетанному воздействию, E-Light позволяет одновременно решать несколько задач: улучшать цвет и текстуру кожи, укреплять сосудистую стенку, осветлять пигментацию и повышать тургор. Методика подходит для различных фототипов и возрастных категорий, а период социальной реабилитации после сеанса минимален.</p>
+        </div>
+
+        <button type="button" class="s-about-read-more" data-about-more>
+          Показать полностью
+        </button>
+      </div>
+    </div>
+  </section>
+)}
+
+{sectionsConfig.some(s => s.id === 'indications') && (
+  <section id="indications" class="s-section">
+    <div class="s-container">
+      <div class="ind-swiper swiper">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide">
+            <div class="ind-box ind-box--yes h-full">
+              <h3 class="ind-title">
+                <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> 
+                Показания
+              </h3>
+              <ul>
+                <li>гиперпигментация: веснушки, солнечные и возрастные пятна, поствоспалительные следы;</li>
+                <li>сосудистые изменения: купероз, телеангиэктазии, стойкая эритема;</li>
+                <li>тусклый, неровный тон кожи, признаки фотостарения;</li>
+                <li>расширенные поры, неровная текстура кожи;</li>
+                <li>мелкие морщины и снижение тургора кожи;</li>
+                <li>постакне (остаточные явления).</li>
+              </ul>
+            </div>
+          </div>
+          <div class="swiper-slide">
+            <div class="ind-box ind-box--no h-full">
+              <h3 class="ind-title">
+                <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> 
+                Противопоказания
+              </h3>
+              <ul>
+                <li>беременность и период лактации;</li>
+                <li>онкологические заболевания, подозрительные новообразования в зоне воздействия;</li>
+                <li>острые воспалительные и инфекционные процессы, герпес в активной стадии;</li>
+                <li>свежий загар (менее 2 недель) или планируемое интенсивное солнечное облучение;</li>
+                <li>приём фотосенсибилизирующих препаратов (в т.ч. некоторые антибиотики, изотретиноин);</li>
+                <li>декомпенсированный сахарный диабет;</li>
+                <li>заболевания кожи в стадии обострения (псориаз, экзема, активное акне);</li>
+                <li>склонность к образованию келоидных рубцов (относительное);</li>
+                <li>эпилепсия (при светочувствительных формах);</li>
+                <li>наличие кардиостимулятора или металлических имплантов в зоне воздействия.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+{sectionsConfig.some(s => s.id === 'benefits') && (
+  <section id="benefits" class="s-section">
+    <div class="s-container">
+      <h2 class="s-title mb-8 title-brackets">Преимущества фотоомоложения E-Light</h2>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8">
+        {[
+          { t: 'Комплексный эффект', d: 'Одновременное воздействие на пигментацию, сосудистые дефекты, тургор и текстуру кожи.' },
+          { t: 'Безопасность и деликатность', d: 'Сочетание IPL и RF с охлаждением минимизирует риск ожогов и позволяет подбирать параметры для разных фототипов.' },
+          { t: 'Быстрый видимый результат', d: 'Улучшение тона и свежести кожи заметно уже через 5–7 дней после первой процедуры.' },
+          { t: 'Минимальная реабилитация', d: 'Лёгкое покраснение проходит в течение нескольких часов; возвращение к обычному ритму жизни — на следующий день.' },
+        ].map(b => (
+          <div class="pt-4 border-t border-gray-300">
+            <h4 class="font-semibold mb-3 text-[15px] md:text-[17px] leading-tight text-[#2c3e50]">{b.t}</h4>
+            <p class="text-[13px] md:text-[14px] text-gray-500 leading-snug">{b.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<!-- ОБОРАЧИВАЕМ ТОЛЬКО ПРОЦЕСС В ФОН -->
+{sectionsConfig.some(s => s.id === 'process') && (
+  <div class="bg-beige">
+    <section id="process" class="s-section">
+      <div class="s-container max-w-[1400px] mx-auto">
+        <div class="s-acc-item" data-acc-item>
+          <button class="s-acc-head" data-acc-head>
+            <span class="md:text-[32px] md:font-normal md:mb-6 md:block">Как проходит процедура</span>
+            <svg class="s-acc-icon md:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <div class="s-acc-body" data-acc-body>
+            <div class="s-acc-content">
+              <div class="process-grid pb-6 md:pb-0">
+                <div class="process-step">
+                  <div class="text-gray-400 text-sm mb-2 font-mono">01</div>
+                  <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50] title-brackets">Подготовка</h4>
+                  <p class="text-gray-500 text-[14px] leading-relaxed">За 2 недели до процедуры необходимо исключить активный загар и посещение солярия. За 3–5 дней до сеанса рекомендуется отказаться от агрессивных пилингов и применения ретиноидов. В день процедуры врач-косметолог проводит осмотр, оценивает фототип и состояние кожи, подбирает индивидуальные параметры воздействия.</p>
+                </div>
+                <div class="process-step">
+                  <div class="text-gray-400 text-sm mb-2 font-mono">02</div>
+                  <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50] title-brackets">Обезболивание</h4>
+                  <p class="text-gray-500 text-[14px] leading-relaxed">Как правило, анестезия не требуется. На кожу наносится прозрачный охлаждающий гель, а встроенная система охлаждения манипулы обеспечивает комфортные ощущения во время вспышек. Пациенту выдаются защитные очки.</p>
+                </div>
+                <div class="process-step">
+                  <div class="text-gray-400 text-sm mb-2 font-mono">03</div>
+                  <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50] title-brackets">Процедура</h4>
+                  <p class="text-gray-500 text-[14px] leading-relaxed">Врач равномерно обрабатывает выбранную зону, воздействуя импульсами света и радиочастоты. Параметры подбираются индивидуально. Пациент ощущает короткое тепло и лёгкое покалывание. Продолжительность сеанса составляет 20–40 минут в зависимости от площади обработки.</p>
+                </div>
+                <div class="process-step">
+                  <div class="text-gray-400 text-sm mb-2 font-mono">04</div>
+                  <h4 class="font-semibold mb-3 text-[16px] text-[#2c3e50] title-brackets">Завершение</h4>
+                  <p class="text-gray-500 text-[14px] leading-relaxed">Гель снимается, кожа обрабатывается успокаивающим и восстанавливающим средством. Врач наносит солнцезащитный крем и даёт индивидуальные рекомендации по домашнему уходу, а также оговаривает дату следующего визита.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+)}
+
+{sectionsConfig.some(s => s.id === 'recommendations') && (
+  <section id="recommendations" class="s-section">
+    <div class="s-container max-w-[1400px] mx-auto">
+      <div class="s-acc-item" data-acc-item>
+        <button class="s-acc-head" data-acc-head>
+          <span>Рекомендации после процедуры</span>
+          <svg class="s-acc-icon md:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <div class="s-acc-body" data-acc-body>
+          <div class="s-acc-content">
+            <div class="text-[15px] text-gray-500 leading-relaxed">
+              <p class="mb-5">Сразу после процедуры возможно лёгкое покраснение кожи, которое обычно проходит в течение нескольких часов. В первые дни отдельные пигментные пятна могут выглядеть немного темнее — это нормальная реакция, свидетельствующая о запуске процесса их выведения. В течение 7–10 дней рекомендуется ограничить посещение бани, сауны и интенсивные физические нагрузки.</p>
+              <p class="mb-5">Крайне важно в течение всего курса и как минимум месяц после него использовать солнцезащитный крем с SPF 50+, избегать прямого солнечного облучения и солярия. Это необходимо для профилактики постпроцедурной гиперпигментации. Для увлажнения и успокоения кожи подходят мягкие косметические средства, рекомендованные врачом. Первые улучшения тона и свежести заметны через 5–7 дней, а максимальный эффект по плотности кожи нарастает в течение 6–8 недель.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+<div class="bg-soft">
+  {sectionsConfig.some(s => s.id === 'specialists') && (
+    <section id="specialists" class="s-section !px-0">
+      <SpecialistsSlider 
+        title="Специалисты" 
+        doctors={doctors} 
+        intro="Проводящие процедуру фотоомоложения" 
+      />
+    </section>
+  )}
+</div>
+  {sectionsConfig.some(s => s.id === 'equipment') && (
+    <section id="equipment" class="s-section !px-0">
+      <Equipment 
+        ids={['capello-e-light']} 
+        title="Оборудование" 
+        intro=""
+      />
+    </section>
+  )}
+
+  {sectionsConfig.some(s => s.id === 'gallery') && (
+    <section id="gallery" class="s-section !px-0">
+      <Gallery 
+        title="Галерея" 
+        items={[
+          { type: 'video', image: '/images/directions/card-1.jpg', full: '/videos/placeholder.mp4', alt: 'Видео процедуры' },
+          { type: 'image', image: '/images/directions/card-2.jpg', alt: 'Фото до' },
+        ]} 
+      />
+    </section>
+  )}
+
+  <!-- ================= БЛОК ВИДЕО ================= -->
+  {sectionsConfig.some(s => s.id === 'video') && (
+    <section id="video" class="s-section !px-0">
+      <Video 
+        title="Видео"
+        videos={[
+          { src: "/video/microigol.mp4", title: "Микроигольчатый RF-лифтинг", poster: "/video/cover.jpg" },
+          // { src: "/video/preparaty.mp4", title: "Препараты", poster: "/video/cover.jpg" }
+        ]} 
+      />
+    </section>
+  )}
+
+  {sectionsConfig.some(s => s.id === 'before-after') && (
+    <section id="before-after" class="s-section !px-0">
+      <BeforeAfter 
+        title="До и после"
+        cases={rfCases} 
+      />
+    </section>
+  )}
+
+  {sectionsConfig.some(s => s.id === 'prices') && (
+    <section id="prices" class="s-section !pb-0 !mb-20">
+      <div class="s-container !pb-0">
+        <h2 class="s-title mb-6">Цены на омоложение лица в Курске</h2>
+        <PriceList 
+          alwaysOpen={true}
+          hideTitle={true}
+          items={priceItems}
+        />
+      </div>
+    </section>
+  )}
+
+  {sectionsConfig.some(s => s.id === 'faq') && (
+    <section id="faq" class="s-section !pt-0 !mt-8">
+      <div class="s-container !pt-0">
+        <FAQ title="Вопрос — ответ" items={faqItems} />
+      </div>
+    </section>
+  )}
+<hr>
+  <section id="other-services" class="s-section">
+    <div class="s-container">
+      <h2 class="s-title mb-6 text-[24px] md:text-[28px]">Другие услуги направления</h2>
+      <div class="flex flex-wrap gap-2 md:gap-3">
+        {otherServices.map(service => (
+          <a href={service.href} class="px-5 py-2.5 bg-gray-100 text-[13px] md:text-sm text-gray-700 rounded-full hover:bg-[#a0b9e4] hover:text-white transition">
+            {service.title}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <OnlineBooking />
+</Layout>
+
+<style is:global>
+  /* ================= ГЛОБАЛЬНЫЕ НАСТРОЙКИ ================= */
+  html { 
+    scroll-behavior: smooth; 
+  }
+  
+  .s-section, 
+  .s-acc-item { 
+    scroll-margin-top: 160px; 
+  }
+
+  .s-section { 
+    padding: 40px 0; 
+  }
+  @media (min-width: 768px) { 
+    .s-section { 
+      padding: 60px 0; 
+    } 
+  }
+
+  .s-container { 
+    max-width: 1400px; 
+    margin: 0 auto; 
+    padding: 0 24px; 
+  }
+  @media (min-width: 768px) { 
+    .s-container { 
+      padding: 0 40px; 
+    } 
+  }
+
+  .s-grid-2 { 
+    display: grid; 
+    grid-template-columns: 350px 1fr; 
+    gap: 60px; 
+    align-items: start; 
+  }
+  @media (max-width: 1024px) { 
+    .s-grid-2 { 
+      grid-template-columns: 1fr; 
+      gap: 30px; 
+    } 
+  }
+
+  .s-title { 
+    font-family: 'Montserrat', sans-serif; 
+    font-weight: 400; 
+    font-size: 22px; /* УМЕНЬШИЛИ ШРИФТ ДЛЯ МОБИЛЬНЫХ */
+    color: #2c3e50; 
+    line-height: 1.25; 
+    margin-bottom: 24px; 
+  }
+  @media (min-width: 768px) { 
+    .s-title { 
+      font-size: 32px; /* ВОЗВРАЩАЕМ БОЛЬШОЙ ШРИФТ НА ДЕСКТОПЕ */
+    } 
+  }
+
+  .s-table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    font-size: 14px; 
+    font-family: 'Montserrat', sans-serif; 
+  }
+  .s-table td { 
+    padding: 14px 0; 
+    border-bottom: 1px solid #e5e7eb; 
+    vertical-align: top; 
+  }
+  .s-table td:first-child { 
+    width: 1%; 
+    white-space: nowrap; 
+    padding-right: 40px; 
+    color: #8a94a0; 
+  }
+  .s-table td:last-child { 
+    color: #2c3e50; 
+  }
+  .s-table tr:last-child td { 
+    border-bottom: none; 
+  }
+
+  .ind-swiper { 
+    overflow: hidden; 
+  }
+  .ind-box { 
+    padding: 24px; 
+    border-radius: 16px; 
+  }
+  .ind-box--yes { background: #f7f7f7; }
+  .ind-box--no { background: #fdf2f2; }
+  
+  .ind-title { 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    font-size: 18px; 
+    font-weight: 500; 
+    margin-bottom: 20px; 
+    color: #2c3e50; 
+  }
+  .ind-box ul { 
+    list-style: none; 
+    padding: 0; 
+    margin: 0; 
+  }
+  .ind-box ul li { 
+    padding: 12px 0; 
+    font-family: 'Montserrat', sans-serif; 
+    font-size: 14px; 
+    color: #5a6b7a; 
+    line-height: 1.4; 
+    border-bottom: 1px solid rgba(0,0,0,0.05); 
+  }
+  .ind-box ul li:last-child { border-bottom: none; padding-bottom: 0; }
+  .ind-box ul li:first-child { padding-top: 0; }
+
+  @media (min-width: 1025px) {
+    #process {
+      margin-bottom: 80px; 
+    }
+  }
+
+  .s-acc-item { 
+    border-top: 1px solid #e5e7eb; 
+  }
+  .s-acc-item:last-child { 
+    border-bottom: 1px solid #e5e7eb; 
+  }
+  .s-acc-head { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    width: 100%; 
+    padding: 24px 0; 
+    background: transparent; 
+    border: none; 
+    cursor: pointer; 
+    text-align: left; 
+    font-family: 'Montserrat', sans-serif; 
+    font-size: 18px; 
+    color: #2c3e50; 
+  }
+  .s-acc-icon { 
+    color: #8a94a0; 
+    transition: transform .3s ease; 
+  }
+  .s-acc-item.is-open .s-acc-icon { 
+    transform: rotate(45deg); 
+  }
+  
+  .s-acc-body { 
+    display: grid; 
+    grid-template-rows: 0fr; 
+    transition: grid-template-rows .3s ease; 
+  }
+  .s-acc-item.is-open .s-acc-body { 
+    grid-template-rows: 1fr; 
+  }
+  .s-acc-content { 
+    overflow: hidden; 
+    min-height: 0; 
+  }
+
+  @media (min-width: 1025px) {
+    .s-acc-item { 
+      display: grid !important;
+      grid-template-columns: 350px 1fr; 
+      gap: 60px; 
+      border: none !important; 
+      margin-bottom: 80px; 
+      align-items: start;
+    }
+    .s-acc-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .s-acc-head { 
+      grid-column: 1 !important;
+      cursor: default; 
+      pointer-events: none; 
+      padding: 0 !important; 
+      margin: 0 !important;
+      border: none !important;
+    }
+    .s-acc-head span {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 400;
+      font-size: 32px;
+      line-height: 1.25;
+      color: #2c3e50;
+      display: block;
+    }
+    .s-acc-icon { display: none; }
+
+    .s-acc-body { 
+      grid-column: 2 !important;
+      display: block !important; 
+      overflow: visible !important;
+    }
+    .s-acc-content {
+      overflow: visible !important;
+    }
+
+    .process-grid { 
+      display: grid; 
+      grid-template-columns: repeat(2, 1fr); 
+      gap: 30px; 
+    }
+    .process-step { 
+      border-top: 1px solid #e5e7eb; 
+      padding-top: 20px; 
+    }
+  }
+
+  /* ================= ЖЕСТКОЕ ОБНУЛЕНИЕ ОТСТУПОВ ВНУТРИ КОМПОНЕНТОВ ================= */
+  .price, 
+  .faq, 
+  .gallery, 
+  .ba, 
+  .equipment, 
+  .spec-slider,
+  .video-section {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .gallery__title,
+  .ba__title,
+  .faq__title,
+  .equipment__title,
+  .price__title,
+  .video-title {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    margin-bottom: 24px !important; 
+  }
+  
+  /* ================= ПЕРЕОПРЕДЕЛЕНИЕ ЗАГОЛОВКОВ КОМПОНЕНТОВ ================= */
+  #specialists .spec-slider__title,
+  #equipment .equipment__title,
+  #gallery .gallery__title,
+  #video .video-title,
+  #before-after .ba__title,
+  #faq .faq__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+  }
+
+  #recommendations {
+    border-top: 1px solid #e5e7eb !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    padding-top: 40px !important;    
+    padding-bottom: 40px !important; 
+  }
+
+  /* ================= ЛИНИИ СНИЗУ (не на всю ширину) ================= */
+  #equipment,
+  #gallery,
+  #video,
+  #before-after,
+  #prices,
+  #faq {
+    position: relative;
+    padding-bottom: 50px;
+  }
+
+  #equipment::after,
+  #gallery::after,
+  #video::after,
+  #before-after::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 80px);
+    max-width: 1120px; 
+    height: 1px;
+    background: #e5e7eb;
+  }
+
+  #prices::after,
+  #faq::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 80px);
+    max-width: 1320px; 
+    height: 1px;
+    background: #e5e7eb;
+  }
+
+  /* ================= СТИЛИ ЗАГОЛОВКОВ ПО БЛОКАМ ================= */
+  #about .s-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 24px;
+  }
+  .ind-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 20px;
+  }
+  #benefits .s-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 32px;
+  }
+  #process .s-acc-head span {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+  }
+  #recommendations .s-acc-head span {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+  }
+  
+  #specialists .spec-slider__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 24px;
+  }
+
+  #equipment .equipment__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+     margin-bottom: 64px !important;
+  }
+  #gallery .gallery__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 64px !important;
+  }
+  
+  /* Видео */
+  #video .video-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 44px !important;
+  }
+
+  #before-after .ba__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+     margin-bottom: 64px !important;
+  }
+  #prices .s-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+     margin-bottom: 24px !important;
+  }
+  #faq .faq__title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+    margin-bottom: 64px !important;
+  }
+  #other-services .s-title {
+    font-family: 'Montserrat', serif !important;
+    text-align: left !important;
+     margin-bottom: 64px !important;
+  }
+
+  /* ================= СКРЫТИЕ ТЕКСТА НА ДЕСКТОПЕ ================= */
+  .s-about-text-wrap {
+    position: relative;
+    max-height: 100px; /* Высота видимой части (примерно 3 строки) */
+    overflow: hidden;
+    transition: max-height 0.5s ease-in-out;
+    margin-top: 24px;
+  }
+
+  .s-about-text-wrap p {
+    font-family: 'Montserrat', sans-serif;
+    color: #5a6b7a;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  /* Градиент затухания снизу */
+  .s-about-text-wrap::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1));
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  /* Состояние "развернуто" */
+  .s-about-text-wrap.is-expanded {
+    max-height: 2000px; 
+  }
+  .s-about-text-wrap.is-expanded::after {
+    opacity: 0;
+  }
+
+  /* Стили кнопки */
+  .s-about-read-more {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 10px 24px;
+    background: #a0b9e4;
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .2s ease;
+    z-index: 10; /* Защита от перекрытия */
+    position: relative;
+  }
+  .s-about-read-more:hover {
+    background: #8ba7d6;
+  }
+
+  /* НА МОБИЛЬНЫХ ПОЛНОСТЬЮ СКРЫВАЕМ ТЕКСТ И КНОПКУ, И ДОБАВЛЯЕМ ОТСТУП ПРОЦЕССАМ */
+  @media (max-width: 768px) {
+    .s-about-text-wrap {
+      display: none !important; /* Текст исчезает */
+    }
+    .s-about-read-more {
+      display: none !important; /* Кнопка исчезает */
+    }
+    
+    /* УВЕЛИЧИВАЕМ ОТСТУП МЕЖДУ ШАГАМИ ПРОЦЕССА */
+    .process-step {
+      margin-bottom: 32px;
+    }
+    .process-step:last-child {
+      margin-bottom: 0;
+    }
+
+    /* УМЕНЬШЕННЫЙ ШРИФТ СПЕЦИАЛИСТОВ НА МОБИЛЬНЫХ */
+    #specialists .spec-slider__title {
+      font-size: 22px !important;
+    }
+
+    /* ПОКАЗЫВАЕМ ОПИСАНИЕ СПЕЦИАЛИСТОВ НА МОБИЛЬНЫХ */
+    #specialists .spec-slider__intro {
+      display: block !important;
+      margin-top: 8px !important;
+      margin-bottom: 16px !important;
+    }
+  }
+</style>
+
+<script>
+  import Swiper from 'swiper/bundle';
+
+  function initIndicationsSwiper() {
+    const el = document.querySelector('.ind-swiper');
+    if (!el) return;
+    new Swiper(el, {
+      slidesPerView: 1.1, spaceBetween: 16, grabCursor: true,
+      breakpoints: { 768: { slidesPerView: 2, spaceBetween: 30, allowTouchMove: false } },
+    });
+  }
+
+  function initProcessAccordions() {
+    document.querySelectorAll('[data-acc-head]').forEach(head => {
+      head.addEventListener('click', () => {
+        if (window.innerWidth >= 1025) return;
+        const item = head.closest('[data-acc-item]');
+        item.classList.toggle('is-open');
+      });
+    });
+  }
+
+  // ФУНКЦИЯ ДЛЯ РАСКРЫТИЯ ТЕКСТА ПОД ТАБЛИЦЕЙ
+  function initAboutText() {
+    const btn = document.querySelector('[data-about-more]');
+    const wrap = document.querySelector('[data-about-wrap]');
+    
+    if (!btn || !wrap) return;
+
+    // Защита от дублирования слушателей при переходах
+    if (btn.dataset.bound === 'true') return;
+    btn.dataset.bound = 'true';
+
+    // Если текст короткий и не обрезается, скрываем кнопку
+    if (wrap.scrollHeight <= wrap.clientHeight + 10) {
+      btn.style.display = 'none';
+    }
+
+    btn.addEventListener('click', () => {
+      const isExpanded = wrap.classList.toggle('is-expanded');
+      btn.textContent = isExpanded ? 'Скрыть' : 'Показать полностью';
+    });
+  }
+
+  function initAll() {
+    initIndicationsSwiper();
+    initProcessAccordions();
+    initAboutText();
+  }
+
+  document.addEventListener('astro:page-load', initAll);
+</script>

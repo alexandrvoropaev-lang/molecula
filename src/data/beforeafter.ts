@@ -68,34 +68,6 @@ export const beforeAfterData: BeforeAfterCategory[] = [
     id: 'konturnaya',
     label: 'Контурная пластика',
     cases: [
-      {
-        before: '/images/do-posle/1-01.jpg',
-        after: '/images/do-posle/1-02.jpg',
-        description: 'Результат контурной пластики губ',
-        services: [{ title: 'Контурная пластика губ', href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika-gub/' }],
-       specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
-      },
-        {
-        before: '/images/do-posle/2-01.jpg',
-        after: '/images/do-posle/2-02.jpg',
-        description: 'Коррекция формы губ. Изменения очертаний и полноты ',
-        services: [{ title: 'Контурная пластика губ', href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika-gub/' }],
-       specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
-      },
-        {
-        before: '/images/do-posle/3-01.jpg',
-        after: '/images/do-posle/3-02.jpg',
-        description: 'Коррекция губ филлерами',
-        services: [{ title: 'Контурная пластика губ', href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika-gub/' }],
-       specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
-      },
-        {
-        before: '/images/do-posle/4-01.jpg',
-        after: '/images/do-posle/4-02.jpg',
-        description: 'Увеличение губ. Создание объема и коррекция',
-        services: [{ title: 'Контурная пластика губ', href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika-gub/' }],
-       specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
-      },
         {
         before: '/images/do-posle/24-1.jpg',
         after: '/images/do-posle/24-2.jpg',
@@ -148,6 +120,41 @@ export const beforeAfterData: BeforeAfterCategory[] = [
        specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
       },
       
+    ],
+  },
+   {
+    id: 'konturnayagub',
+    label: 'Контурная пластика губ',
+    cases: [
+      {
+        before: '/images/do-posle/1-01.jpg',
+        after: '/images/do-posle/1-02.jpg',
+        description: 'Результат контурной пластики губ',
+        services: [{ title: 'Контурная пластика губ', href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika-gub/' }],
+       specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
+      },
+        {
+        before: '/images/do-posle/2-01.jpg',
+        after: '/images/do-posle/2-02.jpg',
+        description: 'Коррекция формы губ. Изменения очертаний и полноты ',
+        services: [{ title: 'Контурная пластика губ', href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika-gub/' }],
+       specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
+      },
+        {
+        before: '/images/do-posle/3-01.jpg',
+        after: '/images/do-posle/3-02.jpg',
+        description: 'Коррекция губ филлерами',
+        services: [{ title: 'Контурная пластика губ', href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika-gub/' }],
+       specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
+      },
+        {
+        before: '/images/do-posle/4-01.jpg',
+        after: '/images/do-posle/4-02.jpg',
+        description: 'Увеличение губ. Создание объема и коррекция',
+        services: [{ title: 'Контурная пластика губ', href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika-gub/' }],
+       specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
+      },
+       
     ],
   },
   {
@@ -210,35 +217,7 @@ export const beforeAfterData: BeforeAfterCategory[] = [
     id: 'chistka',
     label: 'Чистка лица',
     cases: [
-      {
-        before: '/images/do-posle/50-1.jpg',
-        after: '/images/do-posle/50-2.jpg',
-        description: 'Чистка лица. Фото до и после',
-        services: [{ title: 'Косметологическая чистка лица', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/' }],
-        specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
-      },
-            {
-        before: '/images/do-posle/51-1.jpg',
-        after: '/images/do-posle/51-2.jpg',
-        description: 'Чистка лица. Фото до и после',
-        services: [{ title: 'Косметологическая чистка лица', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/' }],
-        specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
-      },
-                  {
-        before: '/images/do-posle/52-1.jpg',
-        after: '/images/do-posle/52-2.jpg',
-        description: 'Чистка лица. Фото до и после',
-        main: true, // <-- ВЫВОДИМ НА ГЛАВНУЮ
-        services: [{ title: 'Косметологическая чистка лица', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/' }],
-        specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
-      },
-                        {
-        before: '/images/do-posle/53-1.jpg',
-        after: '/images/do-posle/53-2.jpg',
-        description: 'Чистка лица. Фото до и после',
-        services: [{ title: 'Косметологическая чистка лица', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/' }],
-        specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
-      },
+
                               {
         before: '/images/do-posle/74-1.jpg',
         after: '/images/do-posle/74-2.jpg',
@@ -255,17 +234,46 @@ export const beforeAfterData: BeforeAfterCategory[] = [
       },
     ],
   },
-  {
-    id: 'udalenie',
-    label: 'Удаление новообразований',
+    {
+    id: 'fotoomolozhenie',
+    label: 'Фотоомоложение',
     cases: [
       {
-        before: '/images/do-posle/55-1.jpg',
-        after: '/images/do-posle/55-2.jpg',
-        description: 'Удаление пигментных пятен',
-        services: [{ title: 'Микроигольчатый RF-лифтинг', href: '/uslugi/lazernaya-cosmetologia/udalenie-melkih-sosudov/' }],
+        before: '/images/do-posle/50-1.jpg',
+        after: '/images/do-posle/50-2.jpg',
+        description: 'Омоложение лица. Фото до и после',
+        services: [{ title: 'Фотоомоложение', href: '/uslugi/lazernaya-cosmetologia/fotoomolozhenie/' }],
         specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
       },
+            {
+        before: '/images/do-posle/51-1.jpg',
+        after: '/images/do-posle/51-2.jpg',
+        description: 'Удаление пигментных пятен. Фото до и после',
+        services: [{ title: 'Фотоомоложение', href: '/uslugi/lazernaya-cosmetologia/fotoomolozhenie/' }],
+        specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
+      },
+                  {
+        before: '/images/do-posle/52-1.jpg',
+        after: '/images/do-posle/52-2.jpg',
+        description: 'Удаление пигментных пятен. Фото до и после',
+        main: true, // <-- ВЫВОДИМ НА ГЛАВНУЮ
+        services: [{ title: 'Фотоомоложение', href: '/uslugi/lazernaya-cosmetologia/fotoomolozhenie/' }],
+        specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
+      },
+                        {
+        before: '/images/do-posle/53-1.jpg',
+        after: '/images/do-posle/53-2.jpg',
+        description: 'Удаление пигментных пятен. Фото до и после',
+        services: [{ title: 'Фотоомоложение', href: '/uslugi/lazernaya-cosmetologia/fotoomolozhenie/' }],
+        specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
+      },
+
+    ],
+  },
+  {
+    id: 'udaleniesosudov',
+    label: 'Удаление мелких сосудов',
+    cases: [
       {
         before: '/images/do-posle/71-1.jpg',
         after: '/images/do-posle/71-2.jpg',
@@ -302,6 +310,13 @@ export const beforeAfterData: BeforeAfterCategory[] = [
         ],
         specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]
       },
+    ],
+  },
+
+    {
+    id: 'udalenietatu',
+    label: 'Удаление перманентного макияжа и тату',
+    cases: [
       {
         before: '/images/do-posle/77-1.jpg',
         after: '/images/do-posle/77-2.jpg',

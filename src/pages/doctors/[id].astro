@@ -143,24 +143,24 @@ const docImg = getImage(docImage);
     align-items: center;
     gap: 12px;
     font-family: 'Montserrat', sans-serif;
-    font-size: 26px; /* Увеличили */
+    font-size: 26px;
     color: #2c3e50;
-    margin-bottom: 32px; /* Увеличили отступ */
+    margin-bottom: 32px;
   }
   .doctor__exp svg { color: #a0b9e4; }
   .doctor__exp span { font-weight: 700; color: #a0b9e4; }
   
   .doctor__role {
     font-family: 'Montserrat', sans-serif;
-    font-size: 22px; /* Увеличили */
+    font-size: 22px;
     font-weight: 600;
     line-height: 1.5;
     color: #2c3e50;
-    margin-bottom: 32px; /* Увеличили отступ */
+    margin-bottom: 32px;
   }
   .doctor__desc {
     font-family: 'Montserrat', sans-serif;
-    font-size: 17px; /* Увеличили */
+    font-size: 17px;
     line-height: 1.6;
     color: #5a6b7a;
     margin: 0;
@@ -169,13 +169,12 @@ const docImg = getImage(docImage);
     border-radius: 20px;
     overflow: hidden;
     background: #f5f0eb;
-    aspect-ratio: 3 / 4;
+    /* aspect-ratio: 3 / 4; УБРАНО, чтобы фото не обрезалось */
   }
   .doctor__photo img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top center;
+    height: auto; /* Высота подстраивается под фото */
+    display: block;
   }
 
   /* ================= АККОРДЕОНЫ ================= */
@@ -195,7 +194,7 @@ const docImg = getImage(docImage);
     justify-content: space-between;
     align-items: center;
     padding: 20px 30px;
-    background: #f6f8fb; /* Цвет полоски футера */
+    background: #f6f8fb;
     color: #2c3e50;
     font-family: 'Montserrat', sans-serif;
     font-size: 18px;
@@ -205,7 +204,7 @@ const docImg = getImage(docImage);
     user-select: none;
   }
   .doc-acc__head:hover {
-    background: #eef2fa; /* Чуть темнее при наведении */
+    background: #eef2fa;
   }
   .doc-acc__icon {
     transition: transform .3s ease;
@@ -225,9 +224,15 @@ const docImg = getImage(docImage);
   }
   .doc-acc__content {
     overflow: hidden;
-    padding: 0 30px; /* Добавили отступы по бокам */
+    padding: 0 30px;
+    
+    /* СТИЛИ КАК У .doctor__desc */
+    font-family: 'Montserrat', sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    color: #5a6b7a;
   }
-  /* И добавим отступы сверху/снизу для контента */
+  /* Отступы внутри аккордеона */
   .doc-acc__content > *:first-child {
     margin-top: 20px;
   }
@@ -235,14 +240,6 @@ const docImg = getImage(docImage);
     margin-bottom: 30px;
   }
   
-  /* Внутренние стили для контента аккордеона */
-  .doc-acc__content-inner {
-    padding: 20px 30px 30px;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 15px;
-    line-height: 1.6;
-    color: #2c3e50;
-  }
   .doc-acc__content p { margin: 0 0 10px; }
   .doc-acc__content ul {
     padding-left: 20px;
@@ -252,13 +249,12 @@ const docImg = getImage(docImage);
     margin-bottom: 6px;
   }
   .doc-acc__content li::marker {
-    color: #2c3e50;
+    color: #5a6b7a;
   }
   .doc-acc__content strong {
     font-weight: 600;
+    color: #2c3e50; /* Выделения делаем чуть темнее */
   }
-
- 
 
   /* ================= МОБИЛЬНЫЙ ================= */
   @media (max-width: 1024px) {
@@ -291,12 +287,24 @@ const docImg = getImage(docImage);
     }
     .doctor__desc { font-size: 14px; }
     .doctor__photo {
-      aspect-ratio: 1 / 1;
+      /* aspect-ratio: 1 / 1; УБРАНО, чтобы на мобильных фото тоже не резалось */
       border-radius: 16px;
     }
 
     .doc-acc { margin-bottom: 40px; gap: 10px; }
     .doc-acc__head { padding: 16px 20px; font-size: 15px; }
+    
+    /* Адаптив для контента аккордеона */
+    .doc-acc__content {
+      font-size: 14px; /* Как у мобильного .doctor__desc */
+      padding: 0 20px;
+    }
+    .doc-acc__content > *:first-child {
+      margin-top: 16px;
+    }
+    .doc-acc__content > *:last-child {
+      margin-bottom: 20px;
+    }
     
     .doctor__bottom {
       grid-template-columns: 1fr;

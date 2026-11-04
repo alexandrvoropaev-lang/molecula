@@ -1,50 +1,36 @@
 ---
 import { laserPrices } from '../data/price-laser';
 
-// Словарь названий для методов
 const methodNames = {
   laser: 'Александритовый лазер',
   photo: 'Фотоэпиляция'
 };
-
-// Словарь названий для подтабов
-const subTabNames = {
-  complex: 'Комплексы процедур',
-  bikini: 'Бикини',
-  hands: 'Руки',
-  legs: 'Ноги',
-  face: 'Лицо и шея',
-  other: 'Другие зоны'
-};
 ---
 
-<section class="price-block" x-data="{ 
-  gender: 'women', 
+<section class="price-block" x-data={`{
+  gender: 'women',
   subTab: 'complex',
+  prices: ${JSON.stringify(laserPrices)},
+  methods: ${JSON.stringify(methodNames)},
   changeGender(newGender) {
     this.gender = newGender;
     this.subTab = newGender === 'women' ? 'complex' : 'bikini';
+  },
+  getCurrentCards() {
+    if (!this.prices[this.gender] || !this.prices[this.gender][this.subTab]) return [];
+    return this.prices[this.gender][this.subTab];
   }
-}">
+}`}>
   <h2 class="price-block__title">Цены на лазерную эпиляцию</h2>
 
   <!-- 1 УРОВЕНЬ (Пол) -->
   <div class="price-tabs">
-    <button 
-      class="price-tab-btn" 
-      :class="gender === 'women' ? 'active' : ''" 
-      @click="changeGender('women')"
-    >для женщин</button>
-    <button 
-      class="price-tab-btn" 
-      :class="gender === 'men' ? 'active' : ''" 
-      @click="changeGender('men')"
-    >для мужчин</button>
+    <button class="price-tab-btn" :class="gender === 'women' ? 'active' : ''" @click="changeGender('women')">для женщин</button>
+    <button class="price-tab-btn" :class="gender === 'men' ? 'active' : ''" @click="changeGender('men')">для мужчин</button>
   </div>
 
   <!-- 2 УРОВЕНЬ (Зоны) -->
   <div class="price-sub-tabs">
-    <!-- Женские подтабы -->
     <template x-if="gender === 'women'">
       <div class="price-sub-tabs__list">
         <button class="price-sub-btn" :class="subTab === 'complex' ? 'active' : ''" @click="subTab = 'complex'">Комплексы процедур</button>
@@ -56,7 +42,6 @@ const subTabNames = {
       </div>
     </template>
 
-    <!-- Мужские подтабы -->
     <template x-if="gender === 'men'">
       <div class="price-sub-tabs__list">
         <button class="price-sub-btn" :class="subTab === 'bikini' ? 'active' : ''" @click="subTab = 'bikini'">Бикини</button>
@@ -70,85 +55,113 @@ const subTabNames = {
 
   <!-- СЕТКА КАРТОЧЕК -->
   <div class="price-grid">
-    {Object.entries(laserPrices).map(([genderKey, categories]) => (
-      Object.entries(categories).map(([categoryKey, cards]) => (
-        <div 
-          class="price-cards-wrapper"
-          x-show={`gender === '${genderKey}' && subTab === '${categoryKey}'`}
-          x-transition.opacity.duration.300ms
-          x-cloak
-        >
-          {cards.map((card) => (
-            <div class="price-card">
-              <div class="price-card__header">
-                <h3>{card.title}</h3>
-                {card.desc && (
-                  <p>{card.desc.split('\n').map(line => <span>{line}<br/></span>)}</p>
-                )}
-              </div>
-              
-              <div class="price-card__body">
-                <table class="price-table">
-                  <tbody>
-                    {card.prices.map((p) => (
-                      <tr>
-                        <td>{methodNames[p.method]}</td>
-                        {p.oldPrice && <td class="old-price"><del>{p.oldPrice} ₽</del></td>}
-                        <td class="new-price"><b>{p.price} ₽</b></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                
-                <!-- Скриптовая надпись для женщин/мужчин -->
-                <div class="price-card__label" x-text={`'для ' + (gender === 'women' ? 'женщин' : 'мужчин')`}></div>
-              </div>
-
-              <div class="price-card__footer">
-                <!-- Передаем название в data-атрибут -->
-                <button 
-                  class="btn-book" 
-                  data-open-modal="modal-appointment" 
-                  data-service-name={card.title}
-                >Записаться</button>
-                
-                <a href="https://t.me/+79202696676" target="_blank" rel="noopener noreferrer" class="btn-tg">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M21.9458 2.40861C21.8023 2.28218 21.5369 2.23477 21.2062 2.29194C21.0754 2.31467 21.0215 2.33194 20.8592 2.39033L2.45616 9.38347C1.7323 9.65813 1.42942 9.87275 1.37243 10.1848C1.30458 10.5538 1.67596 10.8342 2.44704 11.1156L6.85685 12.7772C7.52855 13.0324 7.86763 13.1614 8.13699 13.4046C8.39257 13.6348 8.55315 13.9545 8.64771 14.293C8.75014 14.6614 8.73579 15.0874 8.69957 15.9216L8.62328 17.6815C8.59075 18.4335 8.57448 18.8096 8.83421 18.9219C9.09394 19.0341 9.40585 18.8262 10.0297 18.4103L11.7115 17.307C11.9835 17.1297 12.1194 17.0411 12.2599 17.0077C12.3863 16.9777 12.5173 16.9722 12.6466 16.9915C12.7913 17.013 12.9366 17.0728 13.2269 17.1925L17.1419 18.8501C17.9274 19.185 18.3201 19.3525 18.6284 19.2388C18.895 19.1403 19.1068 18.9112 19.2028 18.6268C19.3123 18.3028 19.4697 10.6769 19.5641 7.91874C19.6366 5.78086 19.6729 4.71191 19.4956 4.31627C19.3475 3.98564 19.0639 3.74639 18.7128 3.65578C18.3211 3.55536 18.0984 3.64554 18.0984 3.64554L21.9458 2.40861Z" fill="#2AABEE"/>
-                  </svg>
-                </a>
-              </div>
-            </div>
-          ))}
+    <template x-for="card in getCurrentCards()" :key="card.title">
+      <div class="price-card">
+        <div class="price-card__header">
+          <h3 x-text="card.title"></h3>
+          <template x-if="card.desc">
+            <p x-html="card.desc.replace(/\n/g, '<br>')"></p>
+          </template>
         </div>
-      ))
-    ))}
+        
+        <div class="price-card__body">
+          <table class="price-table">
+            <tbody>
+              <template x-for="p in card.prices">
+                <tr>
+                  <td x-text="methods[p.method]"></td>
+                  <template x-if="p.oldPrice">
+                    <td class="old-price"><del><span x-text="p.oldPrice"></span> ₽</del></td>
+                  </template>
+                  <td class="new-price"><b><span x-text="p.price"></span> ₽</b></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+          
+          <div class="price-card__label" x-text="gender === 'women' ? 'для женщин' : 'для мужчин'"></div>
+        </div>
+
+        <div class="price-card__footer">
+        <button class="btn-book" data-open-modal="modal-appointment" :data-service-name="card.title" :data-service-gender="gender" data-service-category="Лазерная эпиляция" >Записаться</button>
+          
+          <a href="https://t.me/+79202696676" target="_blank" rel="noopener noreferrer" class="btn-tg">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M21.9458 2.40861C21.8023 2.28218 21.5369 2.23477 21.2062 2.29194C21.0754 2.31467 21.0215 2.33194 20.8592 2.39033L2.45616 9.38347C1.7323 9.65813 1.42942 9.87275 1.37243 10.1848C1.30458 10.5538 1.67596 10.8342 2.44704 11.1156L6.85685 12.7772C7.52855 13.0324 7.86763 13.1614 8.13699 13.4046C8.39257 13.6348 8.55315 13.9545 8.64771 14.293C8.75014 14.6614 8.73579 15.0874 8.69957 15.9216L8.62328 17.6815C8.59075 18.4335 8.57448 18.8096 8.83421 18.9219C9.09394 19.0341 9.40585 18.8262 10.0297 18.4103L11.7115 17.307C11.9835 17.1297 12.1194 17.0411 12.2599 17.0077C12.3863 16.9777 12.5173 16.9722 12.6466 16.9915C12.7913 17.013 12.9366 17.0728 13.2269 17.1925L17.1419 18.8501C17.9274 19.185 18.3201 19.3525 18.6284 19.2388C18.895 19.1403 19.1068 18.9112 19.2028 18.6268C19.3123 18.3028 19.4697 10.6769 19.5641 7.91874C19.6366 5.78086 19.6729 4.71191 19.4956 4.31627C19.3475 3.98564 19.0639 3.74639 18.7128 3.65578C18.3211 3.55536 18.0984 3.64554 18.0984 3.64554L21.9458 2.40861Z" fill="#2AABEE"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </template>
   </div>
 </section>
 
 <script>
-  // Скрипт для передачи названия услуги в модальное окно (добавляем слушатель только один раз)
-  if (!window.__priceCardsListenerAdded) {
-    window.__priceCardsListenerAdded = true;
-    
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-service-name]');
-      if (!btn) return;
+  document.addEventListener('click', (e) => {
+    // Ловим клик по кнопке
+    const btn = e.target.closest('[data-service-name]');
+    if (!btn) return;
 
-      const serviceName = btn.getAttribute('data-service-name');
-      const modal = document.getElementById('modal-appointment');
-      
-      if (modal) {
-        const subtitle = modal.querySelector('.modal__subtitle');
-        if (subtitle) {
-          subtitle.textContent = `Заявка на: ${serviceName}`;
+    // Забираем все данные
+    const serviceName = btn.getAttribute('data-service-name');
+    const gender = btn.getAttribute('data-service-gender') || 'women';
+    const category = btn.getAttribute('data-service-category') || 'Лазерная эпиляция';
+
+    const modal = document.getElementById('modal-appointment');
+    if (!modal) return;
+
+    // Наблюдатель: ждем, когда модалка откроется (появится класс is-open)
+    const observer = new MutationObserver((mutations, obs) => {
+      if (modal.classList.contains('is-open')) {
+        obs.disconnect(); // Отключаем наблюдатель, как только сработал
+
+        // 1. ВСТАВЛЯЕМ ПОДЗАГОЛОВОК (Название карточки + пол)
+        let subtitle = modal.querySelector('.modal__subtitle');
+        if (!subtitle) {
+          subtitle = document.createElement('p');
+          subtitle.className = 'modal__subtitle';
+          const titleEl = modal.querySelector('.modal__title');
+          if (titleEl) titleEl.insertAdjacentElement('afterend', subtitle);
+        }
+        const genderText = gender === 'women' ? 'для женщин' : 'для мужчин';
+        subtitle.innerHTML = `Заявка на: <b>${serviceName}</b> (${genderText})`;
+
+        // 2. ВЫБИРАЕМ СЕЛЕКТ (Ищем "Лазерная косметология" в списке)
+        const select = modal.querySelector('select[name="service"]');
+        if (select) {
+          const options = Array.from(select.options);
+          // Ищем опцию, которая совпадает по названию
+          const target = options.find(o => o.value.toLowerCase().includes(category.toLowerCase()));
+          if (target) {
+            select.value = target.value;
+            select.dispatchEvent(new Event('change')); // Чтобы форма поняла, что значение изменилось
+          }
+        }
+
+        // 3. ДОБАВЛЯЕМ СКРЫТОЕ ПОЛЕ (Пол уйдет в заявку)
+        const form = modal.querySelector('form');
+        if (form) {
+          let genderInput = form.querySelector('input[name="gender"]');
+          if (!genderInput) {
+            genderInput = document.createElement('input');
+            genderInput.type = 'hidden';
+            genderInput.name = 'gender';
+            form.appendChild(genderInput);
+          }
+          genderInput.value = genderText;
         }
       }
     });
-  }
+
+    // Начинаем следить за атрибутами модалки
+    observer.observe(modal, { attributes: true, attributeFilter: ['class'] });
+  }, true);
 </script>
 
 <style is:global>
+  /* Скрываем элементы до инициализации Alpine.js */
+  [x-cloak] { display: none !important; }
+
   /* ===== ОБЩИЙ БЛОК ===== */
   .price-block {
     max-width: 1200px;
@@ -223,12 +236,12 @@ const subTabNames = {
   }
 
   /* ===== СЕТКА КАРТОЧЕК ===== */
-  .price-cards-wrapper {
+  .price-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr); /* Ровно 3 колонки */
+    grid-template-columns: repeat(3, 1fr);
     gap: 20px;
     width: 100%;
-    align-items: stretch; /* Чтобы карточки были одинаковой высоты */
+    align-items: stretch;
   }
 
   /* ===== КАРТОЧКА ===== */
@@ -240,7 +253,6 @@ const subTabNames = {
     border-radius: 16px;
     background-color: #f0f8ff;
     width: 100%;
-    /* Убрали min-width и max-width, теперь ширину диктует Grid */
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
     text-align: left;
   }
@@ -354,14 +366,14 @@ const subTabNames = {
 
   /* ===== АДАПТИВ ===== */
   @media (max-width: 1024px) {
-    .price-cards-wrapper {
-      grid-template-columns: repeat(2, 1fr); /* На планшетах по 2 в ряд */
+    .price-grid {
+      grid-template-columns: repeat(2, 1fr);
     }
   }
 
   @media (max-width: 768px) {
-    .price-cards-wrapper {
-      grid-template-columns: 1fr; /* На мобильных по 1 в ряд */
+    .price-grid {
+      grid-template-columns: 1fr;
     }
     
     .price-sub-btn {

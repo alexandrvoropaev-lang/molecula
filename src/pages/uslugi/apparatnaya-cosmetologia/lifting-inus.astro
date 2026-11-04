@@ -33,9 +33,14 @@ const rfCases = rfCategory ? rfCategory.cases : [];
 
 // Данные для блока "Другие услуги"
 const otherServices = [
+  // { title: 'Микроигольчатый RF-лифтинг', href: '/uslugi/apparatnaya-cosmetologia/lifting-inus/' },
   { title: 'Микротоковая терапия', href: '/uslugi/apparatnaya-cosmetologia/microtoki/' },
   { title: 'УЗ-чистка лица', href: '/uslugi/apparatnaya-cosmetologia/uz-chistka-liza/' },
   { title: 'Аппаратный лимфодренаж', href: '/uslugi/apparatnaya-cosmetologia/limfodrenage/' },
+  { title: 'Инвазивный RF-лифтинг', href: '/uslugi/apparatnaya-cosmetologia/invazivnyj-rf-lifting/' },
+  { title: 'Удаление мелких сосудов', href: '/uslugi/lazernaya-cosmetologia/udalenie-melkih-sosudov/' },
+  { title: 'Фотоэпиляция', href: '/uslugi/lazernaya-cosmetologia/fotoepilyacziya/' },
+  { title: 'Фотоомоложение', href: '/uslugi/lazernaya-cosmetologia/fotoomolozhenie/' },
   { title: 'Фототерапия акне', href: '/uslugi/apparatnaya-cosmetologia/fototerapiya-akne/' }
 ];
 
@@ -50,7 +55,7 @@ const sectionsConfig = [
   { id: 'recommendations', label: 'Рекомендации' },
   { id: 'specialists', label: 'Специалисты' },
   { id: 'equipment', label: 'Оборудование' },
-  // { id: 'gallery', label: 'Галерея' },
+//  { id: 'gallery', label: 'Галерея' },
   { id: 'video', label: 'Видео' },
   // { id: 'before-after', label: 'До/после' },
   { id: 'prices', label: 'Цены' },
@@ -72,9 +77,9 @@ const sectionsConfig = [
     </p>
         <div class="flex flex-col md:flex-row items-start md:items-center gap-4 mt-6 md:mt-8">
       <div class="text-[20px] font-semibold text-[#2c3e50]">от 16 000 рублей</div>
-      <a href="#" data-open-modal="modal-appointment" class="inline-block px-10 py-3.5 bg-[#a0b9e4] text-white text-[13px] font-semibold uppercase tracking-wider rounded text-center hover:bg-[#8ba7d6] transition">
-        Записаться
-      </a>
+   <a href="#" data-open-modal="modal-appointment" data-preselect-service="Микроигольчатый RF-лифтинг" class="inline-block px-10 py-3.5 bg-[#a0b9e4] text-white text-[13px] font-semibold uppercase tracking-wider rounded text-center hover:bg-[#8ba7d6] transition">
+  Записаться
+</a>
     </div>
   </PageHero>
 
@@ -150,7 +155,7 @@ const sectionsConfig = [
                   <li>острый период акне;</li>
                   <li>острые инфекции, ОРЗ, ОРВИ;</li>
                   <li>экзема, псориаз, другие кожные заболевания в зоне RF-лифтинга;</li>
-                  <li>ссклонность к образованию келоидных рубцов;</li>
+                  <li>склонность к образованию келоидных рубцов;</li>
                   <li>наличие кардиостимулятора, металлических имплантов, золотых нитей, татуировок в обрабатываемой области;</li>
                   <li>онкология;</li>
                   <li>низкая свертываемость крови;</li>
@@ -659,11 +664,13 @@ const sectionsConfig = [
     font-family: 'Montserrat', serif !important;
     text-align: left !important;
   }
+  
   #specialists .spec-slider__title {
     font-family: 'Montserrat', serif !important;
     text-align: left !important;
     margin-bottom: 24px;
   }
+
   #equipment .equipment__title {
     font-family: 'Montserrat', serif !important;
     text-align: left !important;
@@ -779,6 +786,18 @@ const sectionsConfig = [
     }
     .process-step:last-child {
       margin-bottom: 0;
+    }
+
+    /* УМЕНЬШЕННЫЙ ШРИФТ СПЕЦИАЛИСТОВ НА МОБИЛЬНЫХ */
+    #specialists .spec-slider__title {
+      font-size: 22px !important;
+    }
+
+    /* ПОКАЗЫВАЕМ ОПИСАНИЕ СПЕЦИАЛИСТОВ НА МОБИЛЬНЫХ */
+    #specialists .spec-slider__intro {
+      display: block !important;
+      margin-top: 8px !important;
+      margin-bottom: 16px !important;
     }
   }
 </style>

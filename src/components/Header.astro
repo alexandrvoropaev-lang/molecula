@@ -1,6 +1,8 @@
 ---
 import { siteConfig } from '../data/site';
 import { services, menu } from '../data/menu';
+import { getImage } from '../utils/getImage';
+import QuickPick from './QuickPick.astro';
 
 const { phone, phoneHref, address, hours } = siteConfig;
 
@@ -161,9 +163,10 @@ services.forEach((s, i) => {
     x-effect="if (!mobileOpen) { mobileScreen = 'main'; mobileCatIndex = 0; mobileCatTitle = ''; }"
     class="lg:hidden fixed inset-0 pt-[72px] bg-white z-50 overflow-y-auto"
   >
-    <nav class="pb-8 font-medium">
+    <!-- Добавили pb-24, чтобы контент не перекрывался нижней панелью контактов -->
+    <nav class="pb-24 font-medium">
 
-      <!-- Шапка панели: назад + заголовок -->
+      <!-- Шапка панели: назад + заголовок (теперь вся строка кликабельна) -->
       <div
         x-show="mobileScreen !== 'main'"
         x-transition:enter="transition ease-out duration-250"
@@ -173,18 +176,14 @@ services.forEach((s, i) => {
         x-transition:leave-start="translate-y-0 opacity-100"
         x-transition:leave-end="-translate-y-2 opacity-0"
         x-cloak
-        class="flex items-center gap-4 bg-[#f6f8fb] px-5 py-4"
+        @click="mobileBack()"
+        class="flex items-center gap-4 bg-[#f6f8fb] px-5 py-4 cursor-pointer select-none hover:bg-gray-100 transition"
       >
-        <button
-          type="button"
-          @click="mobileBack()"
-          aria-label="Назад"
-          class="flex items-center text-[#2c3e50] hover:text-[#a0b9e4] transition"
-        >
+        <div class="flex items-center text-[#2c3e50]">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="m15 18-6-6 6-6"/>
           </svg>
-        </button>
+        </div>
         <div x-text="mobileTitle()" class="text-[15px] tracking-[0.02em] text-[#2c3e50]"></div>
       </div>
 
@@ -238,13 +237,8 @@ services.forEach((s, i) => {
             </a>
           ))}
 
-          <div class="pt-8">
-            <a href={phoneHref} class="block text-[20px] text-[#2c3e50] font-medium">{phone}</a>
-            <p class="mt-2 text-[15px] text-gray-500">{address}</p>
-            <p class="text-[13px] text-gray-400 mt-1">{hours}</p>
-            <a href="#" data-open-modal="modal-appointment" class="btn-shimmer mt-6 block text-center px-6 py-4 bg-[#a0b9e4] text-white text-[13px] font-semibold tracking-[0.08em] uppercase">
-              Записаться на приём
-            </a>
+          <div class="mt-6 mb-2">
+            <QuickPick variant="inline" />
           </div>
         </div>
 
@@ -269,6 +263,10 @@ services.forEach((s, i) => {
               </svg>
             </button>
           ))}
+
+          <div class="mt-6 mb-2">
+            <QuickPick variant="inline" />
+          </div>
         </div>
 
         <!-- ============ ЭКРАН КОНКРЕТНОЙ КАТЕГОРИИ ============ -->
@@ -292,6 +290,10 @@ services.forEach((s, i) => {
               ))}
             </div>
           ))}
+
+          <div class="mt-6 mb-2">
+            <QuickPick variant="inline" />
+          </div>
         </div>
 
         <!-- ============ ЭКРАН «О КЛИНИКЕ» ============ -->
@@ -312,11 +314,18 @@ services.forEach((s, i) => {
               {sub.title}
             </a>
           ))}
+
+          <div class="mt-6 mb-2">
+            <QuickPick variant="inline" />
+          </div>
         </div>
 
       </div>
     </nav>
   </div>
+
+  <!-- Быстрый подбор — фиксированно слева (десктоп) -->
+  <QuickPick variant="fixed" />
 </header>
   <!-- ================= НИЖНЯЯ СТРОКА (STICKY) ================= -->
   <div
@@ -391,7 +400,7 @@ services.forEach((s, i) => {
         x-cloak
         class="absolute left-0 right-0 top-full bg-white shadow-xl border-t border-gray-100 z-30"
       >
-                <div class="max-w-[1400px] mx-auto px-6 py-10 grid grid-cols-12 gap-10 h-[520px]">
+              <div class="max-w-[1400px] mx-auto px-6 pt-2 pb-10 grid grid-cols-12 gap-10 h-[520px]">
 
           <!-- Категории -->
                  <div class="col-span-4 border-r border-gray-100 pr-8">
@@ -402,16 +411,24 @@ services.forEach((s, i) => {
                 class="svc-cat w-full flex items-center gap-4 px-2 py-4 text-left transition"
                 x-bind:class={`servicesActive === ${i} ? 'text-[#a0b9e4]' : 'text-[#2c3e50] hover:text-[#a0b9e4]'`}
               >
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d={s.icon}/>
-                </svg>
+{s.icon.startsWith('/') ? (
+  <img 
+    src={getImage(s.icon)?.src || s.icon} 
+    alt="" 
+    class="w-[38px] h-[38px] object-contain" 
+  />
+) : (
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+    <path d={s.icon}/>
+  </svg>
+)}
                 <span class="text-[15px] font-medium">{s.title}</span>
               </a>
             ))}
           </div>
 
-          <!-- Подкатегории -->
-          <div class="col-span-4 border-r border-gray-100 pr-8 h-full">
+                   <!-- Подкатегории -->
+          <div class="col-span-4 border-r border-gray-100 pr-8 h-full pt-3">
             {services.map((s, i) => (
               <div
                 x-show={`servicesActive === ${i}`}
@@ -442,7 +459,7 @@ services.forEach((s, i) => {
                 <!-- ИЗМЕНЕНИЕ: Добавлен градиентный слой (затухание внизу) -->
                 <div 
                   x-show="needScroll && (thumbTop + thumbH < 99)" 
-                  class="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-white/80 to-transparent pointer-events-none z-10 transition-opacity duration-300"
+                  class="absolute bottom-0 left-0 w-full h-64 bg-gradient-to-t from-white/80 to-transparent pointer-events-none z-10 transition-opacity duration-300"
                 ></div>
 
                 <ul x-ref="sc" @scroll="refresh()" class="subcat-scroll">

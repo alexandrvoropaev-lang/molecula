@@ -1,0 +1,451 @@
+---
+// ПРОВЕРЬ ПУТИ, ЕСЛИ ФАЙЛ ЛЕЖИТ В ДРУГОЙ ПАПКЕ
+import Layout from '../../../layouts/Layout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import OnlineBooking from '../../../components/OnlineBooking.astro';
+
+// ==========================================
+// 1. ЗДЕСЬ ТЫ МЕНЯЕШЬ ВЕСЬ КОНТЕНТ СТРАНИЦЫ
+// ==========================================
+const pageData = {
+  title: 'Программы по уходу за кожей', // Заголовок (H1)
+  intro: 'Профессиональные уходовые процедуры',
+  
+  // Блок "Как лечить" (или "Как проходит уход")
+  howToTreatTitle: 'Индивидуальный подбор ухода',
+ howToTreatText: `
+  <p>Профессиональный уход за кожей лица — это не просто нанесение маски, а комплексная программа, направленная на решение конкретных задач: восстановление гидробаланса, нормализацию микроциркуляции, укрепление защитного барьера и профилактику возрастных изменений. В отличие от домашней косметики, профессиональные препараты содержат активные компоненты в концентрациях, обеспечивающих реальный и быстрый результат, а врач-косметолог воздействует на кожу на клеточном уровне, нормализуя естественные процессы.</p>
+  
+  <h3>Когда показан профессиональный уход</h3>
+  <p>Программы разработаны для любого типа кожи и возраста. Они будут полезны при следующих состояниях:</p>
+  <ul>
+    <li>Сухость, обезвоженность, шелушение, ощущение стянутости;</li>
+    <li>Тусклый, неровный цвет лица, признаки усталости и недосыпа;</li>
+    <li>Повышенная жирность, расширенные поры, склонность к воспалениям и акне;</li>
+    <li>Пигментные пятна, сосудистая сеточка, постакне;</li>
+    <li>Первые возрастные изменения: мелкие морщины, снижение тонуса и упругости;</li>
+    <li>Подготовка кожи к инъекционным или аппаратным процедурам и реабилитация после них.</li>
+  </ul>
+
+  <h3>Как строится процедура</h3>
+  <p>Протокол всегда подбирается индивидуально после диагностики, но в большинстве случаев включает несколько последовательных этапов:</p>
+  <ol>
+    <li><b>Диагностика и очищение.</b> Врач оценивает тип и состояние кожи, барьерные свойства и реактивность. Затем выполняется деликатное очищение от загрязнений и остатков макияжа, удаление избытка кожного сала.</li>
+    <li><b>Тонизирование и подготовка.</b> Используются составы, восстанавливающие кислотно-щелочной баланс и подготавливающие кожу к восприятию активных компонентов.</li>
+    <li><b>Активное воздействие.</b> В зависимости от задачи применяются химические пилинги, ультразвуковая чистка, микротоковая терапия, массаж, сыворотки или маски с направленным действием: увлажняющим, себорегулирующим, осветляющим или лифтинг-эффектом.</li>
+    <li><b>Завершающий уход и защита.</b> Наносится успокаивающая маска или крем, а также средства с солнцезащитными фильтрами. Врач даёт рекомендации по домашнему уходу и корректирует график следующих визитов.</li>
+  </ol>
+
+  <h3>Частота и результат</h3>
+  <p>Для поддержания здорового состояния кожи оптимально проходить базовую уходовую процедуру раз в 4–6 недель — это соответствует естественному циклу обновления кожи. Аппаратные методики или лечебные программы могут требовать более частых визитов (1–2 раза в неделю курсом) с последующей поддерживающей терапией. Большинство уходовых процедур не требуют реабилитации: пациент возвращается к обычной жизни сразу после сеанса, а первые изменения — свежесть, увлажнённость и более ровный тон — заметны уже после первого визита.</p>
+`,
+  
+  // Блок "Причины" (если не нужен, сделай пустой массив: [])
+  causes: [
+   
+  ],
+  
+  // Блок "Симптомы" (если не нужен, сделай пустой массив: [])
+  symptoms: [
+    
+  ],
+  
+  // Блок "Вопрос-ответ"
+faq: [
+  { q: 'Почему профессиональный уход эффективнее домашнего, если я использую качественную косметику?', a: 'Домашние средства работают в основном на поверхности эпидермиса и имеют ограниченные концентрации активных веществ из-за требований безопасности. В клинике врач применяет профессиональные препараты с более высоким содержанием активных компонентов, а также аппаратные и мануальные методики, которые целенаправленно воздействуют на глубокие слои кожи, нормализуя обменные процессы и микроциркуляцию. Кроме того, протокол всегда адаптируется под текущее состояние кожи, а не подбирается по общим рекомендациям на упаковке.' },
+  { q: 'Как часто нужно проходить уходовые процедуры, чтобы поддерживать результат?', a: 'Базовый уход рекомендуется проводить каждые 4–6 недель, что совпадает с естественным циклом обновления кожи. Если цель — работа с акне, пигментацией или возрастными изменениями, врач может назначить курс из нескольких сеансов с интервалом 1–2 недели, а затем перевести пациента на поддерживающий режим. Частота также зависит от типа кожи: жирной и проблемной может требоваться более частый контроль, сухой и чувствительной — более редкий, с акцентом на восстановление барьера.' },
+  { q: 'Нужна ли специальная подготовка перед процедурой и есть ли реабилитация после?', a: 'Специальная подготовка обычно не требуется, но за 2–3 дня до визита рекомендуется отказаться от агрессивных скрабов, кислот и ретиноидов, а также исключить активное солнце и солярий. В день процедуры кожа должна быть чистой, без декоративной косметики. Большинство уходовых программ не имеют реабилитационного периода: лёгкое покраснение после чистки или пилинга проходит в течение нескольких часов. Если в протокол входит более активная эксфолиация, возможно шелушение в течение 1–3 дней, и врач даст соответствующие рекомендации по уходу.' },
+  { q: 'Можно ли делать уходовые процедуры летом и совмещать их с инъекциями или лазером?', a: 'Да, уходовые программы проводятся всесезонно. Летом акцент смещается на лёгкое увлажнение, антиоксидантную защиту и фотопротекцию, а агрессивные обновляющие методики планируются на осенне-зимний период. Уход хорошо сочетается с инъекционными и аппаратными процедурами: он может выступать как подготовительный этап или как реабилитационное сопровождение после лазерных методик. Последовательность и интервалы определяет врач, чтобы не перегружать кожу и не снижать эффективность лечения.' },
+  { q: 'Подходит ли профессиональный уход молодым людям и есть ли возрастные ограничения?', a: 'Профессиональный уход показан с любого возраста, начиная с подросткового, если есть медицинские или эстетические показания (акне, повышенная жирность, комедоны). Молодым пациентам программы помогают контролировать выработку кожного сала, предотвращать воспаления и поддерживать качество кожи, замедляя появление возрастных изменений. В зрелом возрасте акцент смещается на восстановление плотности, стимуляцию коллагена и коррекцию пигментации. Единственным ограничением могут быть острые воспалительные процессы, герпес в активной стадии, онкологические заболевания или индивидуальная непереносимость компонентов — в таких случаях врач подбирает альтернативный протокол или откладывает процедуру до стабилизации состояния.' }
+]
+};
+
+
+---
+
+<Layout
+  title={`Уходовые процедуры в косметологии Молекула Курск | Эстетическая косметология для лица`}
+  description={`Сколько бы женщины не экспериментировали со своей внешностью, ни секрет, что только профессиональный уход за лицом в салоне красоты доставит им удовлетворение от отображения в зеркале`}
+>
+  <PageHero
+    title={pageData.title}
+    subtitle={pageData.intro}
+    image="/images/page-hero/fon-47.jpg"
+  />
+
+  <!-- БЛОК: КАК ЛЕЧИТЬ -->
+  {(pageData.howToTreatTitle || pageData.howToTreatText) && (
+    <section class="disease-how">
+      <div class="disease-how__container">
+        {pageData.howToTreatTitle && (
+          <div class="disease-how__left">
+            <h2 class="disease-how__title">{pageData.howToTreatTitle}</h2>
+          </div>
+        )}
+       {pageData.howToTreatText && (
+          <div class="disease-how__right text-long" set:html={pageData.howToTreatText} />
+        )}
+      </div>
+    </section>
+  )}
+
+  <!-- БЛОК: ПРИЧИНЫ И СИМПТОМЫ (СВАЙПЕР) -->
+  {(pageData.causes?.length || pageData.symptoms?.length) && (
+    <section class="disease-causes" data-causes>
+      <div class="disease-causes__container">
+        <div class="disease-causes__slider swiper">
+          <div class="swiper-wrapper">
+            
+            {pageData.causes && pageData.causes.length > 0 && (
+              <div class="swiper-slide">
+                <div class="disease-list">
+                  <h2 class="disease-list__title">Причины</h2>
+                  <ul class="disease-list__ul">
+                    {pageData.causes.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {pageData.symptoms && pageData.symptoms.length > 0 && (
+              <div class="swiper-slide">
+                <div class="disease-list">
+                  <h2 class="disease-list__title">Симптомы</h2>
+                  <ul class="disease-list__ul">
+                    {pageData.symptoms.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+            
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+
+
+  <!-- БЛОК: FAQ -->
+  {pageData.faq && pageData.faq.length > 0 && (
+    <section class="disease-faq">
+      <div class="disease-faq__container">
+        <div class="disease-faq__left">
+          <h2 class="disease-faq__title">Вопрос — ответ</h2>
+        </div>
+        <div class="disease-faq__right">
+          <div class="d-faq" data-d-faq>
+            {pageData.faq.map((item) => (
+              <div class="d-faq__item" data-d-item>
+                <button class="d-faq__head" data-d-head>
+                  <span>{item.q}</span>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </button>
+                <div class="d-faq__body" data-d-body>
+                  <div class="d-faq__content">{item.a}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <OnlineBooking />
+</Layout>
+
+<style is:global>
+  /* ================= БЛОК: КАК ЛЕЧИТЬ ================= */
+  .disease-how {
+    padding: 60px 0 40px;
+    background: #fff;
+  }
+  .disease-how__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+  }
+  .disease-how__title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 32px;
+    color: #2c3e50;
+    margin: 0;
+    line-height: 1.25;
+    max-width: 400px;
+  }
+  .disease-how__right {
+    color: #5a6b7a;
+    font-size: 16px;
+    line-height: 1.6;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  /* ================= БЛОК: ПРИЧИНЫ И СИМПТОМЫ ================= */
+  .disease-causes {
+    padding: 20px 0 60px;
+    background: #fff;
+  }
+  .disease-causes__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .disease-causes__slider {
+    overflow: hidden;
+  }
+  .disease-causes__slider .swiper-slide {
+    height: auto;
+  }
+
+  .disease-list {
+    background: #fdfaf7;
+    border-radius: 20px;
+    padding: 30px;
+    height: 100%;
+  }
+  .disease-list__title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 22px;
+    color: #2c3e50;
+    margin: 0 0 24px;
+  }
+  .disease-list__ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .disease-list__ul li {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    color: #2c3e50;
+    padding: 16px 0;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .disease-list__ul li:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .disease-list__ul li:first-child {
+    padding-top: 0;
+  }
+
+  /* ================= БЛОК: FAQ ================= */
+  .disease-faq {
+    padding: 60px 0 80px;
+    background: #fff;
+  }
+  .disease-faq__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+  .disease-faq__title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 32px;
+    color: #2c3e50;
+    margin: 0;
+  }
+  
+  .d-faq {
+    border-top: 1px solid #e5e7eb;
+  }
+  .d-faq__item {
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .d-faq__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 24px 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 18px;
+    color: #2c3e50;
+  }
+  .d-faq__head svg {
+    flex-shrink: 0;
+    transition: transform .3s ease;
+    color: #8a94a0;
+  }
+  .d-faq__item.is-open .d-faq__head svg {
+    transform: rotate(45deg);
+    color: #a0b9e4;
+  }
+  .d-faq__body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .4s ease;
+  }
+  .d-faq__item.is-open .d-faq__body {
+    grid-template-rows: 1fr;
+  }
+  .d-faq__content {
+    overflow: hidden;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #5a6b7a;
+    padding-right: 40px;
+  }
+  .d-faq__item.is-open .d-faq__content {
+    padding-bottom: 24px;
+  }
+
+  /* ================= АДАПТИВ ================= */
+  @media (max-width: 1024px) {
+    .disease-how__container,
+    .disease-faq__container {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+    .disease-how__title {
+      max-width: 100%;
+    }
+    .disease-faq__container {
+      gap: 20px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .disease-how,
+    .disease-causes,
+    .disease-faq {
+      padding: 30px 0;
+    }
+    .disease-how__container,
+    .disease-causes__container,
+    .disease-faq__container {
+      padding: 0 24px;
+    }
+    .disease-how__title,
+    .disease-faq__title {
+      font-size: 24px;
+    }
+    .disease-list {
+      padding: 24px 20px;
+    }
+    .d-faq__head {
+      font-size: 16px;
+      padding: 20px 0;
+    }
+  }
+  
+  /* ================= СТИЛИ ДЛЯ HTML В БЛОКЕ "КАК ЛЕЧИТЬ" ================= */
+  .disease-how__right p {
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .disease-how__right p:last-child {
+    margin-bottom: 0;
+  }
+  
+  .disease-how__right ul {
+    list-style-type: disc;
+    margin-bottom: 20px;
+    padding-left: 24px;
+  }
+  .disease-how__right ol {
+    list-style-type: decimal;
+    margin-bottom: 20px;
+    padding-left: 24px;
+  }
+  .disease-how__right li {
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+
+  .disease-how__right b,
+  .disease-how__right strong {
+    color: #2c3e50;
+    font-weight: 600;
+  }
+
+  .disease-how__right h3 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 22px;
+    color: #2c3e50;
+    margin: 24px 0 16px;
+    font-weight: 500;
+  }
+  .disease-how__right h4 {
+    font-size: 18px;
+    color: #2c3e50;
+    margin: 20px 0 12px;
+    font-weight: 500;
+  }
+
+  .disease-how__right a {
+    color: #a0b9e4;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.2s;
+  }
+  .disease-how__right a:hover {
+    color: #7f9cd6;
+  }
+</style>
+
+<script>
+  // ОБЯЗАТЕЛЬНО ИМПОРТИРУЕМ SWIPER ЗДЕСЬ
+  import Swiper from 'swiper/bundle';
+
+  // Swiper для причин/симптомов
+  function initCausesSwiper() {
+    const el = document.querySelector('.disease-causes__slider');
+    if (!el) return;
+
+    const slidesCount = el.querySelectorAll('.swiper-slide').length;
+    if (slidesCount < 1) return;
+
+    new Swiper(el, {
+      slidesPerView: 1.1,
+      spaceBetween: 16,
+      grabCursor: true,
+      breakpoints: {
+        768: {
+          slidesPerView: 2,
+          spaceBetween: 30,
+          allowTouchMove: false,
+        },
+      },
+    });
+  }
+
+  // FAQ аккордеон
+  function initDiseaseFaq() {
+    document.querySelectorAll('[data-d-head]').forEach(head => {
+      head.addEventListener('click', () => {
+        const item = head.closest('[data-d-item]');
+        item.classList.toggle('is-open');
+      });
+    });
+  }
+
+  function initAll() {
+    initCausesSwiper();
+    initDiseaseFaq();
+  }
+
+  document.addEventListener('astro:page-load', initAll);
+</script>

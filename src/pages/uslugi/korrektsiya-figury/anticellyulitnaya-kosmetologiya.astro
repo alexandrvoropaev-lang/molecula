@@ -1,0 +1,440 @@
+---
+// ПРОВЕРЬ ПУТИ, ЕСЛИ ФАЙЛ ЛЕЖИТ В ДРУГОЙ ПАПКЕ
+import Layout from '../../../layouts/Layout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import OnlineBooking from '../../../components/OnlineBooking.astro';
+
+// ==========================================
+// 1. ЗДЕСЬ ТЫ МЕНЯЕШЬ ВЕСЬ КОНТЕНТ СТРАНИЦЫ
+// ==========================================
+const pageData = {
+  title: 'Антицеллюлитная инъекционная косметология', // Заголовок (H1)
+  intro: 'Комплексный подход к коррекции целлюлита',
+  
+  // Блок "Как лечить" (или "Как проходит уход")
+  howToTreatTitle: 'Методы решения проблемы',
+howToTreatText: `
+  <p>Антицеллюлитная косметология — это направление эстетической медицины, которое занимается не просто «уменьшением объёмов», а коррекцией структурных изменений в подкожно-жировой клетчатке. Целлюлит представляет собой локальную жировую дистрофию, которая сопровождается нарушением микроциркуляции, застоем межклеточной жидкости и формированием фиброзных перемычек, создающих характерный бугристый рельеф. Именно поэтому работа только с весом или только с кожей редко даёт устойчивый результат — необходим комплексный протокол, воздействующий на все звенья проблемы.</p>
+
+  <h3>Стадии и выбор тактики</h3>
+  <p>В эстетической медицине принято выделять четыре стадии целлюлита по классификации Нюрнбергера-Мюллера. На первой стадии изменения ещё не видны визуально, но уже присутствуют нарушения микроциркуляции и лёгкий застой жидкости. На второй появляется эффект «апельсиновой корки» при сжатии кожи. На третьей признаки заметны и в покое, наблюдается фиброз и снижение эластичности. Четвёртая стадия характеризуется выраженной деформацией контуров и плотными болезненными узелками. Тактика всегда подбирается индивидуально: при отёчном варианте ведущая цель — дренаж и нормализация микроциркуляции, при фиброзном — работа с плотными перегородками и ремоделирование дермы, при смешанном — последовательность «дренаж, затем липолиз, затем лифтинг».</p>
+
+  <h3>Методы аппаратной и мануальной коррекции</h3>
+  <p>Современная косметология располагает широким арсеналом методик, которые дополняют друг друга. Аппаратные технологии используют физические факторы — радиоволны, ультразвук, вакуум, компрессию, ударно-волновое воздействие — для точечной работы с проблемными зонами. Например, радиочастотный лифтинг прогревает глубокие слои кожи и подкожно-жировую клетчатку, стимулируя выработку коллагена и улучшая плотность тканей. Ультразвуковая кавитация создаёт микропузырьки, которые разрушают мембраны жировых клеток, а вакуумно-роликовый массаж сочетает вакуум и механическое воздействие роликов для усиления лимфотока и размягчения фиброзных тяжей. Мануальные техники — лимфодренаж и антицеллюлитный массаж — обеспечивают активную механическую проработку тканей, но требуют курсового подхода и часто сопровождаются болезненностью и временными гематомами.</p>
+
+  <h3>Как строится курс</h3>
+  <p>Программа всегда начинается с диагностики: врач оценивает стадию и тип целлюлита, толщину жировой складки, выраженность отёчности, эластичность кожи и сопутствующие сосудистые факторы. На основании осмотра составляется индивидуальный план, который может включать как аппаратные, так и мануальные методики в определённой последовательности. Курс обычно состоит из нескольких процедур с интервалом 1–3 дня или 1–2 раза в неделю, в зависимости от выбранной технологии и реакции тканей. Для закрепления результата врач может рекомендовать поддерживающие сеансы и коррекцию домашнего ухода, питьевого режима и физической активности.</p>
+
+  <h3>Ожидаемый результат</h3>
+  <p>Первые изменения — уменьшение отёчности, ощущение лёгкости и более гладкая кожа — заметны уже после 2–3 процедур. Накопительный эффект по рельефу, плотности и тонусу формируется к завершению полного курса. Важно понимать, что антицеллюлитная косметология не заменяет работу с общим весом и образом жизни, но в своей нише — локальная коррекция рельефа, улучшение микроциркуляции и качества кожи — остаётся одним из наиболее востребованных и предсказуемых направлений.</p>
+`,
+  
+  // Блок "Причины" (если не нужен, сделай пустой массив: [])
+  causes: [
+   
+  ],
+  
+  // Блок "Симптомы" (если не нужен, сделай пустой массив: [])
+  symptoms: [
+    
+  ],
+  
+  // Блок "Вопрос-ответ"
+faq: [
+  { q: 'Почему целлюлит появляется даже у стройных людей и не связан только с лишним весом?', a: 'Целлюлит — это не просто избыток жировой ткани, а структурные изменения в подкожно-жировой клетчатке: нарушение микроциркуляции, застой жидкости и формирование фиброзных перемычек. Эти процессы могут запускаться гормональными факторами, наследственной предрасположенностью, особенностями соединительной ткани и образом жизни, поэтому «апельсиновая корка» нередко встречается и при нормальном весе. Именно поэтому работа только с массой тела или только с кожей редко даёт устойчивый результат — необходим комплексный протокол.' },
+  { q: 'Какие методики считаются наиболее эффективными и можно ли их сочетать?', a: 'Эффективность зависит от стадии и типа целлюлита. При отёчном варианте ведущую роль играют лимфодренажные техники и прессотерапия, при фиброзном — аппаратные методы, направленные на размягчение плотных тяжей и ремоделирование дермы, например радиочастотный лифтинг или ударно-волновое воздействие. Сочетание методик не только допустимо, но и часто рекомендуется: например, кавитация или ультразвук вместе с радиочастотным лифтингом усиливают липолиз и подтяжку, а лимфодренаж в паре с прессотерапией помогает быстрее уменьшить отёчность. Конкретную комбинацию и последовательность определяет врач после осмотра.' },
+  { q: 'Насколько болезненны процедуры и требуется ли анестезия?', a: 'Ощущения зависят от выбранной методики. Аппаратные технологии, такие как радиочастотный лифтинг, ультразвук или прессотерапия, обычно переносятся комфортно: пациент чувствует тепло, лёгкое покалывание или ритмичное сжатие. Мануальный антицеллюлитный массаж может быть более ощутимым, особенно при выраженных фиброзных изменениях, и иногда сопровождается временными покраснениями или гематомами. Анестезия, как правило, не требуется; при повышенной чувствительности врач может скорректировать интенсивность или предложить альтернативный протокол.' },
+  { q: 'Сколько процедур нужно для видимого результата и как часто их повторять?', a: 'Стандартный курс обычно включает от 6 до 12 процедур в зависимости от стадии целлюлита и выбранных методик. Интервалы могут составлять от 1–3 дней до 1–2 раз в неделю. Первые изменения — уменьшение отёчности и более гладкая кожа — заметны уже после 2–3 сеансов, а накопительный эффект по рельефу и плотности формируется к завершению курса. Для закрепления результата врач может рекомендовать поддерживающие процедуры 1–2 раза в месяц, а также коррекцию образа жизни и домашнего ухода.' },
+  { q: 'Есть ли противопоказания и какие состояния требуют особой осторожности?', a: 'Процедуры не проводят при беременности и лактации, онкологических заболеваниях в активной стадии, острых воспалительных и инфекционных процессах, тромбофлебите и варикозном расширении вен в зоне воздействия, нарушениях свёртываемости крови, а также при наличии имплантов или пирсинга в обрабатываемой области. К относительным ограничениям относятся декомпенсированный сахарный диабет, тяжёлые заболевания сердца и почек, склонность к келоидным рубцам. Окончательное решение принимает врач после очного осмотра и сбора анамнеза.' }
+]
+};
+
+
+---
+
+<Layout
+  title={`Антицеллюлитная косметология в Курске | Клиника Молекула`}
+  description={`Антицеллюлитная косметология — это направление эстетической медицины, которое занимается не просто «уменьшением объёмов», а коррекцией структурных изменений в подкожно-жировой клетчатке.`}
+>
+  <PageHero
+    title={pageData.title}
+    subtitle={pageData.intro}
+    image="/images/page-hero/fon-47.jpg"
+  />
+
+  <!-- БЛОК: КАК ЛЕЧИТЬ -->
+  {(pageData.howToTreatTitle || pageData.howToTreatText) && (
+    <section class="disease-how">
+      <div class="disease-how__container">
+        {pageData.howToTreatTitle && (
+          <div class="disease-how__left">
+            <h2 class="disease-how__title">{pageData.howToTreatTitle}</h2>
+          </div>
+        )}
+       {pageData.howToTreatText && (
+          <div class="disease-how__right text-long" set:html={pageData.howToTreatText} />
+        )}
+      </div>
+    </section>
+  )}
+
+  <!-- БЛОК: ПРИЧИНЫ И СИМПТОМЫ (СВАЙПЕР) -->
+  {(pageData.causes?.length || pageData.symptoms?.length) && (
+    <section class="disease-causes" data-causes>
+      <div class="disease-causes__container">
+        <div class="disease-causes__slider swiper">
+          <div class="swiper-wrapper">
+            
+            {pageData.causes && pageData.causes.length > 0 && (
+              <div class="swiper-slide">
+                <div class="disease-list">
+                  <h2 class="disease-list__title">Причины</h2>
+                  <ul class="disease-list__ul">
+                    {pageData.causes.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {pageData.symptoms && pageData.symptoms.length > 0 && (
+              <div class="swiper-slide">
+                <div class="disease-list">
+                  <h2 class="disease-list__title">Симптомы</h2>
+                  <ul class="disease-list__ul">
+                    {pageData.symptoms.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+            
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+
+
+  <!-- БЛОК: FAQ -->
+  {pageData.faq && pageData.faq.length > 0 && (
+    <section class="disease-faq">
+      <div class="disease-faq__container">
+        <div class="disease-faq__left">
+          <h2 class="disease-faq__title">Вопрос — ответ</h2>
+        </div>
+        <div class="disease-faq__right">
+          <div class="d-faq" data-d-faq>
+            {pageData.faq.map((item) => (
+              <div class="d-faq__item" data-d-item>
+                <button class="d-faq__head" data-d-head>
+                  <span>{item.q}</span>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </button>
+                <div class="d-faq__body" data-d-body>
+                  <div class="d-faq__content">{item.a}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <OnlineBooking />
+</Layout>
+
+<style is:global>
+  /* ================= БЛОК: КАК ЛЕЧИТЬ ================= */
+  .disease-how {
+    padding: 60px 0 40px;
+    background: #fff;
+  }
+  .disease-how__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+  }
+  .disease-how__title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 32px;
+    color: #2c3e50;
+    margin: 0;
+    line-height: 1.25;
+    max-width: 400px;
+  }
+  .disease-how__right {
+    color: #5a6b7a;
+    font-size: 16px;
+    line-height: 1.6;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  /* ================= БЛОК: ПРИЧИНЫ И СИМПТОМЫ ================= */
+  .disease-causes {
+    padding: 20px 0 60px;
+    background: #fff;
+  }
+  .disease-causes__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .disease-causes__slider {
+    overflow: hidden;
+  }
+  .disease-causes__slider .swiper-slide {
+    height: auto;
+  }
+
+  .disease-list {
+    background: #fdfaf7;
+    border-radius: 20px;
+    padding: 30px;
+    height: 100%;
+  }
+  .disease-list__title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 22px;
+    color: #2c3e50;
+    margin: 0 0 24px;
+  }
+  .disease-list__ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .disease-list__ul li {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    color: #2c3e50;
+    padding: 16px 0;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .disease-list__ul li:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .disease-list__ul li:first-child {
+    padding-top: 0;
+  }
+
+  /* ================= БЛОК: FAQ ================= */
+  .disease-faq {
+    padding: 60px 0 80px;
+    background: #fff;
+  }
+  .disease-faq__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+  .disease-faq__title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 32px;
+    color: #2c3e50;
+    margin: 0;
+  }
+  
+  .d-faq {
+    border-top: 1px solid #e5e7eb;
+  }
+  .d-faq__item {
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .d-faq__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 24px 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 18px;
+    color: #2c3e50;
+  }
+  .d-faq__head svg {
+    flex-shrink: 0;
+    transition: transform .3s ease;
+    color: #8a94a0;
+  }
+  .d-faq__item.is-open .d-faq__head svg {
+    transform: rotate(45deg);
+    color: #a0b9e4;
+  }
+  .d-faq__body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .4s ease;
+  }
+  .d-faq__item.is-open .d-faq__body {
+    grid-template-rows: 1fr;
+  }
+  .d-faq__content {
+    overflow: hidden;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #5a6b7a;
+    padding-right: 40px;
+  }
+  .d-faq__item.is-open .d-faq__content {
+    padding-bottom: 24px;
+  }
+
+  /* ================= АДАПТИВ ================= */
+  @media (max-width: 1024px) {
+    .disease-how__container,
+    .disease-faq__container {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+    .disease-how__title {
+      max-width: 100%;
+    }
+    .disease-faq__container {
+      gap: 20px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .disease-how,
+    .disease-causes,
+    .disease-faq {
+      padding: 30px 0;
+    }
+    .disease-how__container,
+    .disease-causes__container,
+    .disease-faq__container {
+      padding: 0 24px;
+    }
+    .disease-how__title,
+    .disease-faq__title {
+      font-size: 24px;
+    }
+    .disease-list {
+      padding: 24px 20px;
+    }
+    .d-faq__head {
+      font-size: 16px;
+      padding: 20px 0;
+    }
+  }
+  
+  /* ================= СТИЛИ ДЛЯ HTML В БЛОКЕ "КАК ЛЕЧИТЬ" ================= */
+  .disease-how__right p {
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .disease-how__right p:last-child {
+    margin-bottom: 0;
+  }
+  
+  .disease-how__right ul {
+    list-style-type: disc;
+    margin-bottom: 20px;
+    padding-left: 24px;
+  }
+  .disease-how__right ol {
+    list-style-type: decimal;
+    margin-bottom: 20px;
+    padding-left: 24px;
+  }
+  .disease-how__right li {
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+
+  .disease-how__right b,
+  .disease-how__right strong {
+    color: #2c3e50;
+    font-weight: 600;
+  }
+
+  .disease-how__right h3 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 22px;
+    color: #2c3e50;
+    margin: 24px 0 16px;
+    font-weight: 500;
+  }
+  .disease-how__right h4 {
+    font-size: 18px;
+    color: #2c3e50;
+    margin: 20px 0 12px;
+    font-weight: 500;
+  }
+
+  .disease-how__right a {
+    color: #a0b9e4;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.2s;
+  }
+  .disease-how__right a:hover {
+    color: #7f9cd6;
+  }
+</style>
+
+<script>
+  // ОБЯЗАТЕЛЬНО ИМПОРТИРУЕМ SWIPER ЗДЕСЬ
+  import Swiper from 'swiper/bundle';
+
+  // Swiper для причин/симптомов
+  function initCausesSwiper() {
+    const el = document.querySelector('.disease-causes__slider');
+    if (!el) return;
+
+    const slidesCount = el.querySelectorAll('.swiper-slide').length;
+    if (slidesCount < 1) return;
+
+    new Swiper(el, {
+      slidesPerView: 1.1,
+      spaceBetween: 16,
+      grabCursor: true,
+      breakpoints: {
+        768: {
+          slidesPerView: 2,
+          spaceBetween: 30,
+          allowTouchMove: false,
+        },
+      },
+    });
+  }
+
+  // FAQ аккордеон
+  function initDiseaseFaq() {
+    document.querySelectorAll('[data-d-head]').forEach(head => {
+      head.addEventListener('click', () => {
+        const item = head.closest('[data-d-item]');
+        item.classList.toggle('is-open');
+      });
+    });
+  }
+
+  function initAll() {
+    initCausesSwiper();
+    initDiseaseFaq();
+  }
+
+  document.addEventListener('astro:page-load', initAll);
+</script>

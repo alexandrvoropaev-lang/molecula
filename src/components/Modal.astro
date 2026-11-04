@@ -44,12 +44,14 @@ const { id, title, subtitle } = Astro.props;
     padding: 24px;
     opacity: 0;
     visibility: hidden;
+    pointer-events: none;
     transition: opacity .3s ease, visibility .3s ease;
     z-index: 1000;
   }
   .modal.is-open {
     opacity: 1;
     visibility: visible;
+    pointer-events: auto;
   }
   .modal__box {
     position: relative;
@@ -106,22 +108,20 @@ const { id, title, subtitle } = Astro.props;
     margin-top: 20px;
   }
 
-        /* Стиль для красного бейджа "Запись по акции" */
   .modal__subtitle.is-promo {
-    display: inline-block; /* Чтобы ширина была по тексту (как у бейджа) */
-    background-color: #d32f2f; /* Красный цвет */
-    color: #ffffff; /* Белый текст */
+    display: inline-block;
+    background-color: #d32f2f;
+    color: #ffffff;
     padding: 8px 16px;
-    border-radius: 1px; /* Квадратные скругленные углы */
+    border-radius: 1px;
     font-weight: 600;
     font-size: 13px;
     line-height: 1.2;
-    margin-bottom: 24px; /* Отступ до формы */
+    margin-bottom: 24px;
     text-transform: none;
-    box-shadow: 0 4px 10px rgba(211, 47, 47, 0.2); /* Легкая тень для объема */
+    box-shadow: 0 4px 10px rgba(211, 47, 47, 0.2);
   }
 
-  /* ============ МОБИЛЬНЫЙ ============ */
   @media (max-width: 768px) {
     .modal {
       padding: 16px;
@@ -131,7 +131,7 @@ const { id, title, subtitle } = Astro.props;
       padding: 32px 22px 26px;
       border-radius: 20px 20px 16px 16px;
       max-height: 90vh;
-      margin-bottom: 85px; /* Поднимаем над нижней панелью */
+      margin-bottom: 85px;
     }
     .modal__title {
       font-size: 24px;
@@ -140,6 +140,75 @@ const { id, title, subtitle } = Astro.props;
       font-size: 14px;
       margin-bottom: 20px;
     }
-
   }
 </style>
+
+<script>
+  /**
+   * Селектор покрывает ВСЕ модалки проекта:
+   *  - [data-modal] — модалки из этого компонента (Modal.astro);
+   *  - .thanks-modal — отдельная модалка благодарности #thanks-modal,
+   *    которая не является Modal.astro и не имеет data-modal.
+   */
+  const MODAL_SELECTOR = '[data-modal], .thanks-modal';
+
+  let resetTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function forceHideModals(root: ParentNode) {
+    root.querySelectorAll<HTMLElement>(MODAL_SELECTOR).forEach((modal) => {
+      modal.classList.remove('is-open');
+      modal.style.transition = 'none';
+      modal.style.opacity = '0';
+      modal.style.visibility = 'hidden';
+    });
+  }
+
+  function resetModals(root: ParentNode = document) {
+    root.querySelectorAll<HTMLElement>(MODAL_SELECTOR).forEach((modal) => {
+      modal.style.transition = '';
+      modal.style.opacity = '';
+      modal.style.visibility = '';
+    });
+  }
+
+  /**
+   * ДО старта View Transition. Срабатывает раньше, чем браузер
+   * снимет снапшот старой страницы. Поэтому открытая модалка
+   * (включая .thanks-modal) в снапшот НЕ попадёт.
+   */
+  document.addEventListener('astro:before-preparation', () => {
+    forceHideModals(document);
+    document.body.style.overflow = '';
+
+    // Fallback: если навигация по какой-то причине отменится,
+    // через 1.5с вернём модалки в рабочее состояние.
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => resetModals(document), 1500);
+  });
+
+  /**
+   * ДО подмены DOM. Прячем модалки в новом документе ещё до того,
+   * как он будет вставлен в живой DOM — чтобы новая страница не мигнула.
+   */
+  document.addEventListener('astro:before-swap', (event) => {
+    const evt = event as Event & {
+      newDocument?: Document;
+      detail?: { newDocument?: Document };
+    };
+    const newDoc = evt.newDocument ?? evt.detail?.newDocument;
+    if (newDoc) {
+      forceHideModals(newDoc);
+    }
+  });
+
+  /**
+   * ПОСЛЕ подмены DOM. Снимаем инлайн-стили, возвращая управление CSS,
+   * и сбрасываем блокировку скролла на новой странице.
+   */
+  document.addEventListener('astro:after-swap', () => {
+    document.body.style.overflow = '';
+    clearTimeout(resetTimer);
+
+    requestAnimationFrame(() => resetModals(document));
+  });
+</script>

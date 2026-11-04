@@ -28,15 +28,12 @@ interface Props {
   ogImage?: string;
 }
 
-// Получаем текущий путь (со слешем на конце, как у нас в конфиге)
-const currentPath = Astro.url.pathname.endsWith('/') 
-  ? Astro.url.pathname 
+const currentPath = Astro.url.pathname.endsWith('/')
+  ? Astro.url.pathname
   : Astro.url.pathname + '/';
 
-// Ищем данные для текущей страницы в файле seo.ts
 const pageSeo = seoData[currentPath] || {};
 
-// Приоритет: 1. Пропс (если передан из страницы) -> 2. Данные из seo.ts -> 3. Дефолтные
 const {
   title = pageSeo.title || 'Клиника «Молекула» в Курске',
   description = pageSeo.description || 'Клиника врачебной косметологии «Молекула» в Курске.',
@@ -54,7 +51,7 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<ClientRouter />
+    <ClientRouter />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -88,13 +85,13 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-       <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
 
-        {import.meta.env.PROD && (
+    {import.meta.env.PROD && (
       <>
         <link rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />
         <script src="/pagefind/pagefind-component-ui.js" type="module"></script>
@@ -104,7 +101,7 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
       body { font-family: 'Montserrat', sans-serif; }
       [x-cloak] { display: none !important; }
     </style>
-        <!-- Yandex.Metrika counter -->
+    <!-- Yandex.Metrika counter -->
     <script type="text/javascript" is:inline>
       (function(m,e,t,r,i,k,a){
         m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
@@ -174,7 +171,7 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
       <QuickPick />
       <ScrollTop />
       <MobileContactBar />
-            <CookieBanner />
+      <CookieBanner />
 
       <Modal id="modal-callback" title="Заказать звонок" subtitle="Оставьте номер — мы перезвоним в течение 15 минут.">
         <CallbackForm />
@@ -194,12 +191,20 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
           </div>
         </div>
       </Modal>
-           
     </div>
 
     <script>
+      /* ================= ФЛАГ НАВИГАЦИИ =================
+         Пока идёт переход между страницами через ClientRouter,
+         мы не даём открыться ни одной модалке. Это защищает от гонки:
+         fetch формы может ответить уже после подмены DOM. */
+      const NAV_FLAG = 'data-navigating';
+      const isNavigating = () =>
+        document.documentElement.hasAttribute(NAV_FLAG);
+
       /* ================= УНИВЕРСАЛЬНЫЕ МОДАЛКИ ================= */
       function openModal(id) {
+        if (isNavigating()) return;
         const modal = document.getElementById(id);
         if (!modal) return;
         modal.classList.add('is-open');
@@ -211,7 +216,9 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
         document.body.style.overflow = '';
       }
       function closeAllModals() {
-        document.querySelectorAll('.modal.is-open').forEach((m) => closeModal(m));
+        document
+          .querySelectorAll('.modal.is-open, .thanks-modal.is-open')
+          .forEach((m) => closeModal(m));
       }
 
       // Гасим href у кнопок-модалок в capture-фазе, чтобы ClientRouter
@@ -225,8 +232,10 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
         const opener = e.target.closest('[data-open-modal]');
         if (opener) {
           e.preventDefault();
-          const targetId = opener.getAttribute('data-open-modal') || opener.getAttribute('href')?.replace('#', '');
-          
+          const targetId =
+            opener.getAttribute('data-open-modal') ||
+            opener.getAttribute('href')?.replace('#', '');
+
           if (targetId) {
             const serviceName = opener.getAttribute('data-service');
             const promoInput = document.getElementById('form-promo-name');
@@ -235,18 +244,25 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
             const modalSubtitle = modal?.querySelector('[data-modal-subtitle]');
 
             if (targetId === 'modal-appointment') {
+              const preselectService = opener.getAttribute('data-preselect-service');
+              const serviceSelect = document.getElementById('form-service-select');
+
               if (serviceName) {
                 if (promoInput) promoInput.value = serviceName;
-                if (serviceField) serviceField.style.display = 'none'; 
-                
+                if (serviceField) serviceField.style.display = 'none';
+                if (serviceSelect) serviceSelect.value = '';
                 if (modalSubtitle) {
                   modalSubtitle.textContent = `Запись ${serviceName}`;
                   modalSubtitle.classList.add('is-promo');
                 }
               } else {
                 if (promoInput) promoInput.value = '';
-                if (serviceField) serviceField.style.display = 'block'; 
-                
+                if (serviceField) serviceField.style.display = 'block';
+                if (preselectService && serviceSelect) {
+                  serviceSelect.value = preselectService;
+                } else if (serviceSelect) {
+                  serviceSelect.value = '';
+                }
                 if (modalSubtitle) {
                   modalSubtitle.textContent = 'Заполните форму — администратор подберёт удобное время.';
                   modalSubtitle.classList.remove('is-promo');
@@ -258,7 +274,7 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
           }
           return;
         }
-        
+
         if (e.target.classList.contains('modal')) {
           closeModal(e.target);
         }
@@ -272,6 +288,7 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
       });
 
       window.openThanksModal = function () {
+        if (isNavigating()) return;
         const modal = document.getElementById('modal-thanks');
         if (!modal) return;
         modal.classList.add('is-open');
@@ -308,8 +325,12 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
         });
       }
 
-      /* ================= ОТПРАВКА ФОРМ ================= */
+      /* ================= ОТПРАВКА ФОРМ (modal-appointment, modal-callback) ================= */
       function initForm(form) {
+        // Защита от двойной инициализации после переходов
+        if (form.dataset.formInitialized === '1') return;
+        form.dataset.formInitialized = '1';
+
         const accessKey = form.dataset.accessKey;
         if (!accessKey) return;
 
@@ -367,16 +388,22 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
             return;
           }
 
-          submitBtn.disabled = true;
-          const originalText = submitBtn.textContent;
-          submitBtn.textContent = 'Отправка...';
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Отправка...';
+          }
 
+          const originalText = submitBtn ? submitBtn.textContent : '';
           const data = new FormData(form);
           data.append('access_key', accessKey);
 
           fetch('https://api.web3forms.com/submit', { method: 'POST', body: data })
             .then((r) => r.json())
             .then((json) => {
+              // Если форма оторвана от DOM или идёт навигация —
+              // мы уже ушли со страницы. Thanks-модалку НЕ открываем.
+              if (!form.isConnected || isNavigating()) return;
+
               if (json.success) {
                 form.reset();
                 if (phoneInput) phoneInput.value = '';
@@ -391,14 +418,17 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
               }
             })
             .catch(() => {
+              if (!form.isConnected) return;
               if (resultEl) {
                 resultEl.textContent = 'Ошибка соединения. Проверьте интернет.';
                 resultEl.classList.add('is-error');
               }
             })
             .finally(() => {
-              submitBtn.disabled = false;
-              submitBtn.textContent = originalText;
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+              }
             });
         });
 
@@ -411,15 +441,33 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
         document.querySelectorAll('[data-form]').forEach(initForm);
       }
 
-      document.addEventListener('astro:page-load', initAllForms);
+      /* ================= НАВИГАЦИЯ ================= */
+      // Ставим флаг ДО снапшота View Transition и закрываем модалки.
+      // Никаких display:none — прятаньем занимается Modal.astro (inline opacity/visibility).
+      document.addEventListener('astro:before-preparation', () => {
+        document.documentElement.setAttribute(NAV_FLAG, '');
+        closeAllModals();
+        clearTimeout(window.__thanksTimer);
+      });
+
+      // Снимаем флаг и чистим блокировку скролла уже на новой странице.
+      document.addEventListener('astro:after-swap', () => {
+        document.documentElement.removeAttribute(NAV_FLAG);
+        document.body.style.overflow = '';
+      });
+
+      // После полной загрузки — только инициализация. Никаких display-танцев.
+      document.addEventListener('astro:page-load', () => {
+        initAllForms();
+        document.body.style.overflow = '';
+      });
     </script>
 
-	<script>
-		      /* ================= АНИМАЦИИ ПРИ СКРОЛЛЕ ================= */
+    <script>
+      /* ================= АНИМАЦИИ ПРИ СКРОЛЛЕ ================= */
       function initScrollAnimations() {
-        // Список селекторов, которые будем анимировать
         const selectors = [
-          'h1', 'h2', // Заголовки
+          'h1', 'h2',
           '.benefits__card',
           '.directions__grid .directions__card',
           '.spec-card',
@@ -430,25 +478,23 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
           '.equipment__card',
           '.faq__item'
         ];
-        
+
         const elements = document.querySelectorAll(selectors.join(', '));
-        
+
         elements.forEach((el) => {
-          // Исключаем хедер, подвал и элементы внутри уже видимых баннеров (чтобы не было мигания)
           if (el.closest('header') || el.closest('footer') || el.closest('.hero-slider') || el.closest('.page-hero') || el.closest('.modal')) {
             return;
           }
-          
+          if (el.classList.contains('reveal')) return;
+
           el.classList.add('reveal');
-          
-          // Добавляем задержку для элементов внутри сеток (каскадный эффект)
+
           const parent = el.parentElement;
-          if (parent && (parent.classList.contains('spec-grid__list') || 
-                         parent.classList.contains('bgrid__grid') || 
-                         parent.classList.contains('directions__grid') || 
+          if (parent && (parent.classList.contains('spec-grid__list') ||
+                         parent.classList.contains('bgrid__grid') ||
+                         parent.classList.contains('directions__grid') ||
                          parent.classList.contains('benefits__grid'))) {
             const indexInParent = Array.from(parent.children).indexOf(el);
-            // Задержка: 0s, 0.1s, 0.2s, 0.3s и т.д.
             el.style.transitionDelay = `${(indexInParent % 4) * 0.1}s`;
           }
         });
@@ -457,7 +503,6 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
           entries.forEach(entry => {
             if (entry.isIntersecting) {
               entry.target.classList.add('is-visible');
-              // Сбрасываем задержку после появления, чтобы избежать багов при ресайзе
               setTimeout(() => {
                 entry.target.style.transitionDelay = '';
               }, 1000);
@@ -465,45 +510,41 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
             }
           });
         }, {
-          threshold: 0.15, // Срабатывает, когда видно 15% элемента
-          rootMargin: '0px 0px -40px 0px' // Чуть раньше, чем элемент полностью покажется
+          threshold: 0.15,
+          rootMargin: '0px 0px -40px 0px'
         });
 
         document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
       }
 
       document.addEventListener('astro:page-load', initScrollAnimations);
-	</script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      if (import.meta.env.PROD) {
-        // Регистрация Service Worker для PWA (только в production)
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').catch(() => {
-            // Тихо игнорируем ошибку, если SW не зарегистрировался
+    </script>
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        if (import.meta.env.PROD) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
           });
-        });
-      } else {
-        // В dev-режиме принудительно удаляем Service Worker,
-        // чтобы он не ломал кэш при локальной разработке
-        navigator.serviceWorker.getRegistrations().then((registrations) => {
-          for (let registration of registrations) {
-            registration.unregister();
-          }
-        });
+        } else {
+          navigator.serviceWorker.getRegistrations().then((registrations) => {
+            for (let registration of registrations) {
+              registration.unregister();
+            }
+          });
+        }
       }
-    }
-  </script>
-  <script>
+    </script>
+
+    <script>
       // Внедряем подсветку mark внутрь shadowRoot Pagefind
       function injectPagefindMarkStyle() {
         const modal = document.querySelector('pagefind-modal');
         if (!modal) return;
 
         const root = modal.shadowRoot;
-        if (!root) return; // shadowRoot ещё не создан
+        if (!root) return;
 
-        // Если стиль уже добавлен — не дублируем
         if (root.querySelector('#custom-mark-style')) return;
 
         const style = document.createElement('style');
@@ -519,40 +560,38 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
         root.appendChild(style);
       }
 
-      // Проверяем каждые 300мс — ждём, когда Pagefind создаст shadowRoot
       setInterval(injectPagefindMarkStyle, 300);
+    </script>
 
-  </script>
-<script>
-  import Alpine from 'alpinejs';
-  import collapse from '@alpinejs/collapse';
+    <script>
+      import Alpine from 'alpinejs';
+      import collapse from '@alpinejs/collapse';
 
-  Alpine.plugin(collapse);
-  window.Alpine = Alpine;
-  Alpine.start();
+      Alpine.plugin(collapse);
+      window.Alpine = Alpine;
+      Alpine.start();
 
-  // ClientRouter заменяет содержимое <main> при переходах — Alpine
-  // не видит новые x-data автоматически, поэтому переинициализируем дерево.
-  document.addEventListener('astro:after-swap', () => {
-    Alpine.initTree(document.body);
-  });
-</script>
-<script>
-  // Плавный скролл к якорю при переходах через ClientRouter
-  document.addEventListener('astro:page-load', () => {
-    if (window.location.hash) {
-      const id = window.location.hash;
-      const element = document.querySelector(id);
-      
-      if (element) {
-        // Небольшая задержка, чтобы DOM успел отрисоваться и картинки заняли свои места
-        setTimeout(() => {
-          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 100);
-      }
-    }
-  });
-</script>
-  <pagefind-modal></pagefind-modal>
+      document.addEventListener('astro:after-swap', () => {
+        Alpine.initTree(document.body);
+      });
+    </script>
+
+    <script>
+      // Плавный скролл к якорю при переходах через ClientRouter
+      document.addEventListener('astro:page-load', () => {
+        if (window.location.hash) {
+          const id = window.location.hash;
+          const element = document.querySelector(id);
+
+          if (element) {
+            setTimeout(() => {
+              element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+          }
+        }
+      });
+    </script>
+
+    <pagefind-modal></pagefind-modal>
   </body>
 </html>

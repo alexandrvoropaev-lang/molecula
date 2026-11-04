@@ -37,8 +37,8 @@ const relatedServices = allServices.filter((s) => s.diseases?.includes(disease.s
           </div>
         )}
        {disease.howToTreatText && (
-  <div class="disease-how__right text-long" set:html={disease.howToTreatText} />
-)}
+          <div class="disease-how__right text-long" set:html={disease.howToTreatText} />
+        )}
       </div>
     </section>
   )}
@@ -307,6 +307,7 @@ const relatedServices = allServices.filter((s) => s.diseases?.includes(disease.s
       padding: 20px 0;
     }
   }
+  
   /* ================= СТИЛИ ДЛЯ HTML В БЛОКЕ "КАК ЛЕЧИТЬ" ================= */
   .disease-how__right p {
     margin-bottom: 20px;
@@ -316,14 +317,13 @@ const relatedServices = allServices.filter((s) => s.diseases?.includes(disease.s
     margin-bottom: 0;
   }
   
-  /* Списки */
   .disease-how__right ul {
-    list-style-type: disc; /* Возвращаем точки */
+    list-style-type: disc;
     margin-bottom: 20px;
-    padding-left: 24px; /* Отступ для точек */
+    padding-left: 24px;
   }
   .disease-how__right ol {
-    list-style-type: decimal; /* Цифры для нумерованных */
+    list-style-type: decimal;
     margin-bottom: 20px;
     padding-left: 24px;
   }
@@ -332,14 +332,12 @@ const relatedServices = allServices.filter((s) => s.diseases?.includes(disease.s
     padding-left: 4px;
   }
 
-  /* Жирный текст */
   .disease-how__right b,
   .disease-how__right strong {
     color: #2c3e50;
     font-weight: 600;
   }
 
-  /* Заголовки внутри текста */
   .disease-how__right h3 {
     font-family: 'Montserrat', sans-serif;
     font-size: 22px;
@@ -354,7 +352,6 @@ const relatedServices = allServices.filter((s) => s.diseases?.includes(disease.s
     font-weight: 500;
   }
 
-  /* Ссылки, если захочешь добавить */
   .disease-how__right a {
     color: #a0b9e4;
     text-decoration: underline;
@@ -367,16 +364,20 @@ const relatedServices = allServices.filter((s) => s.diseases?.includes(disease.s
 </style>
 
 <script>
+  // ОБЯЗАТЕЛЬНО ИМПОРТИРУЕМ SWIPER ЗДЕСЬ
+  import Swiper from 'swiper/bundle';
+
   // Swiper для причин/симптомов
   function initCausesSwiper() {
     const el = document.querySelector('.disease-causes__slider');
-    if (!el || typeof window.Swiper === 'undefined') return;
+    if (!el) return;
 
-    // Если слайдов меньше 2, слайдер не нужен
+    // Проверяем, есть ли вообще слайды
     const slidesCount = el.querySelectorAll('.swiper-slide').length;
-    if (slidesCount < 2) return;
+    if (slidesCount < 1) return;
 
-    new window.Swiper(el, {
+    // Используем импортированный Swiper, а не window.Swiper
+    new Swiper(el, {
       slidesPerView: 1.1,
       spaceBetween: 16,
       grabCursor: true,

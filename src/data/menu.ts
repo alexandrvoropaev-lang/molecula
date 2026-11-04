@@ -2,7 +2,7 @@ export const services = [
   {
     title: 'Аппаратная косметология',
     href: '/uslugi/apparatnaya-cosmetologia/',
-    icon: 'M12 3v3m0 12v3m-9-9H3m18 0h-3M6.3 6.3l2.1 2.1m7.2 7.2l2.1 2.1M6.3 17.7l2.1-2.1m7.2-7.2l2.1-2.1',
+    icon: '/images/directions/apparat.png',
     items: [
 { title: 'Микроигольчатый RF-лифтинг', href: '/uslugi/apparatnaya-cosmetologia/lifting-inus/' },
 { title: 'Фотоомоложение', href: '/uslugi/lazernaya-cosmetologia/fotoomolozhenie/' },
@@ -18,11 +18,11 @@ export const services = [
   {
     title: 'Инъекционная косметология',
     href: '/uslugi/ineczionnaya-cosmetologia/',
-    icon: 'M12 21s-6-4.35-6-10a6 6 0 1 1 12 0c0 5.65-6 10-6 10z',
+    icon: '/images/directions/ukol.png',
     items: [
 { title: 'Биоревитализация', href: '/uslugi/ineczionnaya-cosmetologia/biorevitalizacia/' },
 { title: 'Мезотерапия', href: '/uslugi/ineczionnaya-cosmetologia/mezoterapia/' },
-{ title: 'Нитевой лифтинг', href: '/uslugi/ineczionnaya-cosmetologia/nitevoj-lifting/' },
+{ title: 'Нитевой лифтинг', href: '/uslugi/nitevoj-lifting/' },
 { title: 'Биорепарация', href: '/uslugi/ineczionnaya-cosmetologia/bioreparazia/' },
 { title: '3D-моделирование лица', href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika/' },
 { title: 'Контурная пластика губ', href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika-gub/' },
@@ -36,7 +36,7 @@ export const services = [
   {
     title: 'Лазерная косметология',
     href: '/uslugi/lazernaya-cosmetologia/',
-    icon: 'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',
+    icon: '/images/directions/lazer.png',
     items: [
 { title: 'Лазерная эпиляция', href: '/uslugi/lazernaya-cosmetologia/epilyacziya/' },
 { title: 'Фотоомоложение', href: '/uslugi/lazernaya-cosmetologia/fotoomolozhenie/' },
@@ -50,7 +50,7 @@ export const services = [
   {
     title: 'Эстетическая косметология',
     href: '/uslugi/esteticheskaya-cosmetologia/',
-    icon: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+      icon: '/images/directions/estet.png',
     items: [
 { title: 'Косметологическая чистка лица', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/' },
 { title: 'Химические пилинги', href: '/uslugi/esteticheskaya-cosmetologia/pilingi/' },
@@ -63,7 +63,7 @@ export const services = [
   {
     title: 'Дерматология',
     href: '/uslugi/dermatologiya/',
-    icon: 'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z',
+    icon: '/images/directions/niti.png',
     items: [
 { title: 'Лечение акне (угревой болезни)', href: '/uslugi/esteticheskaya-cosmetologia/ugrevaya-bolezn/' },
 { title: 'Дерматоскопия', href: '/uslugi/dermatologiya/dermatoskopiya/' },
@@ -72,19 +72,19 @@ export const services = [
   {
     title: 'Трихология',
     href: '/uslugi/trihologia/',
-    icon: 'M12 2C8 2 5 5 5 9c0 6 7 13 7 13s7-7 7-13c0-4-3-7-7-7z',
+    icon: '/images/directions/triho.png',
     items: [
-{ title: 'PRP-терапия для волос', href: 'javascript:void(0)' },
-{ title: 'Мезотерапия волосистой части головы', href: 'javascript:void(0)' },
-{ title: 'Трихоскопия', href: 'javascript:void(0)' },
+{ title: 'PRP-терапия для волос', href: '/uslugi/trihologia/prp-terapiya/' },
+{ title: 'Мезотерапия волосистой части головы', href: '/uslugi/trihologia/mezoterapiya-dlya-volos/' },
+{ title: 'Трихоскопия', href: '/uslugi/trihologia/trihoskopiya/' },
     ],
   },
   {
     title: 'Коррекция фигуры',
     href: '/uslugi/korrektsiya-figury/',
-    icon: 'M8 3v4M16 3v4M4 11h16M6 11v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8',
+   icon: '/images/directions/figura.png',
     items: [
-{ title: 'Антицеллюлитная инъекционная косметология', href: 'javascript:void(0)' },
+{ title: 'Антицеллюлитная инъекционная косметология', href: '/uslugi/korrektsiya-figury/anticellyulitnaya-kosmetologiya/' },
 { title: 'Медицинский массаж', href: '/blog/massazh/' },
 ],
   },

@@ -39,7 +39,8 @@ import { siteConfig } from '../data/site';
     left: 0;
     right: 0;
     z-index: 9999;
-    padding: 12px;
+    /* Убран нижний отступ, добавлена безопасная зона для iOS */
+    padding: 12px 12px env(safe-area-inset-bottom, 0px) 12px;
     display: none;
   }
 
@@ -142,7 +143,9 @@ import { siteConfig } from '../data/site';
 
   /* На очень маленьких экранах */
   @media screen and (max-width: 380px) {
-    .fixed-contact-bar-wrapper { padding: 8px; }
+    .fixed-contact-bar-wrapper { 
+      padding: 8px 8px env(safe-area-inset-bottom, 0px) 8px; 
+    }
     .fixed-contact-bar-container { padding: 6px; gap: 6px; }
     .fixed-contact-bar-phone, .fixed-contact-bar-messenger { width: 48px; min-width: 48px; padding: 8px; }
     .fixed-contact-bar-booking-text { font-size: 11px; }

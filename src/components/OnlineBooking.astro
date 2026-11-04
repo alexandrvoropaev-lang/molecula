@@ -10,16 +10,16 @@ const bgImg = getImage('/images/online-bg.jpg');
 ---
 
 <section class="online" id="online-booking">
-  <!-- ИЗМЕНЕНО: Фон теперь через тег img -->
+  <!-- Фон теперь через тег img -->
   <div class="online__bg" data-parallax-bg>
     {bgImg ? (
-      <Image 
-        src={bgImg} 
-        alt="" 
-        widths={[800, 1600]} 
-        sizes="100vw" 
-        loading="lazy" 
-        class="online__bg-img" 
+      <Image
+        src={bgImg}
+        alt=""
+        widths={[800, 1600]}
+        sizes="100vw"
+        loading="lazy"
+        class="online__bg-img"
       />
     ) : (
       <img src="/images/online-bg.jpg" alt="" class="online__bg-img" />
@@ -44,13 +44,13 @@ const bgImg = getImage('/images/online-bg.jpg');
       </div>
 
       <!-- ================= ФОРМА ================= -->
-           <form
+      <form
         class="online__form"
         id="online-form"
         novalidate
-        data-access-key="101f5b78-6175-4c65-9df4-1a6ecc91dd54"
+        data-access-key="051b9c6e-8c88-40d6-a10e-db24aea3d216"
       >
-              <input type="hidden" name="subject" value="Заявка с сайта Молекула" />
+        <input type="hidden" name="subject" value="Заявка с сайта Молекула" />
         <input type="hidden" name="from_name" value="Сайт косметологии Молекула" />
         <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
         <div class="online__form-row">
@@ -91,28 +91,17 @@ const bgImg = getImage('/images/online-bg.jpg');
       </form>
     </div>
   </div>
-
-
 </section>
 
-<!-- ================= МОДАЛКА СПАСИБО ================= -->
-<div class="thanks-modal" id="thanks-modal" role="dialog" aria-modal="true" aria-labelledby="thanks-title">
-  <div class="thanks-modal__box">
-    <div class="thanks-modal__icon">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="10"/>
-        <path d="m8 12 3 3 5-6"/>
-      </svg>
-    </div>
-    <h3 class="thanks-modal__title" id="thanks-title">Спасибо!</h3>
-    <p class="thanks-modal__text">Наши администраторы свяжутся с вами.</p>
-    <button type="button" class="thanks-modal__close" data-modal-close aria-label="Закрыть">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M18 6 6 18M6 6l12 12"/>
-      </svg>
-    </button>
-  </div>
-</div>
+<!--
+  ⚠️ МОДАЛКА #thanks-modal УДАЛЕНА.
+  В проекте уже есть глобальная модалка #modal-thanks
+  (компонент <Modal id="modal-thanks"> в Layout.astro).
+  Для показа благодарности используется window.openThanksModal().
+  Дублирующая модалка с другим классом (.thanks-modal) не была
+  частью системы [data-modal] и не пряталась при переходах — именно
+  она давала «вспышку» после отправки формы и ухода со страницы.
+-->
 
 <style is:global>
   .online {
@@ -132,10 +121,9 @@ const bgImg = getImage('/images/online-bg.jpg');
     z-index: 0;
     will-change: transform;
     pointer-events: none;
-    overflow: hidden; /* Чтобы картинка не вылезала за края */
+    overflow: hidden;
   }
-  
-  /* Новый класс для оптимизированной картинки */
+
   .online__bg-img {
     width: 100%;
     height: 100%;
@@ -144,7 +132,6 @@ const bgImg = getImage('/images/online-bg.jpg');
     display: block;
   }
 
-  /* Лёгкое светлое затемнение, чтобы текст читался */
   .online__overlay {
     position: absolute;
     inset: 0;
@@ -322,7 +309,6 @@ const bgImg = getImage('/images/online-bg.jpg');
   .online__result.is-success { color: #2e7d32; }
   .online__result.is-error { color: #c62828; }
 
-
   /* ============ ПЛАНШЕТ ============ */
   @media (max-width: 1024px) {
     .online {
@@ -330,7 +316,6 @@ const bgImg = getImage('/images/online-bg.jpg');
     }
     .online__intro { font-size: 18px; }
   }
-  
 
   /* ============ МОБИЛЬНЫЙ ============ */
   @media (max-width: 768px) {
@@ -344,8 +329,7 @@ const bgImg = getImage('/images/online-bg.jpg');
       top: -10%;
       height: 120%;
     }
-    
-    /* На мобильных меняем позиционирование картинки */
+
     .online__bg-img {
       object-position: center center;
     }
@@ -367,7 +351,7 @@ const bgImg = getImage('/images/online-bg.jpg');
     .online__doctor { margin-bottom: 30px; }
     .online__doctor-name { font-size: 15px; }
     .online__doctor-position { font-size: 14px; }
-        .online__form-row {
+    .online__form-row {
       grid-template-columns: 1fr;
       gap: 10px;
     }
@@ -386,105 +370,11 @@ const bgImg = getImage('/images/online-bg.jpg');
       font-size: 11px;
     }
   }
-    /* ================= МОДАЛКА СПАСИБО ================= */
-  .thanks-modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(44, 62, 80, 0.55);
-    backdrop-filter: blur(3px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity .3s ease, visibility .3s ease;
-    z-index: 1000;
-  }
-  .thanks-modal.is-open {
-    opacity: 1;
-    visibility: visible;
-  }
-  .thanks-modal__box {
-    position: relative;
-    background: #fff;
-    border-radius: 20px;
-    padding: 44px 40px 38px;
-    max-width: 440px;
-    width: 100%;
-    text-align: center;
-    box-shadow: 0 20px 60px rgba(44, 62, 80, 0.25);
-    transform: translateY(20px) scale(0.96);
-    transition: transform .35s cubic-bezier(0.34, 1.2, 0.64, 1);
-  }
-  .thanks-modal.is-open .thanks-modal__box {
-    transform: translateY(0) scale(1);
-  }
-  .thanks-modal__icon {
-    width: 72px;
-    height: 72px;
-    margin: 0 auto 24px;
-    border-radius: 50%;
-    background: #eef2fa;
-    color: #a0b9e4;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .thanks-modal__title {
-    font-family: 'Philosopher', serif;
-    font-weight: 400;
-    color: #2c3e50;
-    font-size: 28px;
-    margin: 0 0 12px;
-    line-height: 1.2;
-  }
-  .thanks-modal__text {
-    color: #5a6b7a;
-    font-size: 16px;
-    line-height: 1.5;
-    margin: 0;
-  }
-  .thanks-modal__close {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    width: 36px;
-    height: 36px;
-    border: none;
-    background: transparent;
-    color: #8a94a0;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background .2s ease, color .2s ease;
-  }
-  .thanks-modal__close:hover {
-    background: #f5f5f5;
-    color: #2c3e50;
-  }
-
-  @media (max-width: 768px) {
-    .thanks-modal__box {
-      padding: 36px 26px 30px;
-      border-radius: 16px;
-    }
-    .thanks-modal__icon {
-      width: 60px;
-      height: 60px;
-      margin-bottom: 20px;
-    }
-    .thanks-modal__title { font-size: 24px; }
-    .thanks-modal__text { font-size: 15px; }
-  }
 </style>
 
 <script>
-  // Храним ссылки на слушатели, чтобы не дублировать их при переходах
+  /* Ссылки на слушатели — чтобы не дублировать их при переходах */
   let parallaxScrollHandler = null;
-  let thanksKeydownHandler = null;
 
   function initParallax() {
     const bg = document.querySelector('[data-parallax-bg]');
@@ -528,7 +418,6 @@ const bgImg = getImage('/images/online-bg.jpg');
       }
     }
 
-    // Убираем старые глобальные слушатели, если они были (защита от дублей)
     if (parallaxScrollHandler) {
       window.removeEventListener('scroll', parallaxScrollHandler);
       window.removeEventListener('resize', parallaxScrollHandler);
@@ -545,6 +434,10 @@ const bgImg = getImage('/images/online-bg.jpg');
     const form = document.getElementById('online-form');
     if (!form) return;
 
+    // Защита от повторной инициализации (после ClientRouter swap)
+    if (form.dataset.onlineFormInitialized === '1') return;
+    form.dataset.onlineFormInitialized = '1';
+
     const nameInput = form.querySelector('input[name="name"]');
     const phoneInput = form.querySelector('input[name="phone"]');
     const consentInput = form.querySelector('input[name="consent"]');
@@ -552,7 +445,6 @@ const bgImg = getImage('/images/online-bg.jpg');
     const submitBtn = form.querySelector('.online__submit');
     const resultEl = form.querySelector('.online__result');
 
-    // ============ МАСКА ТЕЛЕФОНА ============
     const digitsOf = (val) => val.replace(/\D/g, '');
 
     function formatPhone(value) {
@@ -585,7 +477,6 @@ const bgImg = getImage('/images/online-bg.jpg');
       if (digitsOf(phoneInput.value).length <= 1) phoneInput.value = '';
     });
 
-    // ============ ВАЛИДАЦИЯ И ОТПРАВКА ============
     function clearErrors() {
       nameInput.classList.remove('is-error');
       phoneInput.classList.remove('is-error');
@@ -628,6 +519,7 @@ const bgImg = getImage('/images/online-bg.jpg');
       }
 
       submitBtn.disabled = true;
+      const originalText = submitBtn.textContent;
       submitBtn.textContent = 'Отправка...';
 
       const accessKey = form.dataset.accessKey;
@@ -640,8 +532,18 @@ const bgImg = getImage('/images/online-bg.jpg');
       })
         .then((res) => res.json())
         .then((json) => {
+          // Если форма оторвана от DOM или уже идёт навигация —
+          // мы ушли со страницы. Thanks-модалку НЕ показываем.
+          if (!form.isConnected) return;
+          if (document.documentElement.hasAttribute('data-navigating')) return;
+
           if (json.success) {
-            openThanksModal();
+            // Используем ГЛОБАЛЬНУЮ модалку #modal-thanks из Layout.astro.
+            // Она входит в систему [data-modal] и корректно скрывается
+            // при переходах через Modal.astro.
+            if (typeof window.openThanksModal === 'function') {
+              window.openThanksModal();
+            }
             form.reset();
             phoneInput.value = '';
           } else {
@@ -650,12 +552,13 @@ const bgImg = getImage('/images/online-bg.jpg');
           }
         })
         .catch(() => {
+          if (!form.isConnected) return;
           resultEl.textContent = 'Ошибка соединения. Проверьте интернет и попробуйте снова.';
           resultEl.classList.add('is-error');
         })
         .finally(() => {
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Отправить';
+          submitBtn.textContent = originalText;
         });
     });
 
@@ -664,55 +567,9 @@ const bgImg = getImage('/images/online-bg.jpg');
     consentInput.addEventListener('change', () => consentLabel.classList.remove('is-error'));
   }
 
-  /* ================= МОДАЛКА СПАСИБО ================= */
-  function openThanksModal() {
-    const modal = document.getElementById('thanks-modal');
-    if (!modal) return;
-
-    modal.classList.add('is-open');
-    document.body.style.overflow = 'hidden';
-
-    clearTimeout(window.__thanksTimer);
-    window.__thanksTimer = setTimeout(() => closeThanksModal(), 10000);
-  }
-
-  function closeThanksModal() {
-    const modal = document.getElementById('thanks-modal');
-    if (!modal) return;
-
-    modal.classList.remove('is-open');
-    document.body.style.overflow = '';
-    clearTimeout(window.__thanksTimer);
-  }
-
-  function initThanksModal() {
-    const modal = document.getElementById('thanks-modal');
-    if (!modal) return;
-
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal || e.target.closest('[data-modal-close]')) {
-        closeThanksModal();
-      }
-    });
-
-    // Убираем старый глобальный слушатель, если он был (защита от дублей)
-    if (thanksKeydownHandler) {
-      document.removeEventListener('keydown', thanksKeydownHandler);
-    }
-
-    thanksKeydownHandler = (e) => {
-      if (e.key === 'Escape' && modal.classList.contains('is-open')) {
-        closeThanksModal();
-      }
-    };
-    
-    document.addEventListener('keydown', thanksKeydownHandler);
-  }
-
   function onReady() {
     initParallax();
     initOnlineForm();
-    initThanksModal();
   }
 
   document.addEventListener('astro:page-load', onReady);

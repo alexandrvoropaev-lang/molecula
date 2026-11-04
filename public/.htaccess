@@ -1,6 +1,19 @@
 AddDefaultCharset UTF-8
 Options -Indexes
 
+Redirect 301 /catalog/ https://xn--80aaokakccdecijs2f.xn--p1ai/preparats/
+Redirect 301 /catalog/gigi/ https://xn--80aaokakccdecijs2f.xn--p1ai/preparats/
+Redirect 301 /catalog/gigi2/ https://xn--80aaokakccdecijs2f.xn--p1ai/preparats/
+Redirect 301 /catalog/gigi3/ https://xn--80aaokakccdecijs2f.xn--p1ai/preparats/
+Redirect 301 /blog/trihologia/ https://xn--80aaokakccdecijs2f.xn--p1ai/uslugi/trihologia/
+Redirect 301 /blog/dermatologiya/ https://xn--80aaokakccdecijs2f.xn--p1ai/uslugi/dermatologiya/
+Redirect 301 /actions/skinhealth/ https://xn--80aaokakccdecijs2f.xn--p1ai/actions/
+Redirect 301 /actions/mintlift/ https://xn--80aaokakccdecijs2f.xn--p1ai/actions/
+Redirect 301 /uslugi/nitevoi-lifting/aptos/ https://xn--80aaokakccdecijs2f.xn--p1ai/uslugi/nitevoi-lifting/
+Redirect 301 /uslugi/nitevoi-lifting/double-needle/ https://xn--80aaokakccdecijs2f.xn--p1ai/uslugi/nitevoi-lifting/
+Redirect 301 /uslugi/nitevoi-lifting/tredlifting/ https://xn--80aaokakccdecijs2f.xn--p1ai/uslugi/nitevoi-lifting/
+Redirect 301 /uslugi/esteticheskaya-cosmetologia/chistka-liza/chistka-liza-comodex/ https://xn--80aaokakccdecijs2f.xn--p1ai/uslugi/esteticheskaya-cosmetologia/chistka-liza-comodex/
+
 # Включаем движок перезаписи
 RewriteEngine On
 
