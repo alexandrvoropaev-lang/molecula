@@ -8,7 +8,6 @@ export const problems: Problem[] = [
 { id: 'posle-operacii', title: 'Восстановиться после пластической операции' },
 { id: 'ugrevaya-bolezn', title: 'Вылечить угревую болезнь' },
 { id: 'meshki-glaza', title: 'Избавиться от мешков под глазами' },
-{ id: 'lazernaya-shlifovka', title: 'Лазерная шлифовка' },
 { id: 'alopeciya', title: 'Лечение алопеции' },
 { id: 'ugrevaya-syp', title: 'Лечение угревой сыпи' },
 { id: 'omolodit', title: 'Омолодить кожу' },

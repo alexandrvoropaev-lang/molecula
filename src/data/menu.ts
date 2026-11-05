@@ -22,7 +22,7 @@ export const services = [
     items: [
 { title: 'Биоревитализация', href: '/uslugi/ineczionnaya-cosmetologia/biorevitalizacia/' },
 { title: 'Мезотерапия', href: '/uslugi/ineczionnaya-cosmetologia/mezoterapia/' },
-{ title: 'Нитевой лифтинг', href: '/uslugi/nitevoj-lifting/' },
+{ title: 'Нитевой лифтинг', href: '/uslugi/nitevoi-lifting/' },
 { title: 'Биорепарация', href: '/uslugi/ineczionnaya-cosmetologia/bioreparazia/' },
 { title: '3D-моделирование лица', href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika/' },
 { title: 'Контурная пластика губ', href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika-gub/' },
