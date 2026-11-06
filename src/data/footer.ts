@@ -53,7 +53,7 @@ export const footerColumns: FooterColumn[] = [
     items: [], // Пустой массив, так как у Трихологии пункты идут в extra
     extra: [
       { title: 'Дерматология', href: '/uslugi/dermatologiya/',  },
-      { title: 'Массаж', href: '/blog/massage/', badge: 'блог' },
+      { title: 'Массаж', href: '/blog/massazh/', badge: 'блог' },
       { title: 'Косметология для мужчин', href: '/uslugi/cosmetologia-for-man/' },
       { title: 'Решение проблем', href: '/problemy/' },
       { title: 'Подобрать процедуры', href: '/podbor/' },
@@ -66,5 +66,5 @@ export const footerServices: FooterLink[] = [
   { title: 'Аппаратные методики', href: '/uslugi/apparatnaya-cosmetologia/' },
   { title: 'Лазерная косметология', href: '/uslugi/lazernaya-cosmetologia/' },
   { title: 'Эстетическая косметология', href: '/uslugi/esteticheskaya-cosmetologia/' },
-  { title: 'Нитевой лифтинг', href: '/uslugi/ineczionnaya-cosmetologia/nitevoj-lifting/' },
+  { title: 'Нитевой лифтинг', href: '/uslugi/nitevoi-lifting/' },
 ];

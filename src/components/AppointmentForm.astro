@@ -1,6 +1,4 @@
 ---
-const accessKey = '051b9c6e-8c88-40d6-a10e-db24aea3d216';
-
 const services = [
 'Нитевой лифтинг',
 'Мужская косметология',
@@ -42,9 +40,9 @@ const services = [
 ];
 ---
 
-<form class="aform" data-form="appointment" novalidate data-access-key={accessKey}>
-  <input type="hidden" name="subject" value="Запись на приём с сайта Молекула" />
-  <input type="hidden" name="from_name" value="Сайт косметологии Молекула" />
+<form class="aform" data-form="appointment" novalidate>
+  <input type="hidden" name="subject" value="Запись на приём с основной формы" />
+  <input type="hidden" name="from_name" value="Сайт МОЛЕКУЛА" />
   <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
     <input type="hidden" name="promo_name" id="form-promo-name" value="" />
 

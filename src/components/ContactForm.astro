@@ -1,5 +1,4 @@
 ---
-const accessKey = '051b9c6e-8c88-40d6-a10e-db24aea3d216';
 const services = [
   'Лазерная эпиляция',
   'Микроигольчатый RF-лифтинг',
@@ -12,9 +11,9 @@ const services = [
 ];
 ---
 
-<form class="cform" data-form="contact" novalidate data-access-key={accessKey}>
-  <input type="hidden" name="subject" value="Сообщение с сайта Молекула (Контакты)" />
-  <input type="hidden" name="from_name" value="Сайт косметологии Молекула" />
+<form class="cform" data-form="contact" novalidate>
+  <input type="hidden" name="subject" value="Заявка с формы на странице Контакты" />
+  <input type="hidden" name="from_name" value="Сайт МОЛЕКУЛА" />
   <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
 
   <div class="cform__field">
@@ -51,8 +50,8 @@ const services = [
   </div>
 
   <div class="cform__field">
-    <label class="cform__label">Сообщение *</label>
-    <textarea name="message" class="cform__input cform__textarea" required></textarea>
+    <label class="cform__label">Сообщение</label>
+    <textarea name="message" class="cform__input cform__textarea"></textarea>
   </div>
 
   <label class="cform__consent">

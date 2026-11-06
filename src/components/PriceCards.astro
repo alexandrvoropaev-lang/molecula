@@ -96,68 +96,6 @@ const methodNames = {
   </div>
 </section>
 
-<script>
-  document.addEventListener('click', (e) => {
-    // Ловим клик по кнопке
-    const btn = e.target.closest('[data-service-name]');
-    if (!btn) return;
-
-    // Забираем все данные
-    const serviceName = btn.getAttribute('data-service-name');
-    const gender = btn.getAttribute('data-service-gender') || 'women';
-    const category = btn.getAttribute('data-service-category') || 'Лазерная эпиляция';
-
-    const modal = document.getElementById('modal-appointment');
-    if (!modal) return;
-
-    // Наблюдатель: ждем, когда модалка откроется (появится класс is-open)
-    const observer = new MutationObserver((mutations, obs) => {
-      if (modal.classList.contains('is-open')) {
-        obs.disconnect(); // Отключаем наблюдатель, как только сработал
-
-        // 1. ВСТАВЛЯЕМ ПОДЗАГОЛОВОК (Название карточки + пол)
-        let subtitle = modal.querySelector('.modal__subtitle');
-        if (!subtitle) {
-          subtitle = document.createElement('p');
-          subtitle.className = 'modal__subtitle';
-          const titleEl = modal.querySelector('.modal__title');
-          if (titleEl) titleEl.insertAdjacentElement('afterend', subtitle);
-        }
-        const genderText = gender === 'women' ? 'для женщин' : 'для мужчин';
-        subtitle.innerHTML = `Заявка на: <b>${serviceName}</b> (${genderText})`;
-
-        // 2. ВЫБИРАЕМ СЕЛЕКТ (Ищем "Лазерная косметология" в списке)
-        const select = modal.querySelector('select[name="service"]');
-        if (select) {
-          const options = Array.from(select.options);
-          // Ищем опцию, которая совпадает по названию
-          const target = options.find(o => o.value.toLowerCase().includes(category.toLowerCase()));
-          if (target) {
-            select.value = target.value;
-            select.dispatchEvent(new Event('change')); // Чтобы форма поняла, что значение изменилось
-          }
-        }
-
-        // 3. ДОБАВЛЯЕМ СКРЫТОЕ ПОЛЕ (Пол уйдет в заявку)
-        const form = modal.querySelector('form');
-        if (form) {
-          let genderInput = form.querySelector('input[name="gender"]');
-          if (!genderInput) {
-            genderInput = document.createElement('input');
-            genderInput.type = 'hidden';
-            genderInput.name = 'gender';
-            form.appendChild(genderInput);
-          }
-          genderInput.value = genderText;
-        }
-      }
-    });
-
-    // Начинаем следить за атрибутами модалки
-    observer.observe(modal, { attributes: true, attributeFilter: ['class'] });
-  }, true);
-</script>
-
 <style is:global>
   /* Скрываем элементы до инициализации Alpine.js */
   [x-cloak] { display: none !important; }

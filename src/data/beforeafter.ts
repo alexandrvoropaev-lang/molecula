@@ -296,7 +296,7 @@ export const beforeAfterData: BeforeAfterCategory[] = [
         after: '/images/do-posle/72-2.jpg',
         description: 'Удаление мелких сосудов',
         services: [
-          { title: 'Удаление мелких сосудов', href: '/uslugi/inekcionnaya/botox/' },
+          { title: 'Удаление мелких сосудов', href: '/uslugi/lazernaya-cosmetologia/udalenie-melkih-sosudov/' },
 
         ],
         specialists: [{ name: 'Сумина Д. С.', href: '/doctors/sumina/' }]

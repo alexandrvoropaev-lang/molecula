@@ -1,4 +1,16 @@
+
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /search
+Disallow: /cart/
+Disallow: /checkout/
+Disallow: /testing/
+Disallow: /staging/
+Disallow: /private/
+Disallow: /pagefind/
+Disallow: /images/
 
-Sitemap: https://xn--80aaokakccdecijs2f.xn--p1ai/sitemap-index.xml
+
+Sitemap: https://xn--80aaakccdecijs2f.xn--p1ai/sitemap-index.xml

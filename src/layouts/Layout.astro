@@ -37,7 +37,7 @@ const pageSeo = seoData[currentPath] || {};
 const {
   title = pageSeo.title || 'Клиника «Молекула» в Курске',
   description = pageSeo.description || 'Клиника врачебной косметологии «Молекула» в Курске.',
-  ogImage = '/og-default.jpg',
+    ogImage = pageSeo.ogImage || '/og-default.jpg',
 } = Astro.props;
 
 const siteName = 'Клиника «Молекула»';
@@ -181,7 +181,7 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
         <AppointmentForm />
       </Modal>
 
-      <Modal id="modal-thanks" title="Спасибо!" subtitle="Наши администраторы свяжутся с вами.">
+      <Modal id="modal-thanks" title="Ваша заявка принята!" subtitle="Наши администраторы свяжутся с вами.">
         <div style="text-align: center; padding: 10px 0;">
           <div style="width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; background: #eef2fa; color: #a0b9e4; display: flex; align-items: center; justify-content: center;">
             <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -237,16 +237,21 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
             opener.getAttribute('href')?.replace('#', '');
 
           if (targetId) {
-            const serviceName = opener.getAttribute('data-service');
             const promoInput = document.getElementById('form-promo-name');
             const serviceField = document.getElementById('form-service-field');
             const modal = document.getElementById(targetId);
             const modalSubtitle = modal?.querySelector('[data-modal-subtitle]');
+            
+            // Получаем данные для подстановки
+            const serviceName = opener.getAttribute('data-service'); // Для акций
+            const priceServiceName = opener.getAttribute('data-service-name'); // Для прайса
+            const priceServiceGender = opener.getAttribute('data-service-gender');
+            const priceServiceCategory = opener.getAttribute('data-service-category');
+            const preselectService = opener.getAttribute('data-preselect-service'); // Для страниц услуг
+            const serviceSelect = document.getElementById('form-service-select');
 
             if (targetId === 'modal-appointment') {
-              const preselectService = opener.getAttribute('data-preselect-service');
-              const serviceSelect = document.getElementById('form-service-select');
-
+              // 1. ЛОГИКА ДЛЯ АКЦИЙ
               if (serviceName) {
                 if (promoInput) promoInput.value = serviceName;
                 if (serviceField) serviceField.style.display = 'none';
@@ -255,7 +260,39 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
                   modalSubtitle.textContent = `Запись ${serviceName}`;
                   modalSubtitle.classList.add('is-promo');
                 }
-              } else {
+              } 
+              // 2. ЛОГИКА ДЛЯ ПРАЙСА (ЛАЗЕРНАЯ ЭПИЛЯЦИЯ)
+              else if (priceServiceName) {
+                const genderText = priceServiceGender === 'men' ? 'для мужчин' : 'для женщин';
+                if (promoInput) promoInput.value = `${priceServiceName} (${genderText})`;
+                if (serviceField) serviceField.style.display = 'block';
+                
+                if (priceServiceCategory && serviceSelect) {
+                  const options = Array.from(serviceSelect.options);
+                  const target = options.find(o => o.value.toLowerCase().includes(priceServiceCategory.toLowerCase()));
+                  if (target) serviceSelect.value = target.value;
+                }
+                
+                if (modalSubtitle) {
+                  modalSubtitle.innerHTML = `Заявка на: <b>${priceServiceName}</b> (${genderText})`;
+                  modalSubtitle.classList.remove('is-promo');
+                }
+                
+                // Добавляем скрытое поле gender
+                const form = modal.querySelector('form');
+                if (form) {
+                  let genderInput = form.querySelector('input[name="gender"]');
+                  if (!genderInput) {
+                    genderInput = document.createElement('input');
+                    genderInput.type = 'hidden';
+                    genderInput.name = 'gender';
+                    form.appendChild(genderInput);
+                  }
+                  genderInput.value = genderText;
+                }
+              } 
+              // 3. ЛОГИКА ДЛЯ ОБЫЧНЫХ СТРАНИЦ УСЛУГ
+              else {
                 if (promoInput) promoInput.value = '';
                 if (serviceField) serviceField.style.display = 'block';
                 if (preselectService && serviceSelect) {
@@ -325,14 +362,10 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
         });
       }
 
-      /* ================= ОТПРАВКА ФОРМ (modal-appointment, modal-callback) ================= */
+      /* ================= ОТПРАВКА ФОРМ ================= */
       function initForm(form) {
-        // Защита от двойной инициализации после переходов
         if (form.dataset.formInitialized === '1') return;
         form.dataset.formInitialized = '1';
-
-        const accessKey = form.dataset.accessKey;
-        if (!accessKey) return;
 
         const nameInput = form.querySelector('input[name="name"]');
         const phoneInput = form.querySelector('input[name="phone"]');
@@ -344,14 +377,21 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
         if (phoneInput) initPhoneMask(phoneInput);
 
         function clearErrors() {
-          if (nameInput) nameInput.classList.remove('is-error');
-          if (phoneInput) phoneInput.classList.remove('is-error');
-          if (consentLabel) consentLabel.classList.remove('is-error');
+          // Снимаем is-error со всех полей формы (универсально)
+          form.querySelectorAll('.is-error').forEach((el) => el.classList.remove('is-error'));
           if (resultEl) {
             resultEl.textContent = '';
             resultEl.classList.remove('is-success', 'is-error');
           }
         }
+
+        // Снятие ошибки при вводе в любое поле формы
+        form.addEventListener('input', (e) => {
+          const t = e.target;
+          if (t && t.classList && t.classList.contains('is-error')) {
+            t.classList.remove('is-error');
+          }
+        });
 
         form.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -380,6 +420,20 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
             if (!message) message = 'Для продолжения поставьте галочку.';
           }
 
+          // Универсальная проверка всех остальных обязательных полей
+          // (textarea, select, input и т.п.), кроме consent и скрытых
+          form.querySelectorAll('[required]').forEach((field) => {
+            if (field === consentInput) return;
+            if (field.type === 'checkbox' || field.type === 'radio') return;
+            if (field.type === 'hidden') return;
+            const val = (field.value || '').trim();
+            if (val === '') {
+              field.classList.add('is-error');
+              valid = false;
+              if (!message) message = 'Заполните все обязательные поля.';
+            }
+          });
+
           if (!valid) {
             if (resultEl) {
               resultEl.textContent = message;
@@ -390,18 +444,19 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
 
           if (submitBtn) {
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Отправка...';
           }
 
           const originalText = submitBtn ? submitBtn.textContent : '';
-          const data = new FormData(form);
-          data.append('access_key', accessKey);
+          if (submitBtn) {
+            submitBtn.textContent = 'Отправка...';
+          }
 
-          fetch('https://api.web3forms.com/submit', { method: 'POST', body: data })
+          const data = new FormData(form);
+          data.append('page', window.location.pathname);
+
+          fetch('/send.php', { method: 'POST', body: data })
             .then((r) => r.json())
             .then((json) => {
-              // Если форма оторвана от DOM или идёт навигация —
-              // мы уже ушли со страницы. Thanks-модалку НЕ открываем.
               if (!form.isConnected || isNavigating()) return;
 
               if (json.success) {
@@ -431,10 +486,6 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
               }
             });
         });
-
-        if (nameInput) nameInput.addEventListener('input', () => nameInput.classList.remove('is-error'));
-        if (phoneInput) phoneInput.addEventListener('input', () => phoneInput.classList.remove('is-error'));
-        if (consentInput) consentInput.addEventListener('change', () => consentLabel.classList.remove('is-error'));
       }
 
       function initAllForms() {
@@ -442,21 +493,17 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
       }
 
       /* ================= НАВИГАЦИЯ ================= */
-      // Ставим флаг ДО снапшота View Transition и закрываем модалки.
-      // Никаких display:none — прятаньем занимается Modal.astro (inline opacity/visibility).
       document.addEventListener('astro:before-preparation', () => {
         document.documentElement.setAttribute(NAV_FLAG, '');
         closeAllModals();
         clearTimeout(window.__thanksTimer);
       });
 
-      // Снимаем флаг и чистим блокировку скролла уже на новой странице.
       document.addEventListener('astro:after-swap', () => {
         document.documentElement.removeAttribute(NAV_FLAG);
         document.body.style.overflow = '';
       });
 
-      // После полной загрузки — только инициализация. Никаких display-танцев.
       document.addEventListener('astro:page-load', () => {
         initAllForms();
         document.body.style.overflow = '';

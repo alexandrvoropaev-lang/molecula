@@ -48,10 +48,9 @@ const bgImg = getImage('/images/online-bg.jpg');
         class="online__form"
         id="online-form"
         novalidate
-        data-access-key="051b9c6e-8c88-40d6-a10e-db24aea3d216"
       >
-        <input type="hidden" name="subject" value="Заявка с сайта Молекула" />
-        <input type="hidden" name="from_name" value="Сайт косметологии Молекула" />
+        <input type="hidden" name="subject" value="Запись на приме с формы внизу страницы" />
+        <input type="hidden" name="from_name" value="Сайт МОЛЕКУЛА" />
         <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
         <div class="online__form-row">
           <input
@@ -518,15 +517,14 @@ const bgImg = getImage('/images/online-bg.jpg');
         return;
       }
 
-      submitBtn.disabled = true;
       const originalText = submitBtn.textContent;
+      submitBtn.disabled = true;
       submitBtn.textContent = 'Отправка...';
 
-      const accessKey = form.dataset.accessKey;
       const data = new FormData(form);
-      data.append('access_key', accessKey);
+      data.append('page', window.location.pathname);
 
-      fetch('https://api.web3forms.com/submit', {
+      fetch('/send.php', {
         method: 'POST',
         body: data,
       })

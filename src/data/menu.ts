@@ -96,7 +96,7 @@ export const menu = [
     href: '/about/',
     submenu: [
       { title: 'О нашей клинике', href: '/about/' },
-      { title: 'Специалисты', href: '/doctors/' },
+      { title: 'Врачи', href: '/doctors/' },
       { title: 'Оборудование', href: '/oborudovanie/' },
       { title: 'Препараты', href: '/preparaty/' },
       { title: 'Отзывы', href: '/reviews/' },

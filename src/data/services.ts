@@ -353,7 +353,7 @@ export const allServices: ServiceItem[] = [
   },
   {
     title: 'Чистка лица COMODEX',
-    href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/chistka-liza-comodex/',
+    href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza-comodex/',
     image: '/images/services/27.jpg',
     direction: 'esteticheskaya-cosmetologia',
     problems: [ 'ochistit', 'suzit-pory', 'ugrevaya-bolezn', 'ugrevaya-syp', 'pryschi', 'ubrat-postakne', 'tusclyi-cvet-lica', 'osvezhit', 'rubcy', ],
@@ -472,7 +472,7 @@ export const allServices: ServiceItem[] = [
   },
   {
     title: 'Медицинский массаж',
-    href: '/blog/massage/',
+    href: '/blog/massazh/',
     image: '/images/services/36.jpg',
     direction: 'korrektsiya-figury',
     problems: [ 'posle-operacii', 'reabilitaciya-posle-travm', 'bolevoy-sindrom', 'myshechnye-spazmy', 'osteohondroz', 'snyatie-otechnosti', 'technost', ],
