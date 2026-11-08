@@ -456,10 +456,24 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
 
           fetch('/send.php', { method: 'POST', body: data })
             .then((r) => r.json())
-            .then((json) => {
+                       .then((json) => {
               if (!form.isConnected || isNavigating()) return;
 
               if (json.success) {
+                
+                // ⬇️ ЯНДЕКС.МЕТРИКА: цель на успешную отправку (для 3-х форм сразу)
+                const GOAL_MAP = {
+                  appointment: 'form_appointment_sent',
+                  callback: 'form_callback_sent',
+                  contact: 'form_contact_sent',
+                };
+                const goalId = GOAL_MAP[form.dataset.form];
+                if (goalId && typeof ym === 'function') {
+                  const deviceType = window.matchMedia('(max-width: 768px)').matches ? 'mobile' : 'desktop';
+                  ym(62076658, 'reachGoal', goalId, { device: deviceType });
+                }
+                // ⬆️ конец вставки
+
                 form.reset();
                 if (phoneInput) phoneInput.value = '';
                 const modal = form.closest('.modal');

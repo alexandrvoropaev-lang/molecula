@@ -3,46 +3,61 @@
 
 <div class="social-widget" id="socialWidget">
   <div class="social-widget__others">
+    <!-- Запись онлайн (карандаш) -->
     <a
       href="#"
       data-open-modal="modal-appointment"
-      class="social-widget__btn social-widget__btn--wa"
-      title="Записаться онлайн"
-      aria-label="Записаться онлайн"
+      class="social-widget__btn social-widget__btn--appointment"
+      aria-label="Записаться"
+      data-tooltip="Записаться"
     >
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="3" y="4" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.5" fill="none"/>
-        <line x1="8" y1="2" x2="8" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-        <line x1="16" y1="2" x2="16" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-        <line x1="3" y1="9" x2="21" y2="9" stroke="currentColor" stroke-width="1.5"/>
-        <path d="M9 14L11 16L16 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M15 5l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
       </svg>
     </a>
 
+    <!-- Телефон -->
     <a
-      href="https://max.ru/u/f9LHodD0cOJli-t8EHj2D8qtnI8mUbbziQyvW065eZmwdjG3oswXOfUGc8o"
+      href="tel:+74712749800"
+      class="social-widget__btn social-widget__btn--phone"
+      aria-label="Позвонить"
+      data-tooltip="Позвонить"
+    >
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" fill="currentColor"/>
+      </svg>
+    </a>
+
+    <!-- Telegram -->
+    <a
+      href="https://t.me/+79202696676"
       target="_blank"
       rel="noopener noreferrer"
-      class="social-widget__btn social-widget__btn--max"
-      title="MAX"
-      aria-label="MAX"
+      class="social-widget__btn social-widget__btn--tg"
+      aria-label="Написать в Телеграм"
+      data-tooltip="Написать в Телеграм"
     >
-      <svg width="26" height="26" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M21.47 41.88c-4.11 0-6.02-.6-9.34-3-2.1 2.7-8.75 4.81-9.04 1.2 0-2.71-.6-5-1.28-7.5C1 29.5.08 26.07.08 21.1.08 9.23 9.82.3 21.36.3c11.55 0 20.6 9.37 20.6 20.91a20.6 20.6 0 0 1-20.49 20.67Zm.17-31.32c-5.62-.29-10 3.6-10.97 9.7-.8 5.05.62 11.2 1.83 11.52.58.14 2.04-1.04 2.95-1.95a10.4 10.4 0 0 0 5.08 1.81 10.7 10.7 0 0 0 11.19-9.97 10.7 10.7 0 0 0-10.08-11.1Z"/>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M21.5 4.5 2.8 11.7c-.9.35-.88 1.63.03 1.95l4.6 1.6 1.75 5.6c.25.8 1.27 1 1.82.37l2.55-2.9 4.75 3.5c.65.48 1.58.12 1.75-.68l3.1-14.9c.18-.85-.68-1.56-1.5-1.24z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="m7.43 15.25 10.4-7.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
       </svg>
     </a>
   </div>
 
+  <!-- Главная кнопка: MAX -->
   <a
-    href="tel:+74712749800"
-    class="social-widget__btn social-widget__btn--phone"
-    title="Позвонить"
-    aria-label="Позвонить"
+    href="https://max.ru/u/f9LHodD0cOJli-t8EHj2D8qtnI8mUbbziQyvW065eZmwdjG3oswXOfUGc8o"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="social-widget__btn social-widget__btn--max social-widget__btn--main"
+    aria-label="Написать в MAX"
+    data-tooltip="Написать в MAX"
   >
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" fill="#fff"/>
+    <svg width="26" height="26" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M21.47 41.88c-4.11 0-6.02-.6-9.34-3-2.1 2.7-8.75 4.81-9.04 1.2 0-2.71-.6-5-1.28-7.5C1 29.5.08 26.07.08 21.1.08 9.23 9.82.3 21.36.3c11.55 0 20.6 9.37 20.6 20.91a20.6 20.6 0 0 1-20.49 20.67Zm.17-31.32c-5.62-.29-10 3.6-10.97 9.7-.8 5.05.62 11.2 1.83 11.52.58.14 2.04-1.04 2.95-1.95a10.4 10.4 0 0 0 5.08 1.81 10.7 10.7 0 0 0 11.19-9.97 10.7 10.7 0 0 0-10.08-11.1Z"/>
     </svg>
-    <div class="social-widget__wave-blue"></div>
+    <div class="social-widget__wave-main"></div>
     <div class="social-widget__wave-white"></div>
   </a>
 </div>
@@ -106,14 +121,41 @@
     box-shadow: 0 0 16px rgba(0, 0, 0, 0.38);
   }
 
+  /* ================= ВСПЛЫВАЮЩИЕ ПОДСКАЗКИ ================= */
+  .social-widget__btn::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 16px);
+    padding: 8px 14px;
+    background: #2c3e50;
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    border-radius: 8px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%) translateX(6px);
+    transition: opacity .2s ease, transform .2s ease;
+    box-shadow: 0 6px 18px rgba(44, 62, 80, 0.2);
+    z-index: 100;
+  }
+  .social-widget__btn:hover::after {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+
   /* ================= ЦВЕТА ================= */
-  .social-widget__btn--wa { background: #25d366; }
-  .social-widget__btn--max { background: #7230e3; }
-  .social-widget__btn--phone { background: #a0b9e4; }
+  .social-widget__btn--appointment { background: #25d366; }
+  .social-widget__btn--phone       { background: #2c3e50; }
+  .social-widget__btn--tg          { background: #229ED9; }
+  .social-widget__btn--max         { background: #7230e3; }
 
   /* ================= ВОЛНЫ ОТ ВЕРХНИХ КНОПОК ================= */
-  .social-widget__btn--wa::before,
-  .social-widget__btn--max::before {
+  .social-widget__others .social-widget__btn::before {
     content: '';
     position: absolute;
     top: -22px;
@@ -121,25 +163,23 @@
     right: -22px;
     bottom: -22px;
     border-radius: 50%;
-    border: 3px solid rgba(255, 255, 255, 0.7);
+    border: 2px solid rgba(255, 255, 255, 0.4);
     opacity: 0;
     transform: scale(1);
     pointer-events: none;
     z-index: -1;
     transition: all .4s ease-out;
   }
-  .social-widget__btn--wa:hover::before,
-  .social-widget__btn--max:hover::before {
-    opacity: 1;
+  .social-widget__others .social-widget__btn:hover::before {
     animation: socialPulseWhite 1.5s ease-out infinite;
   }
   @keyframes socialPulseWhite {
-    0% { opacity: .8; transform: scale(1); }
-    100% { opacity: 0; transform: scale(2.2); }
+    0%   { opacity: .35; transform: scale(1); }
+    100% { opacity: 0;   transform: scale(2.2); }
   }
 
-  /* ================= ВОЛНЫ ОТ ГЛАВНОЙ КНОПКИ ================= */
-  .social-widget__wave-blue,
+  /* ================= ВОЛНЫ ОТ ГЛАВНОЙ КНОПКИ (MAX) ================= */
+  .social-widget__wave-main,
   .social-widget__wave-white {
     position: absolute;
     top: -26px;
@@ -147,30 +187,29 @@
     right: -26px;
     bottom: -26px;
     border-radius: 50%;
-    border: 3px solid #a0b9e4;
+    border: 2px solid rgba(114, 48, 227, 0.35);
     opacity: 0;
     pointer-events: none;
     z-index: -1;
   }
-  .social-widget__wave-blue {
-    animation: socialPulseBlue 1.5s ease-out infinite;
+  .social-widget__wave-main {
+    animation: socialPulseMain 1.5s ease-out infinite;
   }
-  @keyframes socialPulseBlue {
-    0% { border-color: rgba(160, 185, 228, .8); opacity: .8; transform: scale(.9); }
-    100% { border-color: rgba(160, 185, 228, 0); opacity: 0; transform: scale(2.2); }
+  @keyframes socialPulseMain {
+    0%   { border-color: rgba(114, 48, 227, .35); opacity: .35; transform: scale(.9); }
+    100% { border-color: rgba(114, 48, 227, 0);   opacity: 0;   transform: scale(2.2); }
   }
   .social-widget__wave-white {
-    border-color: rgba(255, 255, 255, 0.7);
+    border-color: rgba(255, 255, 255, 0.4);
     transition: all .4s ease-out;
   }
-  .social-widget__btn--phone:hover .social-widget__wave-white {
-    opacity: 1;
+  .social-widget__btn--main:hover .social-widget__wave-white {
     animation: socialPulseWhite 1.5s ease-out infinite;
   }
 
   /* Управление видимостью волн */
   .social-widget:not(.is-open) .social-widget__wave-white { display: none; }
-  .social-widget.is-open .social-widget__wave-blue { display: none; }
+  .social-widget.is-open .social-widget__wave-main { display: none; }
 
   /* ================= МОБИЛЬНЫЙ ================= */
   @media (max-width: 1000px) {
@@ -181,7 +220,6 @@
 </style>
 
 <script>
-  // Модульные переменные: живут на уровне модуля скрипта (выполняется один раз)
   let widget = null;
   let mainBtn = null;
   let widgetShown = false;
@@ -219,7 +257,13 @@
       e.preventDefault();
       openMenu();
     } else {
-      if (savedHref && savedHref.startsWith('tel:')) window.location.href = savedHref;
+      if (savedHref && !savedHref.startsWith('javascript:')) {
+        if (savedHref.startsWith('tel:')) {
+          window.location.href = savedHref;
+        } else {
+          window.open(savedHref, '_blank', 'noopener,noreferrer');
+        }
+      }
       closeMenu();
     }
   }
@@ -262,15 +306,13 @@
   }
 
   function init() {
-    // При навигации старый widget удалён → берём новый
     widget = document.getElementById('socialWidget');
     if (!widget) return;
 
-    // Сбрасываем состояние — на новой странице скролл может быть в начале
     widgetShown = false;
     mobileActive = false;
     savedHref = null;
-    mainBtn = widget.querySelector('.social-widget__btn--phone');
+    mainBtn = widget.querySelector('.social-widget__btn--main');
 
     widget.classList.add('is-hidden');
     checkScrollAndShow();
@@ -278,8 +320,6 @@
     initMobileMode();
   }
 
-  // Глобальные scroll/resize/document-click навешиваем ОДИН РАЗ за жизнь страницы,
-  // иначе на каждой навигации добавлялись бы новые листенеры (window не пересоздаётся).
   if (!window.__socialWidgetBound) {
     window.__socialWidgetBound = true;
 

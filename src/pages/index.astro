@@ -12,14 +12,33 @@ import Benefits from '../components/Benefits.astro';
 import OnlineBooking from '../components/OnlineBooking.astro';
 import FAQ from '../components/FAQ.astro';
 import Blog from '../components/Blog.astro';
-import Reviews from '../components/Reviews.astro';
+import ReviewsCarousel from '../components/ReviewsCarousel.astro';
 import Gallery from '../components/Gallery.astro';
 import BeforeAfter from '../components/BeforeAfter.astro';
 import SpecialistsSlider from '../components/SpecialistsSlider.astro';
 import PriceCards from '../components/PriceCards.astro';
 import { getMainCases } from '../data/beforeafter';
 
+// Переменные для ДО/после
 const mainCases = getMainCases();
+
+// Импортируем подготовленные отзывы для главной страницы
+import { homeReviews, platformsData } from '../data/reviews';
+const homePlatforms = platformsData.filter(p => 
+  p.id === 'all' || p.id === 'yandex' || p.id === '2gis' || p.id === 'prodoctorov' || p.id === 'popravku'
+);
+
+import Marquee from '../components/Marquee.astro';
+
+const myMarqueeItems = [
+  { type: 'text', label: 'Лазерная эпиляция', href: '/uslugi/lazernaya-cosmetologia/epilyacziya/' },
+  { type: 'text', label: 'Чистка лица', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/' },
+  { type: 'image', src: '/og-default.jpg', alt: 'Косметология' },
+  { type: 'text', label: 'Биоревитализация', href: '/uslugi/ineczionnaya-cosmetologia/biorevitalizacia/' },
+  { type: 'text', label: 'Ботулинотерапия', href: '/uslugi/ineczionnaya-cosmetologia/botox/' },
+  { type: 'image', src: '/images/service2.jpg', alt: 'Аппаратная косметология' }
+];
+
 ---
 
 <Layout title="Клиника косметологии в Курске «Молекула» | Медицинский центр">
@@ -41,7 +60,6 @@ const mainCases = getMainCases();
 	<div class="bg-beige">
   <Counters />
 </div>
-  <!-- Оборачиваем Преимущества и кнопку в бежевый фон -->
   
     <Benefits />
    
@@ -59,7 +77,6 @@ const mainCases = getMainCases();
 
   <Directions title="Наши направления" />
 
-  <!-- Оборачиваем Специалистов в голубой фон -->
   <div class="bg-soft">
     <SpecialistsSlider 
       title="Специалисты" 
@@ -70,7 +87,6 @@ const mainCases = getMainCases();
 
   <Equipment ids={['light-a-evo', 'inus', 'capello-e-light', 'innofill-iii']} />
 
-  
     <Preparations />
   
 <div class="bg-soft">
@@ -79,7 +95,6 @@ const mainCases = getMainCases();
     cases={mainCases}
   /></div>
 
- 
  
     <ActionsSlider items={homeActions} title="Акции и спецпредложения" />
  
@@ -110,7 +125,6 @@ const mainCases = getMainCases();
         <p>В «Молекуле» консультацию проводит главный врач. По итогам составляется письменный план с указанием конкретных методик и препаратов. Если врач назначает «курс из десяти процедур» без вопросов о здоровье — это повод отказаться от услуг.</p>
       `,
       aPlain: 'Первичная консультация длится 20–30 минут и включает сбор анамнеза (аллергии, хронические заболевания, принимаемые препараты), осмотр кожи и обсуждение противопоказаний. Стоимость в клиниках Курска — от 500 до 2 500 ₽; повторные консультации часто бесплатны или со скидкой. В «Молекуле» консультацию проводит главный врач. По итогам составляется письменный план с указанием конкретных методик и препаратов. Если врач назначает «курс из десяти процедур» без вопросов о здоровье — это повод отказаться от услуг.',
-
     },
     {
       q: 'Можно ли делать косметологические процедуры летом?',
@@ -121,7 +135,6 @@ const mainCases = getMainCases();
       aPlain: 'Инъекционные методики от сезона не зависят. Пилинги и лазерные процедуры летом требуют фотозащиты SPF 50+ и отказа от активного солнца на 2–4 недели после вмешательства. В летний период врачи чаще рекомендуют более мягкие уходовые варианты вместо агрессивных пилингов. Главное — заранее сообщить врачу о планируемых поездках и периодах пребывания на солнце. Это позволяет корректно спланировать процедуры без риска осложнений.',
       expert: 'Сумина Дарья Сергеевна — главный врач клиники «Молекула», кандидат медицинских наук, врач-косметолог, пластический хирург, дерматолог, трихолог.',
     },
-   
     {
       q: 'Работаете ли вы с мужчинами?',
       a: `
@@ -129,7 +142,6 @@ const mainCases = getMainCases();
         <p>Консультация и план процедур составляются так же, как и для женщин: с оценкой противопоказаний и реалистичных ожиданий.</p>
       `,
       aPlain: 'Да, в клинике есть направление мужской косметологии. Мужчины обращаются за чисткой лица, лазерной эпиляцией, лечением выпадения волос и уходовыми процедурами. Подход учитывает особенности мужской кожи: более плотный роговой слой, склонность к раздражению после бритья, повышенную активность сальных желез. Консультация и план процедур составляются так же, как и для женщин: с оценкой противопоказаний и реалистичных ожиданий.',
-
     },
     {
       q: 'Как записаться и что нужно взять с собой?',
@@ -138,7 +150,6 @@ const mainCases = getMainCases();
         <p>Клиника находится по адресу: <strong>г. Курск, 2-й Запольный переулок, д. 30, офис 4/1</strong>. На первичный приём возьмите паспорт и, при наличии, результаты предыдущих обследований и анализов. Это поможет врачу оценить состояние здоровья и подобрать безопасный план процедур.</p>
       `,
       aPlain: 'Записаться можно по телефону +7 (4712) 749-800, через форму на сайте или в группе ВКонтакте. Администратор подтвердит запись и напомнит о визите за день до приёма. Клиника находится по адресу: г. Курск, 2-й Запольный переулок, д. 30, офис 4/1. На первичный приём возьмите паспорт и, при наличии, результаты предыдущих обследований и анализов. Это поможет врачу оценить состояние здоровья и подобрать безопасный план процедур.',
-
     },
     {
       q: 'Почему важно, чтобы процедуры выполнял врач?',
@@ -153,19 +164,19 @@ const mainCases = getMainCases();
 />
  
 <hr>
- 
-    <Reviews title="Отзывы наших пациентов" />
- 
 
-  <!-- <Gallery
-    title="Лицензии и сертификаты"
-    items={[
-      { image: '/images/gallery/license1.jpg', full: '/images/gallery/license1.jpg', alt: 'Лицензия 1' },
-      { image: '/images/gallery/license2.jpg', full: '/images/gallery/license2.jpg', alt: 'Лицензия 2' },
-      { image: '/images/gallery/license3.jpg', full: '/images/gallery/license3.jpg', alt: 'Лицензия 3' },
-    ]}
-  /> -->
+<!-- <Marquee items={myMarqueeItems} /> -->
+ <!-- <Marquee items={myMarqueeItems} direction={1} speed={100} /> -->
+ 
+    <!-- Передаем отзывы для главной и теги, которые хотим видеть -->
+    <ReviewsCarousel 
+      title="Отзывы наших пациентов" 
+      reviews={homeReviews}
+      platforms={homePlatforms}
+      tags={['атмосфера', 'результат', 'клиника', 'персонал', 'врач']}
+       totalRating="5.0"
+       totalCount="229 отзывов"
+    />
 
   <OnlineBooking />
-  <!-- <PriceCards /> -->
 </Layout>

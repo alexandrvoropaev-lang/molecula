@@ -21,8 +21,10 @@ $fromEmail = 'clinicamolekula@yandex.ru';
 
 // МАССИВ ПОЛУЧАТЕЛЕЙ
 $recipients = [
+    ['email' => 'daryasumina@yandex.ru', 'name' => 'Гл. врач'],
+    ['email' => 'klinikamolekula@yandex.ru', 'name' => 'Клиника'], 
     ['email' => 'tandem-web@yandex.ru', 'name' => 'QA/DevOps'],
-    ['email' => 'klinikamolekula@yandex.ru', 'name' => 'Клиника'], // <-- ДОБАВЬТЕ ВТОРОГО ПОЛУЧАТЕЛЯ ЗДЕСЬ
+    
 ];
 
 // ------------------------------------------------------------

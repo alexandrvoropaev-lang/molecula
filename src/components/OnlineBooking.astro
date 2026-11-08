@@ -536,6 +536,14 @@ const bgImg = getImage('/images/online-bg.jpg');
           if (document.documentElement.hasAttribute('data-navigating')) return;
 
           if (json.success) {
+
+                    
+            if (typeof ym === 'function') {
+              const deviceType = window.matchMedia('(max-width: 768px)').matches ? 'mobile' : 'desktop';
+              ym(62076658, 'reachGoal', 'form_online_sent', { device: deviceType });
+            }
+        
+
             // Используем ГЛОБАЛЬНУЮ модалку #modal-thanks из Layout.astro.
             // Она входит в систему [data-modal] и корректно скрывается
             // при переходах через Modal.astro.

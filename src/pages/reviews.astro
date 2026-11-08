@@ -1,12 +1,17 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import ReviewsGrid from '../components/ReviewsGrid.astro';
+import {platformsData, otzyvyReviews } from '../data/reviews';
+const otzyvyPlatforms = platformsData.filter(p => 
+  p.id === 'all' || p.id === 'yandex' || p.id === '2gis' || p.id === 'prodoctorov' || p.id === 'popravku'
+);
 ---
 
 <Layout
   title="Отзывы о косметологии «Молекула» | Клиника «Молекула» в Курске"
   description="Реальные отзывы наших пациентов. Узнайте, что говорят о клинике «Молекула» и наших специалистах."
 >
-  <section class="reviews-page">
+  <section class="reviews-page" transition:animate="fade">
     <div class="reviews-container">
       
       <!-- Хлебные крошки -->
@@ -24,71 +29,25 @@ import Layout from '../layouts/Layout.astro';
         </p>
       </div>
 
-      <!-- Виджет отзывов -->
-      <div class="reviews-widget-wrap">
-        <iframe 
-          title="Виджет с отзывами «Карусель» от MyReviews" 
-          style="width: 100%; height: 100%; max-width: 1170px; border: none; outline: none; padding: 0; margin: 0" 
-          id="myReviews__block-widget"
-        ></iframe>
-      </div>
+      <!-- Сетка отзывов (все отзывы, все платформы) -->
+      <ReviewsGrid 
+        title="" 
+        reviews={otzyvyReviews}
+      platforms={otzyvyPlatforms}
+       tags={['атмосфера', 'результат', 'клиника', 'персонал', 'врач']}
+       totalRating="5.0"
+       totalCount="229 отзывов"
+
+      />
 
     </div>
   </section>
 </Layout>
 
-<!-- Подключение внешнего скрипта виджета -->
-<script is:inline src="https://myreviews.dev/widget/dist/blockWidget.js" defer></script>
-
-<!-- Скрипт инициализации -->
-<script>
-  function initMyReviewsPageWidget() {
-    const iframe = document.getElementById('myReviews__block-widget');
-    if (!iframe) return;
-    if (iframe.dataset.myReviewsInit === 'true') return;
-
-    const createWidget = () => {
-      if (!window.myReviews || !window.myReviews.BlockWidget) return false;
-
-      iframe.dataset.myReviewsInit = 'true';
-
-      new window.myReviews.BlockWidget({
-        uuid: 'de37839f-9289-4fac-bd43-fff66b2dbb62',
-        name: 'g35824196',
-        additionalFrame: 'none',
-        lang: 'ru',
-        widgetId: '4',
-      }).init();
-
-      return true;
-    };
-
-    // Библиотека уже загрузилась — инициализируем сразу
-    if (createWidget()) return;
-
-    // Ждём библиотеку до 5 секунд (50 попыток × 100 мс)
-    let attempts = 0;
-    const interval = setInterval(() => {
-      if (createWidget()) {
-        clearInterval(interval);
-        return;
-      }
-      attempts++;
-      if (attempts >= 50) {
-        clearInterval(interval);
-        console.warn('myReviews: библиотека не загрузилась за 5 секунд');
-      }
-    }, 100);
-  }
-
-  document.addEventListener('astro:page-load', initMyReviewsPageWidget);
-</script>
-
 <style is:global>
   .reviews-page {
     padding: 60px 0 80px;
     background: #fff;
-    min-height: 70vh;
   }
   .reviews-container {
     max-width: 1200px;
@@ -124,7 +83,7 @@ import Layout from '../layouts/Layout.astro';
   /* ================= ЗАГОЛОВОК И ТЕКСТ ================= */
   .reviews-header {
     text-align: left;
-    margin-bottom: 40px;
+    margin-bottom: 20px; /* Убрали лишний отступ, у компонента свой padding */
   }
   .reviews-header h1 {
     font-size: 28px;
@@ -141,23 +100,16 @@ import Layout from '../layouts/Layout.astro';
     max-width: 900px;
   }
 
-  .reviews-widget-wrap {
-    display: flex;
-    justify-content: center;
-    margin-top: 20px;
-    border-radius: 20px;
-  }
-
   @media (min-width: 768px) {
     .reviews-header h1 {
       font-size: 32px;
     }
   }
 
-  /* ================= ПЛАНШЕТ И МОБИЛЬНЫЙ (Отступ от фиксированного хедера) ================= */
+  /* ================= ПЛАНШЕТ И МОБИЛЬНЫЙ ================= */
   @media (max-width: 1024px) {
     .reviews-page {
-      padding-top: 110px; /* 72px хедер + 38px отступ */
+      padding-top: 110px;
     }
   }
 

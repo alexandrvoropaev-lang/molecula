@@ -1,0 +1,291 @@
+---
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
+
+export interface MarqueeItem {
+  type: 'text' | 'image';
+  label?: string;
+  href?: string;
+  src?: string;
+  alt?: string;
+}
+
+interface Props {
+  items: MarqueeItem[];
+  speed?: number;
+  direction?: number;
+}
+
+const { items, speed = 70, direction = -1 } = Astro.props;
+---
+
+<div class="mq-wrapper" data-marquee-wrapper data-speed={speed}>
+  <div class="mq-track" data-marquee-track data-direction={direction}>
+    <div class="mq-row">
+      {items.map(item => {
+        // Оптимизируем картинку заранее, если она есть
+        const imgData = item.type === 'image' && item.src ? getImage(item.src) : null;
+
+        return item.type === 'text' ? (
+          <a href={item.href || '#'} class="mq-btn">{item.label}</a>
+        ) : (
+          <div class="mq-img">
+            {imgData ? (
+              <Image 
+                src={imgData} 
+                alt={item.alt || ''} 
+                widths={[200, 400]} 
+                sizes="(max-width: 991px) 160px, (max-width: 767px) 130px, 200px"
+                loading="lazy"
+              />
+            ) : item.src ? (
+              <img src={item.src} alt={item.alt || ''} loading="lazy" />
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .mq-wrapper {
+    grid-column-gap: 24px;
+    grid-row-gap: 24px;
+    flex-flow: column;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    height: 134px;
+    display: flex;
+    position: relative;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+  }
+
+  .mq-track {
+    display: flex;
+    flex-direction: row;
+    flex: none;
+    justify-content: flex-start;
+    align-items: center;
+    position: relative;
+    overflow: visible;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .mq-row {
+    box-sizing: border-box;
+    grid-column-gap: 24px;
+    grid-row-gap: 24px;
+    flex-flow: row;
+    flex: none;
+    justify-content: space-between;
+    align-items: center;
+    height: 60px;
+    padding-right: 24px;
+    display: flex;
+    position: relative;
+    overflow: visible;
+  }
+
+  .mq-btn {
+    background-color: #f3f0ea;
+    opacity: 0.9;
+    color: #3d3d3d;
+    text-align: center;
+    border: 1px solid #3d3d3d;
+    border-radius: 30px;
+    flex: none;
+    justify-content: center;
+    align-items: center;
+    height: 60px;
+    padding-left: 36px;
+    padding-right: 36px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 22px;
+    font-weight: 300;
+    text-decoration: none;
+    transition: opacity 0.2s, background-color 0.2s;
+    white-space: nowrap;
+    display: inline-flex;
+    line-height: normal;
+  }
+
+  .mq-btn:hover {
+    opacity: 1;
+    background-color: #e8e4d9;
+  }
+
+  /* Обновленные стили для картинок */
+  .mq-img {
+    border-radius: 30px;
+    flex: none;
+    width: 200px;
+    height: 60px;
+    overflow: hidden; /* Важно, чтобы картинка не вылезала за скругления */
+    position: relative;
+  }
+
+  .mq-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ==================== ПЛАНШЕТЫ (≤ 991px) ==================== */
+  @media screen and (max-width: 991px) {
+    .mq-wrapper { grid-column-gap: 16px; grid-row-gap: 16px; height: 110px; }
+    .mq-row { grid-column-gap: 16px; grid-row-gap: 16px; height: 48px; padding-right: 16px; }
+    .mq-btn { height: 48px; padding-left: 24px; padding-right: 24px; font-size: 18px; border-radius: 24px; }
+    .mq-img { width: 160px; height: 48px; border-radius: 24px; }
+  }
+
+  /* ==================== МОБИЛЬНЫЕ УСТРОЙСТВА (≤ 767px) ==================== */
+  @media screen and (max-width: 767px) {
+    .mq-wrapper { grid-column-gap: 12px; grid-row-gap: 12px; height: 90px; -webkit-mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent); mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent); }
+    .mq-row { grid-column-gap: 12px; grid-row-gap: 12px; height: 40px; padding-right: 12px; }
+    .mq-btn { height: 40px; padding-left: 20px; padding-right: 20px; font-size: 16px; border-radius: 20px; }
+    .mq-img { width: 130px; height: 40px; border-radius: 20px; }
+  }
+
+  /* ==================== МАЛЕНЬКИЕ МОБИЛЬНЫЕ (≤ 480px) ==================== */
+  @media screen and (max-width: 480px) {
+    .mq-wrapper { height: 80px; }
+    .mq-row { height: 36px; }
+    .mq-btn { height: 36px; padding-left: 16px; padding-right: 16px; font-size: 14px; }
+    .mq-img { width: 110px; height: 36px; }
+  }
+</style>
+
+<script>
+  // Глобальный контроллер для управления анимацией и предотвращения утечек памяти в SPA
+  if (!(window as any).MarqueeController) {
+    (window as any).MarqueeController = {
+      tracks: [] as any[],
+      rafId: null as number | null,
+      lastTimestamp: 0,
+      initializedResize: false,
+
+      init() {
+        this.tracks = [];
+        this.lastTimestamp = 0;
+
+        if (!this.initializedResize) {
+          window.addEventListener('resize', () => this.updateWidths());
+          this.initializedResize = true;
+        }
+
+        document.querySelectorAll('[data-marquee-track]').forEach((trackEl) => {
+          if (trackEl.getAttribute('data-init') === 'true') return;
+          trackEl.setAttribute('data-init', 'true');
+
+          const direction = parseFloat(trackEl.getAttribute('data-direction') || '-1');
+          const wrapper = trackEl.closest('[data-marquee-wrapper]');
+          const speed = parseFloat(wrapper?.getAttribute('data-speed') || '70');
+
+          const originalRow = trackEl.querySelector('.mq-row');
+          if (!originalRow) return;
+
+          // Клонируем ряд 20 раз для создания бесконечной ленты
+          const cloneCount = 20;
+          for (let i = 0; i < cloneCount; i++) {
+            trackEl.appendChild(originalRow.cloneNode(true));
+          }
+
+          const rowWidth = (originalRow as HTMLElement).offsetWidth;
+          if (rowWidth === 0) return;
+
+          const track = {
+            element: trackEl as HTMLElement,
+            direction,
+            speed,
+            currentX: 0,
+            rowWidth,
+            hoverCount: 0,
+            paused: false
+          };
+
+          // Пауза при наведении на элементы
+          trackEl.querySelectorAll('.mq-btn, .mq-img').forEach((card) => {
+            card.addEventListener('mouseenter', () => {
+              track.hoverCount++;
+              if (track.hoverCount === 1) track.paused = true;
+            });
+            card.addEventListener('mouseleave', () => {
+              track.hoverCount--;
+              if (track.hoverCount < 0) track.hoverCount = 0;
+              if (track.hoverCount === 0) track.paused = false;
+            });
+          });
+
+          this.tracks.push(track);
+        });
+
+        this.start();
+      },
+
+      updateWidths() {
+        this.tracks.forEach((track) => {
+          const first = track.element.querySelector('.mq-row');
+          if (first) track.rowWidth = (first as HTMLElement).offsetWidth;
+        });
+      },
+
+      start() {
+        if (this.rafId) cancelAnimationFrame(this.rafId);
+        this.lastTimestamp = 0;
+
+        const animate = (now: number) => {
+          if (this.tracks.length === 0) return;
+
+          if (!this.lastTimestamp) {
+            this.lastTimestamp = now;
+            this.rafId = requestAnimationFrame(animate);
+            return;
+          }
+
+          const deltaSec = Math.min((now - this.lastTimestamp) / 1000, 0.1);
+          this.lastTimestamp = now;
+
+          this.tracks.forEach((track) => {
+            // Проверяем, что элемент всё еще в DOM (актуально для SPA)
+            if (track.paused || !track.element.isConnected) return;
+
+            track.currentX += track.speed * deltaSec * track.direction;
+
+            // Логика бесконечного сброса
+            if (track.direction === -1) {
+              if (track.currentX <= -track.rowWidth) track.currentX += track.rowWidth;
+            } else {
+              if (track.currentX >= track.rowWidth) track.currentX -= track.rowWidth;
+            }
+
+            track.element.style.transform = `translateX(${track.currentX}px)`;
+          });
+
+          this.rafId = requestAnimationFrame(animate);
+        };
+
+        this.rafId = requestAnimationFrame(animate);
+      },
+
+      destroy() {
+        if (this.rafId) cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+        this.tracks = [];
+      }
+    };
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    (window as any).MarqueeController.init();
+  });
+
+  document.addEventListener('astro:before-swap', () => {
+    (window as any).MarqueeController.destroy();
+  });
+</script>
