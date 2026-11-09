@@ -1,10 +1,11 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import PageHero from '../../components/PageHero.astro';
 import { Image } from 'astro:assets';
 import { getImage } from '../../utils/getImage';
+import ReviewsCarousel from '../../components/ReviewsCarousel.astro';
 
 import { allDoctors } from '../../data/doctors';
+import { reviewsData, platformsData } from '../../data/reviews';
 
 // Генерируем страницы для всех врачей из базы
 export function getStaticPaths() {
@@ -19,26 +20,42 @@ const { doctor } = Astro.props;
 // Получаем оптимизированное фото врача
 const docImage = doctor.photoSlider || doctor.photo;
 const docImg = getImage(docImage);
+
+// Фильтруем отзывы для этого конкретного врача
+const doctorReviews = reviewsData.filter(r => r.target.includes(doctor.id));
+
+// Автоматический сбор платформ (только те, у которых есть отзывы)
+const uniquePlatformIds = [...new Set(doctorReviews.map(r => r.platform))];
+const doctorPlatforms = platformsData.filter(p => 
+  p.id === 'all' || uniquePlatformIds.includes(p.id)
+);
+
+const doctorTags = ['профессионализм', 'результат', 'подход', 'внимательность'];
 ---
 
 <Layout
   title={`${doctor.firstName} ${doctor.lastName} | Косметология «Молекула»`}
   description={`${doctor.firstName} ${doctor.lastName}. ${doctor.role}`}
 >
-  <PageHero
-    title={`${doctor.firstName} ${doctor.lastName}`}
-    image="/images/page-hero/fon-47.jpg"
-  />
-
   <section class="doctor">
     <div class="doctor__container">
       
-      <!-- ================= ВЕРХНИЙ БЛОК ================= -->
+      <!-- Хлебные крошки -->
+      <nav class="breadcrumbs">
+        <a href="/">Главная</a>
+        <span class="breadcrumbs__sep">/</span>
+        <a href="/doctors/">Специалисты</a>
+        <span class="breadcrumbs__sep">/</span>
+        <span class="breadcrumbs__current">{doctor.firstName} {doctor.lastName.charAt(0)}.</span>
+      </nav>
+
+      <!-- ================= ВЕРХНИЙ БЛОК (СЕТКА) ================= -->
       <div class="doctor__top">
         <div class="doctor__info">
+          <h1 class="doctor-hero__title">{doctor.firstName} {doctor.lastName}</h1>
+          
           {doctor.experience && (
             <div class="doctor__exp">
-             
               Опыт работы: <span>{doctor.experience}</span>
             </div>
           )}
@@ -50,13 +67,13 @@ const docImg = getImage(docImage);
           )}
         </div>
 
-             <div class="doctor__photo">
+        <div class="doctor__photo">
           {docImg ? (
             <Image 
               src={docImg} 
               alt={`${doctor.firstName} ${doctor.lastName}`} 
               widths={[400, 800]} 
-              sizes="(max-width: 768px) 100vw, 400px" 
+              sizes="(max-width: 768px) 100vw, 450px" 
             />
           ) : (
             <img src={docImage} alt={`${doctor.firstName} ${doctor.lastName}`} />
@@ -111,15 +128,29 @@ const docImg = getImage(docImage);
 
       </div>
 
-
     </div>
   </section>
+
+  <!-- ================= БЛОК ОТЗЫВОВ ================= -->
+  {doctorReviews.length > 0 && (
+    <div class="doctor-reviews-wrap">
+      <ReviewsCarousel 
+        title={`Отзывы`} 
+        reviews={doctorReviews}
+        platforms={doctorPlatforms}
+        tags={doctorTags}
+         totalRating="5.0"
+       totalCount="78 отзывов"
+      />
+    </div>
+  )}
+
 </Layout>
 
 <style is:global>
   /* ================= СЕКЦИЯ ================= */
   .doctor {
-    padding: 40px 0 80px;
+    padding: 40px 0 30px; /* УМЕНЬШИЛИ НИЖНИЙ ОТСТУП (было 80px, стало 30px) */
     background: #fff;
   }
   .doctor__container {
@@ -128,16 +159,47 @@ const docImg = getImage(docImage);
     padding: 0 40px;
   }
 
+  /* ================= ХЛЕБНЫЕ КРОШКИ ================= */
+  .breadcrumbs {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    color: #8a94a0;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .breadcrumbs a {
+    color: #8a94a0;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .breadcrumbs a:hover { color: #a0b9e4; }
+  .breadcrumbs__sep { color: #cbd5e1; }
+  .breadcrumbs__current { color: #2c3e50; }
+
   /* ================= ВЕРХНИЙ БЛОК ================= */
   .doctor__top {
     display: grid;
-    grid-template-columns: 1fr 400px;
+    grid-template-columns: 1fr 450px; 
     gap: 60px;
-    margin-bottom: 60px;
+    margin-bottom: 40px; 
+    align-items: start;
   }
+  
   .doctor__info {
-    padding-top: 20px;
+    padding-top: 0; 
   }
+
+  .doctor-hero__title {
+    font-family: 'Philosopher', serif;
+    font-size: 42px;
+    color: #2c3e50;
+    font-weight: 400;
+    margin: 0 0 24px 0;
+    line-height: 1.2;
+  }
+
   .doctor__exp {
     display: inline-flex;
     align-items: center;
@@ -145,9 +207,8 @@ const docImg = getImage(docImage);
     font-family: 'Montserrat', sans-serif;
     font-size: 26px;
     color: #2c3e50;
-    margin-bottom: 32px;
+    margin-bottom: 24px; 
   }
-  .doctor__exp svg { color: #a0b9e4; }
   .doctor__exp span { font-weight: 700; color: #a0b9e4; }
   
   .doctor__role {
@@ -156,7 +217,7 @@ const docImg = getImage(docImage);
     font-weight: 600;
     line-height: 1.5;
     color: #2c3e50;
-    margin-bottom: 32px;
+    margin-bottom: 24px; 
   }
   .doctor__desc {
     font-family: 'Montserrat', sans-serif;
@@ -165,21 +226,21 @@ const docImg = getImage(docImage);
     color: #5a6b7a;
     margin: 0;
   }
+  
   .doctor__photo {
     border-radius: 20px;
     overflow: hidden;
     background: #f5f0eb;
-    /* aspect-ratio: 3 / 4; УБРАНО, чтобы фото не обрезалось */
   }
   .doctor__photo img {
     width: 100%;
-    height: auto; /* Высота подстраивается под фото */
+    height: auto;
     display: block;
   }
 
   /* ================= АККОРДЕОНЫ ================= */
   .doc-acc {
-    margin-bottom: 60px;
+    margin-bottom: 0; /* УБРАЛИ ОТСТУП СНИЗУ (было 60px) */
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -213,7 +274,6 @@ const docImg = getImage(docImage);
   .doc-acc__item.is-open .doc-acc__icon {
     transform: rotate(180deg);
   }
-  
   .doc-acc__body {
     display: grid;
     grid-template-rows: 0fr;
@@ -225,94 +285,78 @@ const docImg = getImage(docImage);
   .doc-acc__content {
     overflow: hidden;
     padding: 0 30px;
-    
-    /* СТИЛИ КАК У .doctor__desc */
     font-family: 'Montserrat', sans-serif;
     font-size: 17px;
     line-height: 1.6;
     color: #5a6b7a;
   }
-  /* Отступы внутри аккордеона */
-  .doc-acc__content > *:first-child {
-    margin-top: 20px;
-  }
-  .doc-acc__content > *:last-child {
-    margin-bottom: 30px;
-  }
-  
+  .doc-acc__content > *:first-child { margin-top: 20px; }
+  .doc-acc__content > *:last-child { margin-bottom: 30px; }
   .doc-acc__content p { margin: 0 0 10px; }
-  .doc-acc__content ul {
-    padding-left: 20px;
-    margin: 0 0 20px;
-  }
-  .doc-acc__content li {
-    margin-bottom: 6px;
-  }
-  .doc-acc__content li::marker {
-    color: #5a6b7a;
-  }
-  .doc-acc__content strong {
-    font-weight: 600;
-    color: #2c3e50; /* Выделения делаем чуть темнее */
+  .doc-acc__content ul { padding-left: 20px; margin: 0 0 20px; }
+  .doc-acc__content li { margin-bottom: 6px; }
+  .doc-acc__content li::marker { color: #5a6b7a; }
+  .doc-acc__content strong { font-weight: 600; color: #2c3e50; }
+
+  /* ================= ОТЗЫВЫ (КАРУСЕЛЬ) ================= */
+  /* Перебиваем стандартный огромный отступ у карусели */
+  .doctor-reviews-wrap :global(.rev-section) {
+    padding-top: 30px !important; /* Уменьшили верхний отступ с 70px до 30px */
+    padding-bottom: 80px !important;
   }
 
-  /* ================= МОБИЛЬНЫЙ ================= */
+  /* ================= АДАПТИВ ================= */
   @media (max-width: 1024px) {
     .doctor__top {
-      grid-template-columns: 1fr 300px;
+      grid-template-columns: 1fr 350px;
       gap: 40px;
     }
   }
 
   @media (max-width: 768px) {
     .doctor {
-      padding: 20px 0 50px;
+      padding-top: 100px; 
+      padding-bottom: 20px; /* Уменьшили нижний отступ на мобилке */
     }
     .doctor__container {
       padding: 0 24px;
     }
+    
+    .doctor-hero__title {
+      font-size: 28px; 
+    }
+
     .doctor__top {
       grid-template-columns: 1fr;
-      gap: 30px;
-      margin-bottom: 40px;
+      gap: 24px; 
+      margin-bottom: 30px;
     }
-    .doctor__info { padding-top: 0; }
+    
     .doctor__exp {
       font-size: 20px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     .doctor__role {
       font-size: 18px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     .doctor__desc { font-size: 14px; }
-    .doctor__photo {
-      /* aspect-ratio: 1 / 1; УБРАНО, чтобы на мобильных фото тоже не резалось */
-      border-radius: 16px;
-    }
+    .doctor__photo { border-radius: 16px; }
 
-    .doc-acc { margin-bottom: 40px; gap: 10px; }
+    .doc-acc { gap: 10px; }
     .doc-acc__head { padding: 16px 20px; font-size: 15px; }
-    
-    /* Адаптив для контента аккордеона */
     .doc-acc__content {
-      font-size: 14px; /* Как у мобильного .doctor__desc */
+      font-size: 14px;
       padding: 0 20px;
     }
-    .doc-acc__content > *:first-child {
-      margin-top: 16px;
+    .doc-acc__content > *:first-child { margin-top: 16px; }
+    .doc-acc__content > *:last-child { margin-bottom: 20px; }
+
+    /* Уменьшаем отступ у карусели и на мобильных */
+    .doctor-reviews-wrap :global(.rev-section) {
+      padding-top: 20px !important;
+      padding-bottom: 40px !important;
     }
-    .doc-acc__content > *:last-child {
-      margin-bottom: 20px;
-    }
-    
-    .doctor__bottom {
-      grid-template-columns: 1fr;
-      gap: 40px;
-      padding-top: 40px;
-    }
-    .doctor__form-title { font-size: 20px; }
-    .map__iframe { height: 250px; }
   }
 </style>
 
@@ -325,6 +369,5 @@ const docImg = getImage(docImage);
       });
     });
   }
-
   document.addEventListener('astro:page-load', initAccordionsSimple);
 </script>

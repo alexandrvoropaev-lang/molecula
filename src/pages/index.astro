@@ -24,8 +24,9 @@ const mainCases = getMainCases();
 
 // Импортируем подготовленные отзывы для главной страницы
 import { homeReviews, platformsData } from '../data/reviews';
+const uniqueHomePlatformIds = [...new Set(homeReviews.map(r => r.platform))];
 const homePlatforms = platformsData.filter(p => 
-  p.id === 'all' || p.id === 'yandex' || p.id === '2gis' || p.id === 'prodoctorov' || p.id === 'popravku'
+  p.id === 'all' || uniqueHomePlatformIds.includes(p.id)
 );
 
 import Marquee from '../components/Marquee.astro';

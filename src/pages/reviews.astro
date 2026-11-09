@@ -2,8 +2,9 @@
 import Layout from '../layouts/Layout.astro';
 import ReviewsGrid from '../components/ReviewsGrid.astro';
 import {platformsData, otzyvyReviews } from '../data/reviews';
-const otzyvyPlatforms = platformsData.filter(p => 
-  p.id === 'all' || p.id === 'yandex' || p.id === '2gis' || p.id === 'prodoctorov' || p.id === 'popravku'
+const uniqueAllPlatformIds = [...new Set(otzyvyReviews.map(r => r.platform))];
+const allPlatforms = platformsData.filter(p => 
+  p.id === 'all' || uniqueAllPlatformIds.includes(p.id)
 );
 ---
 
@@ -33,7 +34,7 @@ const otzyvyPlatforms = platformsData.filter(p =>
       <ReviewsGrid 
         title="" 
         reviews={otzyvyReviews}
-      platforms={otzyvyPlatforms}
+      platforms={allPlatforms}
        tags={['атмосфера', 'результат', 'клиника', 'персонал', 'врач']}
        totalRating="5.0"
        totalCount="229 отзывов"

@@ -28,8 +28,8 @@ export const platformsData: PlatformTab[] = [
 { id: 'yandex-biz', label: 'Яндекс.Бизнес', rating: '5.0', platformLogo: '/icons/ya_biz.svg', avatarColor: 'peach', url: 'https://yandex.ru/profile/236528393725' },
 { id: 'popravku', label: 'НаПоправку', rating: '5.0', platformLogo: '/icons/popravku.svg', avatarColor: 'peach', url: 'https://napopravku.ru/kursk/clinics/molekula-v-pereulke-zapolnom-2-m/#responses' },
 { id: '2gis', label: '2Gis', rating: '5.0', platformLogo: '/icons/2gis.svg', avatarColor: 'blue', url: 'https://2gis.ru/kursk/firm/70000001038494280/tab/reviews?add-review=true' },
-{ id: 'zoon', label: 'Zoon', rating: '4.8', platformLogo: '/icons/zoon.svg', avatarColor: 'blue', url: 'https://zoon.ru/kursk/medical/klinika_vrachebnoj_kosmetologii_molekula/?add-review=true' },
-{ id: 'prodoctorov', label: 'ПроДокторов', rating: '4.9', platformLogo: '/icons/prodoctorov.png', avatarColor: 'blue', url: 'https://zoon.ru/kursk/medical/klinika_vrachebnoj_kosmetologii_molekula/?add-review=true' },
+{ id: 'zoon', label: 'Zoon', rating: '5.0', platformLogo: '/icons/zoon.svg', avatarColor: 'blue', url: 'https://zoon.ru/kursk/medical/klinika_vrachebnoj_kosmetologii_molekula/?add-review=true' },
+{ id: 'prodoctorov', label: 'ПроДокторов', rating: '5.0', platformLogo: '/icons/prodoctorov.png', avatarColor: 'blue', url: 'https://prodoctorov.ru/kursk/lpu/68180-molekula/otzivi/#tab-content' },
 { id: 'flamp', label: 'Flamp', rating: '5.0', platformLogo: '/icons/flamp.svg', avatarColor: 'blue', url: 'https://kursk.flamp.ru/firm/molekula_ooo_klinika_vrachebnojj_kosmetologii-70000001038494280#reviews?add-review=true' },
 { id: 'yell', label: 'Yell', rating: '5.0', platformLogo: '/icons/yell.svg', avatarColor: 'blue', url: 'https://www.yell.ru/kursk/com/klinika-vrachebnoj-kosmetologii-molekula_13660453/reviews' },
 { id: 'doctu', label: 'ДОКТУ', rating: '5.0', platformLogo: '/icons/doctu.svg', avatarColor: 'blue', url: 'https://doctu.ru/kursk/clinic/kosmetologija-molekula/reviews' },
@@ -59,13 +59,13 @@ export const reviewsData: ReviewItem[] = [
     initial: 'Л',
     platform: 'yandex',
     dateIso: '2026-06-27',
-    text: `Добрый день! После Медосиста подбирала себе косметолога очень тщательно. Чтобы непременно доктор был, а не девочка с курсами… Нашла своего специалиста именно в Молекуле❤️ Спасибо за профессионализм и внимательный подход к каждому!`,
+    text: `Добрый день! После Медассиста подбирала себе косметолога очень тщательно. Чтобы непременно доктор был, а не девочка с курсами… Нашла своего специалиста именно в Молекуле❤️ Спасибо за профессионализм и внимательный подход к каждому!`,
     rating: 5,
     tags: ['результат', 'персонал']
   },
   {
     id: 3,
-    target: ['home','otzyvy',],
+    target: ['sumina'],
     name: 'Ольга М.',
     initial: 'О',
     platform: 'yandex',
@@ -76,7 +76,7 @@ export const reviewsData: ReviewItem[] = [
   },
   {
     id: 6,
-   target: ['home','otzyvy',],
+   target: ['sumina'],
     name: 'Татьяна Х.',
     initial: 'Т',
     platform: 'yandex',
@@ -138,7 +138,7 @@ export const reviewsData: ReviewItem[] = [
     tags: ['персонал', 'врач','клиника']
   },
 
-    // ПРОДОКТОРОВ
+
   {
     id: 11,
     target: ['home','otzyvy',],
@@ -146,13 +146,13 @@ export const reviewsData: ReviewItem[] = [
     initial: 'П',
     platform: 'prodoctorov',
     dateIso: '2024-05-23',
-    text: `Дважды прошла процедуру лазерное удаление сосудов у доктора Суминой Дарьи Сергеевны в клинике "Молекула". Очень хороший результат, профессиональная консультация, индивидуальный подход к пациенту, новейшее оборудование, широкий спектр услуг, демократичные цены. Помещение светлое, уютное, вежливый и доброжелательный персонал. Хочу сказать большое спасибо Дарье Сергеевне за ее золотые руки! `,
+    text: `Дважды прошла процедуру лазерное удаление сосудов в клинике "Молекула". Очень хороший результат, профессиональная консультация, индивидуальный подход к пациенту, новейшее оборудование, широкий спектр услуг, демократичные цены. Помещение светлое, уютное, вежливый и доброжелательный персонал. Хочу сказать большое спасибо Дарье Сергеевне за ее золотые руки! `,
     rating: 5,
-    tags: ['клиника', 'врач']
+    tags: ['клиника', 'результат']
   },
   {
     id: 12,
-    target: ['home','otzyvy',],
+    target: ['home','otzyvy','sumina'],
     name: 'Пациент +7 960 69XXXXX',
     initial: 'П',
     platform: 'prodoctorov',
@@ -162,7 +162,51 @@ export const reviewsData: ReviewItem[] = [
     tags: ['клиника', 'врач']
   },
 
+  {
+    id: 13,
+    target: ['home','otzyvy','sumina'],
+    name: 'Анастасия',
+    initial: 'А',
+    platform: 'zoon',
+    dateIso: '2025-03-15',
+    text: `Огромное спасибо клинике Молекула за профессиональный подход и отличный сервис! Атмосфера уютная, персонал внимательный и доброжелательный. Особенно хочется отметить косметолога Дарьи Сергеевны — настоящий мастер своего дела! Все процедуры прошли комфортно, а результат превзошел ожидания: кожа сияет, выглядит здоровой и ухоженной. Рекомендую эту клинику всем, кто ценит качество и заботу о клиентах!`,
+    rating: 5,
+    tags: ['клиника', 'врач', 'результат']
+  },
 
+    {
+    id: 14,
+    target: ['home','otzyvy','sumina'],
+    name: 'Пациент +7 920 73XXXXX',
+    initial: 'П',
+    platform: 'prodoctorov',
+    dateIso: '2024-05-16',
+    text: `Я обратилась к доктору в 2022 году с проблемой выпадения волос​. Состояние моральное было ужасное. Доктор успокоила, провела полный курс обследования. После первых шагов лечения отмечалось улучшение результата. Далее разработала схему амбулаторного лечения и ухода за волосами. Доктор подобрала отличные препараты, что немаловажно, относительно бюджетные. Волосы вернулись к былой густоте, стали ухоженные и живые. Раз в 6 месяцев прихожу к доктору на профосмотр и коррекцию уходовых процедур.`,
+    rating: 5,
+    tags: ['клиника', 'врач']
+  },
+      {
+    id: 15,
+    target: ['home','otzyvy','sumina'],
+    name: 'Пациент +7 906 57XXXXX',
+    initial: 'П',
+    platform: 'prodoctorov',
+    dateIso: '2023-04-08',
+    text: `Я посещаю этого доктора не первый год. Она всегда внимательно разбирает все проблемы, назначает необходимые обследования и процедуры, не навязывает лишних услуг. Все манипуляции проходят максимально безболезненно и комфортно. Доктор очень грамотная, всем своим знакомым советую только ее`,
+    rating: 5,
+    tags: ['клиника', 'врач', 'персонал']
+  },
+        {
+    id: 16,
+    target: ['home','otzyvy'],
+    name: 'Наталья',
+    initial: 'Н',
+    platform: 'myreviews',
+    dateIso: '2026-10-30',
+    text: `Всегда профессиональный подход и очень доброжелательное отношение!!! Везде идеальная стерильность и очень интересный дизайн)))) В итоге получаешь не только красоту, но и удовольствие от посещения замечательного специалиста!!!! `,
+    rating: 5,
+    tags: ['клиника', 'врач', 'атмосфера']
+  },
 ];
 
 // Функция сортировки: от новых к старым (по полю dateIso)
@@ -171,4 +215,5 @@ const sortByDate = (a: ReviewItem, b: ReviewItem) => new Date(b.dateIso).getTime
 // Экспортируем сразу отсортированные массивы ПО ДАТЕ
 export const homeReviews = reviewsData.filter(r => r.target.includes('home')).sort(sortByDate);
 export const otzyvyReviews = reviewsData.filter(r => r.target.includes('otzyvy')).sort(sortByDate);
+export const suminaReviews = reviewsData.filter(r => r.target.includes('sumina')).sort(sortByDate);
 export const allReviewsSorted = [...reviewsData].sort(sortByDate);

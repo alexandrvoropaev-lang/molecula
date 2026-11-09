@@ -22,7 +22,8 @@ const featuredImg = featured ? getImage(featured.photoGrid || featured.photo) : 
     <!-- ================= ГЛАВНЫЙ ВРАЧ ================= -->
     {featured && (
       <div class="spec-grid__featured">
-        <div class="spec-grid__featured-image">
+        <!-- Картинка теперь ссылка -->
+        <a href={featured.href} class="spec-grid__featured-image">
           {featuredImg ? (
             <Image 
               src={featuredImg} 
@@ -33,7 +34,7 @@ const featuredImg = featured ? getImage(featured.photoGrid || featured.photo) : 
           ) : (
             <img src={featured.photoGrid || featured.photo} alt={`${featured.firstName} ${featured.lastName}`} />
           )}
-        </div>
+        </a>
         <div class="spec-grid__featured-content">
           <div class="spec-grid__role">{featured.role}</div>
           <h2 class="spec-grid__name">{featured.firstName} {featured.lastName}</h2>
@@ -59,7 +60,8 @@ const featuredImg = featured ? getImage(featured.photoGrid || featured.photo) : 
 
         return (
           <div class="spec-card">
-            <div class="spec-card__image">
+            <!-- Картинка теперь ссылка -->
+            <a href={doc.href} class="spec-card__image">
               {docImg ? (
                 <Image 
                   src={docImg} 
@@ -71,7 +73,7 @@ const featuredImg = featured ? getImage(featured.photoGrid || featured.photo) : 
               ) : (
                 <img src={doc.photoGrid || doc.photo} alt={`${doc.firstName} ${doc.lastName}`} loading="lazy" />
               )}
-            </div>
+            </a>
             <div class="spec-card__body">
               <div class="spec-card__role">{doc.role}</div>
               <h3 class="spec-card__name">{doc.firstName}<br/>{doc.lastName}</h3>
@@ -111,7 +113,10 @@ const featuredImg = featured ? getImage(featured.photoGrid || featured.photo) : 
     margin-bottom: 50px;
     align-items: stretch;
   }
+  
+  /* Добавили display: block для ссылки */
   .spec-grid__featured-image {
+    display: block;
     width: 400px;
     flex-shrink: 0;
     border-radius: 16px;
@@ -123,7 +128,13 @@ const featuredImg = featured ? getImage(featured.photoGrid || featured.photo) : 
     object-fit: cover;
     object-position: top center;
     display: block;
+    transition: transform .5s ease;
   }
+  /* Эффект зума при наведении на картинку */
+  .spec-grid__featured-image:hover img {
+    transform: scale(1.03);
+  }
+
   .spec-grid__featured-content {
     padding: 20px 20px 20px 0;
     display: flex;
@@ -131,7 +142,7 @@ const featuredImg = featured ? getImage(featured.photoGrid || featured.photo) : 
     justify-content: center;
   }
   .spec-grid__role {
-    color: #d88d8d; /* Цвет как на скрине, можно поменять на #a0b9e4 */
+    color: #d88d8d;
     font-family: 'Montserrat', sans-serif;
     font-size: 13px;
     font-weight: 600;
@@ -197,7 +208,10 @@ const featuredImg = featured ? getImage(featured.photoGrid || featured.photo) : 
     transform: translateY(-5px);
     box-shadow: 0 15px 30px rgba(44, 62, 80, 0.1);
   }
+  
+  /* Добавили display: block для ссылки */
   .spec-card__image {
+    display: block;
     aspect-ratio: 3 / 4;
     overflow: hidden;
     background: #f5f0eb;
@@ -212,6 +226,7 @@ const featuredImg = featured ? getImage(featured.photoGrid || featured.photo) : 
   .spec-card:hover .spec-card__image img {
     transform: scale(1.03);
   }
+
   .spec-card__body {
     padding: 24px;
     display: flex;
