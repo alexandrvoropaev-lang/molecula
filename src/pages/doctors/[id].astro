@@ -23,14 +23,26 @@ const docImg = getImage(docImage);
 
 // Фильтруем отзывы для этого конкретного врача
 const doctorReviews = reviewsData.filter(r => r.target.includes(doctor.id));
+const reviewCount = doctorReviews.length;
+
+// Считаем средний рейтинг (округляем до 1 знака после запятой)
+const averageRating = reviewCount > 0
+  ? (doctorReviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount).toFixed(1)
+  : '0.0';
+
+// Умное склонение слова "отзыв" (1 отзыв, 2 отзыва, 5 отзывов)
+let countText = `${reviewCount} отзывов`;
+if (reviewCount % 10 === 1 && reviewCount % 100 !== 11) {
+  countText = `${reviewCount} отзыв`;
+} else if ([2, 3, 4].includes(reviewCount % 10) && ![12, 13, 14].includes(reviewCount % 100)) {
+  countText = `${reviewCount} отзыва`;
+}
 
 // Автоматический сбор платформ (только те, у которых есть отзывы)
 const uniquePlatformIds = [...new Set(doctorReviews.map(r => r.platform))];
 const doctorPlatforms = platformsData.filter(p => 
   p.id === 'all' || uniquePlatformIds.includes(p.id)
 );
-
-const doctorTags = ['профессионализм', 'результат', 'подход', 'внимательность'];
 ---
 
 <Layout
@@ -138,9 +150,8 @@ const doctorTags = ['профессионализм', 'результат', 'п�
         title={`Отзывы`} 
         reviews={doctorReviews}
         platforms={doctorPlatforms}
-        tags={doctorTags}
-         totalRating="5.0"
-       totalCount="78 отзывов"
+        totalRating={averageRating}
+        totalCount={countText}
       />
     </div>
   )}
@@ -150,7 +161,7 @@ const doctorTags = ['профессионализм', 'результат', 'п�
 <style is:global>
   /* ================= СЕКЦИЯ ================= */
   .doctor {
-    padding: 40px 0 30px; /* УМЕНЬШИЛИ НИЖНИЙ ОТСТУП (было 80px, стало 30px) */
+    padding: 40px 0 30px;
     background: #fff;
   }
   .doctor__container {
@@ -240,7 +251,7 @@ const doctorTags = ['профессионализм', 'результат', 'п�
 
   /* ================= АККОРДЕОНЫ ================= */
   .doc-acc {
-    margin-bottom: 0; /* УБРАЛИ ОТСТУП СНИЗУ (было 60px) */
+    margin-bottom: 0;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -299,9 +310,8 @@ const doctorTags = ['профессионализм', 'результат', 'п�
   .doc-acc__content strong { font-weight: 600; color: #2c3e50; }
 
   /* ================= ОТЗЫВЫ (КАРУСЕЛЬ) ================= */
-  /* Перебиваем стандартный огромный отступ у карусели */
   .doctor-reviews-wrap :global(.rev-section) {
-    padding-top: 30px !important; /* Уменьшили верхний отступ с 70px до 30px */
+    padding-top: 30px !important;
     padding-bottom: 80px !important;
   }
 
@@ -316,7 +326,7 @@ const doctorTags = ['профессионализм', 'результат', 'п�
   @media (max-width: 768px) {
     .doctor {
       padding-top: 100px; 
-      padding-bottom: 20px; /* Уменьшили нижний отступ на мобилке */
+      padding-bottom: 20px;
     }
     .doctor__container {
       padding: 0 24px;
@@ -352,7 +362,6 @@ const doctorTags = ['профессионализм', 'результат', 'п�
     .doc-acc__content > *:first-child { margin-top: 16px; }
     .doc-acc__content > *:last-child { margin-bottom: 20px; }
 
-    /* Уменьшаем отступ у карусели и на мобильных */
     .doctor-reviews-wrap :global(.rev-section) {
       padding-top: 20px !important;
       padding-bottom: 40px !important;

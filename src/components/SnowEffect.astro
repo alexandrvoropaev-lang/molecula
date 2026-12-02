@@ -1,0 +1,39 @@
+<div
+  data-snow
+  style="position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden;"
+></div>
+
+<script>
+  import { createSeasonalFX } from 'seasonalfx';
+
+  let fx = null;
+
+  function startSnow() {
+    const layer = document.querySelector<HTMLElement>('[data-snow]');
+    if (!layer) return;
+
+    fx?.destroy();
+    const isMobile = window.matchMedia('(max-width: 992px)').matches;
+
+    fx = createSeasonalFX({
+      target: layer,
+      autoSeason: false,
+      season: 'winter',
+      intensity: isMobile ? 'minimal' : 'subtle',
+      disableOnMobile: false,
+      respectReducedMotion: false,
+      particleCustomization: {
+        customColor: '#fff',
+        customImage: '/icons/snowflake.svg',
+        sizeMultiplier: 4.5,
+      },
+    });
+    fx.start();
+  }
+
+  document.addEventListener('astro:page-load', startSnow);
+  document.addEventListener('astro:before-swap', () => {
+    fx?.destroy();
+    fx = null;
+  });
+</script>

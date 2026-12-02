@@ -1,0 +1,421 @@
+---
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
+
+// Можешь добавить mobileTitle и mobileText для разных текстов на телефонах.
+// Если их не добавить, на мобильных будет показываться title и text.
+const slides = [
+  {
+    title: 'Скидка 50% на эпиляцию александритовым лазером!',
+    mobileTitle: 'Скидка 50% на лазерную эпиляцию!',
+    text: 'Оцените эффективность лазера с половинной стоимостью!',
+    mobileText: 'Оцените эффективность александритового лазера с половинной стоимостью!',
+    linkText: 'Подробнее',
+    href: '/actions/quanta/',
+    desktopImg: '/images/hero/hero-desktop-1.jpg',
+    mobileImg: '/images/hero/hero-mobile-1.jpg',
+  },
+  {
+    title: 'Микроигольчатый RF-лифтинг',
+    mobileTitle: 'Микроигольчатый RF-лифтинг',
+    text: 'Выраженный эффект лифтинга, устранение постакне, растяжек, рубцов!',
+    mobileText: 'Выраженный эффект лифтинга, устранение постакне, рубцов!',
+    linkText: 'Узнать больше',
+    href: '/uslugi/apparatnaya-cosmetologia/lifting-inus/',
+    desktopImg: '/images/hero/hero-desktop-2.jpg',
+    mobileImg: '/images/hero/hero-mobile-2.jpg',
+  },
+];
+---
+
+<section class="hero-slider swiper">
+  <div class="swiper-wrapper">
+    {slides.map((s) => {
+      // Получаем оптимизированные данные картинок
+      const deskImg = getImage(s.desktopImg);
+      const mobImg = getImage(s.mobileImg);
+
+      return (
+        <div class="swiper-slide">
+          <picture class="hero-slider__bg">
+            {mobImg && <source media="(max-width: 768px)" srcset={mobImg.src} />}
+            
+            {deskImg ? (
+              <Image 
+                src={deskImg} 
+                alt="" 
+                widths={[800, 1200, 1600]} 
+                sizes="100vw" 
+                loading="eager" 
+              />
+            ) : (
+              <img src={s.desktopImg} alt="" loading="eager" />
+            )}
+          </picture>
+
+          <div class="hero-slider__content">
+            <div class="hero-slider__container">
+              <!-- ДЕСКТОПНЫЙ ЗАГОЛОВОК -->
+              <div class="hero-slider__title hero-slider__title--desktop">{s.title}</div>
+              <!-- МОБИЛЬНЫЙ ЗАГОЛОВОК (если нет mobileTitle, берет title) -->
+              <div class="hero-slider__title hero-slider__title--mobile">{s.mobileTitle || s.title}</div>
+
+              <!-- ДЕСКТОПНЫЙ ТЕКСТ -->
+              <p class="hero-slider__text hero-slider__text--desktop">{s.text}</p>
+              <!-- МОБИЛЬНЫЙ ТЕКСТ (если нет mobileText, берет text) -->
+              <p class="hero-slider__text hero-slider__text--mobile">{s.mobileText || s.text}</p>
+
+              <a class="hero-slider__link" href={s.href}>
+                <span class="hero-slider__plus">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </span>
+                <span>{s.linkText}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+
+  <!-- Пагинация "01 / 02" + прогресс + пауза -->
+  <div class="hero-slider__controls">
+    <span class="hero-slider__current">01</span>
+    <span class="hero-slider__sep">/</span>
+    <span class="hero-slider__total">02</span>
+    <div class="hero-slider__progress">
+      <div class="hero-slider__progress-bar"></div>
+    </div>
+
+    <button type="button" class="hero-slider__toggle" aria-label="Пауза" data-state="play">
+      <!-- Иконка паузы -->
+      <svg class="hero-slider__icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="6" y="5" width="4" height="14" rx="1"/>
+        <rect x="14" y="5" width="4" height="14" rx="1"/>
+      </svg>
+      <!-- Иконка play -->
+      <svg class="hero-slider__icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M8 5v14l11-7z"/>
+      </svg>
+    </button>
+  </div>
+</section>
+
+<style is:global>
+  /* ================== SLIDER ================== */
+  .hero-slider {
+    position: relative;
+    width: 100%;
+    height: 600px; /* ФИКСИРОВАННАЯ ВЫСОТА, чтобы фон не вылезал */
+    overflow: hidden;
+    background: #eef4fb;
+  }
+  
+  .hero-slider .swiper-wrapper,
+  .hero-slider .swiper-slide {
+    height: 100%; /* Растягиваем слайд на всю высоту */
+  }
+  
+  .hero-slider .swiper-slide {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    padding-top: 90px;
+    padding-bottom: 110px;
+    box-sizing: border-box; /* Важно, чтобы паддинги не увеличивали высоту сверх 100% */
+  }
+
+  /* ================== ФОН ================== */
+  .hero-slider__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .hero-slider__bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center right;
+    display: block;
+  }
+
+  /* ================== КОНТЕНТ ================== */
+  .hero-slider__content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+  }
+  .hero-slider__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .hero-slider__title {
+    font-family: 'Philosopher', serif;
+    font-weight: 400;
+    color: #383838;
+    font-size: 54px;
+    line-height: 1.1;
+    max-width: 640px;
+    margin: 0;
+  }
+  .hero-slider__text {
+    margin: 22px 0 0;
+    color: #5a6b7a;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.55;
+    max-width: 430px;
+  }
+  .hero-slider__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 34px;
+    color: #a0b9e4;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: color .2s ease;
+  }
+  .hero-slider__link:hover { color: #7f9cd6; }
+  .hero-slider__plus {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #a0b9e4;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform .25s ease, background .2s ease;
+  }
+  .hero-slider__link:hover .hero-slider__plus {
+    transform: rotate(90deg);
+    background: #7f9cd6;
+  }
+
+  /* Скрываем мобильные элементы на десктопе по умолчанию */
+  .hero-slider__title--mobile,
+  .hero-slider__text--mobile {
+    display: none;
+  }
+
+  /* ================== ПАГИНАЦИЯ ================== */
+  .hero-slider__controls {
+    position: absolute;
+    left: 50%;
+    bottom: 60px;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 1400px;
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 2;
+    color: #2c3e50;
+    font-size: 16px;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .hero-slider__current { font-weight: 700; }
+  .hero-slider__sep { opacity: .4; }
+  .hero-slider__total { opacity: .5; }
+  .hero-slider__progress {
+    margin-left: 30px;
+    width: 180px;
+    height: 3px;
+    background: rgba(44, 62, 80, .18);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .hero-slider__progress-bar {
+    height: 100%;
+    width: 50%;
+    background: #2c3e50;
+    transition: width .45s ease;
+  }
+  .hero-slider__toggle {
+    margin-left: 18px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(44, 62, 80, .25);
+    background: transparent;
+    color: #2c3e50;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color .2s ease, color .2s ease, background .2s ease;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  .hero-slider__toggle:hover {
+    border-color: #2c3e50;
+    background: rgba(44, 62, 80, .06);
+  }
+  .hero-slider__toggle .hero-slider__icon-play { display: none; }
+  .hero-slider__toggle[data-state="paused"] .hero-slider__icon-pause { display: none; }
+  .hero-slider__toggle[data-state="paused"] .hero-slider__icon-play { display: block; }
+
+  /* ================== ПЛАНШЕТ ================== */
+  @media (max-width: 1024px) {
+    .hero-slider__title { font-size: 52px; max-width: 600px; }
+    .hero-slider { height: 550px; }
+  }
+
+  /* ================== МОБИЛЬНЫЙ ================== */
+  @media (max-width: 768px) {
+    .hero-slider {
+      height: 500px; /* Фиксированная высота на мобильных */
+    }
+    .hero-slider .swiper-slide {
+      align-items: center; /* Центрируем контент по вертикали */
+      padding-top: 60px;
+      padding-bottom: 80px;
+    }
+    .hero-slider__bg img {
+      object-position: center top;
+    }
+    .hero-slider__container {
+      padding: 0 24px;
+      text-align: center;
+    }
+    
+    /* СКРЫВАЕМ ДЕСКТОПНЫЕ ТЕКСТЫ */
+    .hero-slider__title--desktop,
+    .hero-slider__text--desktop {
+      display: none;
+    }
+
+    /* ПОКАЗЫВАЕМ МОБИЛЬНЫЕ ТЕКСТЫ */
+    .hero-slider__title--mobile {
+      display: block;
+      font-size: 32px;
+      max-width: 100%;
+      margin: 0 auto;
+      line-height: 1.15;
+    }
+    .hero-slider__text--mobile {
+      display: block;
+      margin: 22px auto 0;
+      font-size: 15px;
+      max-width: 100%;
+    }
+
+    .hero-slider__link {
+      margin-top: 32px;
+      font-size: 13px;
+      justify-content: center;
+      gap: 12px;
+    }
+    .hero-slider__plus {
+      width: 42px;
+      height: 42px;
+    }
+    .hero-slider__controls {
+      bottom: 28px;
+      padding: 0 24px;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .hero-slider__progress {
+      margin-left: 16px;
+      width: 110px;
+    }
+    .hero-slider__toggle {
+      margin-left: 12px;
+      width: 30px;
+      height: 30px;
+    }
+  }
+</style>
+
+<script>
+  import Swiper from 'swiper/bundle';
+
+  function initHeroSlider() {
+    const el = document.querySelector('.hero-slider');
+    if (!el) return;
+
+    if (el.swiper) {
+      el.swiper.destroy(true, true);
+    }
+
+    const currentEl = el.querySelector('.hero-slider__current');
+    const totalEl = el.querySelector('.hero-slider__total');
+    const barEl = el.querySelector('.hero-slider__progress-bar');
+    const total = el.querySelectorAll('.swiper-slide').length;
+    const toggleBtn = el.querySelector('.hero-slider__toggle');
+
+    if (totalEl) totalEl.textContent = String(total).padStart(2, '0');
+
+    const swiper = new Swiper(el, {
+      loop: true,
+      effect: 'fade',
+      fadeEffect: { crossFade: true },
+      speed: 700,
+      autoplay: { delay: 6500, disableOnInteraction: false },
+      grabCursor: true,
+      on: {
+        init(sw) { update(sw.realIndex); },
+        slideChange(sw) { update(sw.realIndex); },
+      },
+    });
+
+    function update(i) {
+      if (currentEl) currentEl.textContent = String(i + 1).padStart(2, '0');
+      if (barEl) barEl.style.width = ((i + 1) / total) * 100 + '%';
+    }
+
+    // Переменная для запоминания ручной паузы
+    let isManuallyPaused = false;
+
+    if (toggleBtn && swiper.autoplay) {
+      toggleBtn.addEventListener('click', () => {
+        isManuallyPaused = !isManuallyPaused;
+        
+        if (!isManuallyPaused) {
+          swiper.autoplay.start();
+          toggleBtn.dataset.state = 'play';
+          toggleBtn.setAttribute('aria-label', 'Пауза');
+        } else {
+          swiper.autoplay.stop();
+          toggleBtn.dataset.state = 'paused';
+          toggleBtn.setAttribute('aria-label', 'Воспроизвести');
+        }
+      });
+    }
+
+    // Остановка при наведении
+    el.addEventListener('mouseenter', () => {
+      if (swiper.autoplay && swiper.autoplay.running) {
+        swiper.autoplay.stop();
+        // Меняем иконку на "play", чтобы показать, что автопрокрутка остановлена
+        if (toggleBtn) {
+          toggleBtn.dataset.state = 'paused';
+          toggleBtn.setAttribute('aria-label', 'Воспроизвести');
+        }
+      }
+    });
+
+    // Возобновление при уводе курсора (если не было ручной паузы)
+    el.addEventListener('mouseleave', () => {
+      if (!isManuallyPaused && swiper.autoplay) {
+        swiper.autoplay.start();
+        // Возвращаем иконку "pause"
+        if (toggleBtn) {
+          toggleBtn.dataset.state = 'play';
+          toggleBtn.setAttribute('aria-label', 'Пауза');
+        }
+      }
+    });
+  }
+
+  document.addEventListener('astro:page-load', initHeroSlider);
+</script>

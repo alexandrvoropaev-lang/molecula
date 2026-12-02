@@ -24,8 +24,23 @@ const { items } = Astro.props;
               {a.gridText && <div class="act-card__desc" set:html={a.gridText} />}
               <span class="act-card__btn">Подробнее</span>
             </div>
-            <div class="act-card__image">
-              {img ? (
+                      <div class="act-card__image">
+              {a.video ? (
+                <video
+                  class="act-card__video"
+                  src={a.video}
+                  poster={a.videoPoster || a.image}
+                  muted
+                  playsinline
+                  webkit-playsinline
+                  loop
+                  preload="none"
+                  disablepictureinpicture
+                  disableRemotePlayback
+                  aria-hidden="true"
+                  tabindex="-1"
+                ></video>
+              ) : img ? (
                 <Image 
                   src={img} 
                   alt={a.title} 
@@ -87,6 +102,16 @@ const { items } = Astro.props;
   .act-card:hover .act-card__btn { background: #f0f0f0; }
   .act-card__image { position: absolute; top: 0; right: 0; bottom: 0; width: 50%; z-index: 1; }
   .act-card__image img { width: 100%; height: 100%; object-fit: cover; }
+    .act-card__video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    pointer-events: none;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
   @media (max-width: 1024px) { .actions-grid__list { grid-template-columns: 1fr; } .act-card { transition-delay: 0s !important; } }
   @media (max-width: 768px) {
     .actions-grid { padding: 30px 0 50px; } .actions-grid__container { padding: 0 16px; }
@@ -99,23 +124,71 @@ const { items } = Astro.props;
 </style>
 
 <script>
-  function initActionsGridAnimations() {
-    const cards = document.querySelectorAll('.actions-grid .act-card');
-    if (!cards.length) return;
-    if (!('IntersectionObserver' in window)) {
-      cards.forEach(card => card.classList.add('is-visible'));
-      return;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
-    cards.forEach(card => observer.observe(card));
+  function initActionsGrid() {
+    document.querySelectorAll('.actions-grid').forEach((root) => {
+      if (root.dataset.gridReady === '1') return;
+      root.dataset.gridReady = '1';
+
+      const cards = root.querySelectorAll('.act-card');
+
+      // ---- Появление карточек при скролле ----
+      if (!('IntersectionObserver' in window)) {
+        cards.forEach((card) => card.classList.add('is-visible'));
+      } else {
+        const reveal = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              reveal.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        cards.forEach((card) => reveal.observe(card));
+      }
+
+      // ---- Видео в карточках: играем только в зоне видимости ----
+      const videos = root.querySelectorAll('.act-card__video');
+      if (!videos.length) return;
+
+      const reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      const syncVideos = () => {
+        videos.forEach((v) => {
+          const inView = v.dataset.inView === '1';
+          if (inView && !reduceMq.matches && !document.hidden) {
+            v.play().catch(() => {});
+          } else {
+            v.pause();
+          }
+        });
+      };
+
+      const videoIo = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          entry.target.dataset.inView = entry.isIntersecting ? '1' : '0';
+        });
+        syncVideos();
+      }, { threshold: 0.25 });
+
+      videos.forEach((v) => videoIo.observe(v));
+
+      document.addEventListener('visibilitychange', syncVideos);
+      reduceMq.addEventListener('change', syncVideos);
+
+      syncVideos();
+    });
   }
 
-  document.addEventListener('astro:page-load', initActionsGridAnimations);
+  // Гейт: на первой загрузке ждём window.load, при переходах — astro:page-load
+  function scheduleInit() {
+    if (document.readyState === 'complete') {
+      initActionsGrid();
+    } else {
+      window.addEventListener('load', initActionsGrid, { once: true });
+    }
+  }
+
+  scheduleInit();
+  document.addEventListener('astro:page-load', scheduleInit);
 </script>

@@ -431,7 +431,7 @@ export const allServices: ServiceItem[] = [
     bodyLocation: 'Волосистая часть головы',
   },
   {
-    title: 'Трихокопия',
+    title: 'Трихоскопия',
     href: '/uslugi/trihologia/trihoskopiya/',
     image: '/images/services/32.jpg',
     direction: 'trihologia',

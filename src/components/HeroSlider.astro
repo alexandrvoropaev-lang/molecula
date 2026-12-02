@@ -4,17 +4,29 @@ import { getImage } from '../utils/getImage';
 
 // Можешь добавить mobileTitle и mobileText для разных текстов на телефонах.
 // Если их не добавить, на мобильных будет показываться title и text.
+//
+// Для слайда с видео вместо desktopImg/mobileImg указывается объект video.
+// theme: 'light' — белый текст + затемнение под ним (для видео);
+//        'dark'  — тёмный текст как на обычных слайдах.
 const slides = [
   {
+    // ================= ВИДЕОСЛАЙД =================
+    // ТЕКСТЫ-ЗАГЛУШКИ — ЗАМЕНИТЕ НА РЕАЛЬНЫЕ
     title: 'Скидка 50% на эпиляцию александритовым лазером!',
     mobileTitle: 'Скидка 50% на лазерную эпиляцию!',
     text: 'Оцените эффективность лазера с половинной стоимостью!',
     mobileText: 'Оцените эффективность александритового лазера с половинной стоимостью!',
     linkText: 'Подробнее',
     href: '/actions/quanta/',
-    desktopImg: '/images/hero/hero-desktop-1.jpg',
-    mobileImg: '/images/hero/hero-mobile-1.jpg',
+    theme: 'light',
+    video: {
+      desktop: '/video/hero-desktop.mp4',
+      mobile: '/video/hero-mobile.mp4',
+      posterDesktop: '/images/hero/hero-poster-desktop.webp',
+      posterMobile: '/images/hero/hero-poster-mobile.webp',
+    },
   },
+
   {
     title: 'Микроигольчатый RF-лифтинг',
     mobileTitle: 'Микроигольчатый RF-лифтинг',
@@ -31,38 +43,68 @@ const slides = [
 <section class="hero-slider swiper">
   <div class="swiper-wrapper">
     {slides.map((s) => {
-      // Получаем оптимизированные данные картинок
-      const deskImg = getImage(s.desktopImg);
-      const mobImg = getImage(s.mobileImg);
+      const isVideo = Boolean(s.video);
+      const deskImg = !isVideo && s.desktopImg ? getImage(s.desktopImg) : null;
+      const mobImg = !isVideo && s.mobileImg ? getImage(s.mobileImg) : null;
+      const theme = s.theme === 'light' ? 'light' : 'dark';
 
       return (
-        <div class="swiper-slide">
-          <picture class="hero-slider__bg">
-            {mobImg && <source media="(max-width: 768px)" srcset={mobImg.src} />}
-            
-            {deskImg ? (
-              <Image 
-                src={deskImg} 
-                alt="" 
-                widths={[800, 1200, 1600]} 
-                sizes="100vw" 
-                loading="eager" 
-              />
-            ) : (
-              <img src={s.desktopImg} alt="" loading="eager" />
-            )}
-          </picture>
+        <div
+          class={`swiper-slide${theme === 'light' ? ' hero-slider__slide--light' : ''}`}
+          data-theme={theme}
+        >
+          {isVideo ? (
+            <div class="hero-slider__bg">
+              {/* Постер показывается мгновенно, видео проявляется поверх */}
+              <picture class="hero-slider__poster">
+                <source media="(max-width: 768px)" srcset={s.video.posterMobile} />
+                <img
+                  src={s.video.posterDesktop}
+                  alt=""
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                />
+              </picture>
+
+              {/* src подставляется в JS: <source media> в <video> браузеры игнорируют */}
+              <video
+                class="hero-slider__video"
+                muted
+                playsinline
+                preload="metadata"
+                aria-hidden="true"
+                tabindex="-1"
+                data-desktop={s.video.desktop}
+                data-mobile={s.video.mobile}
+              ></video>
+
+              {theme === 'light' && <div class="hero-slider__scrim" aria-hidden="true"></div>}
+            </div>
+          ) : (
+            <picture class="hero-slider__bg">
+              {mobImg && <source media="(max-width: 768px)" srcset={mobImg.src} />}
+
+              {deskImg ? (
+                <Image
+                  src={deskImg}
+                  alt=""
+                  widths={[800, 1200, 1600]}
+                  sizes="100vw"
+                  loading="eager"
+                />
+              ) : (
+                <img src={s.desktopImg} alt="" loading="eager" />
+              )}
+            </picture>
+          )}
 
           <div class="hero-slider__content">
             <div class="hero-slider__container">
-              <!-- ДЕСКТОПНЫЙ ЗАГОЛОВОК -->
               <div class="hero-slider__title hero-slider__title--desktop">{s.title}</div>
-              <!-- МОБИЛЬНЫЙ ЗАГОЛОВОК (если нет mobileTitle, берет title) -->
               <div class="hero-slider__title hero-slider__title--mobile">{s.mobileTitle || s.title}</div>
 
-              <!-- ДЕСКТОПНЫЙ ТЕКСТ -->
               <p class="hero-slider__text hero-slider__text--desktop">{s.text}</p>
-              <!-- МОБИЛЬНЫЙ ТЕКСТ (если нет mobileText, берет text) -->
               <p class="hero-slider__text hero-slider__text--mobile">{s.mobileText || s.text}</p>
 
               <a class="hero-slider__link" href={s.href}>
@@ -80,7 +122,6 @@ const slides = [
     })}
   </div>
 
-  <!-- Пагинация "01 / 02" + прогресс + пауза -->
   <div class="hero-slider__controls">
     <span class="hero-slider__current">01</span>
     <span class="hero-slider__sep">/</span>
@@ -90,16 +131,27 @@ const slides = [
     </div>
 
     <button type="button" class="hero-slider__toggle" aria-label="Пауза" data-state="play">
-      <!-- Иконка паузы -->
       <svg class="hero-slider__icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
         <rect x="6" y="5" width="4" height="14" rx="1"/>
         <rect x="14" y="5" width="4" height="14" rx="1"/>
       </svg>
-      <!-- Иконка play -->
       <svg class="hero-slider__icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
         <path d="M8 5v14l11-7z"/>
       </svg>
     </button>
+
+    <div class="hero-slider__nav-group">
+      <button type="button" class="hero-slider__nav" data-dir="prev" aria-label="Предыдущий слайд">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+      </button>
+      <button type="button" class="hero-slider__nav" data-dir="next" aria-label="Следующий слайд">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18l6-6-6-6"/>
+        </svg>
+      </button>
+    </div>
   </div>
 </section>
 
@@ -108,23 +160,23 @@ const slides = [
   .hero-slider {
     position: relative;
     width: 100%;
-    height: 600px; /* ФИКСИРОВАННАЯ ВЫСОТА, чтобы фон не вылезал */
+    height: 600px;
     overflow: hidden;
     background: #eef4fb;
   }
-  
+
   .hero-slider .swiper-wrapper,
   .hero-slider .swiper-slide {
-    height: 100%; /* Растягиваем слайд на всю высоту */
+    height: 100%;
   }
-  
+
   .hero-slider .swiper-slide {
     position: relative;
     display: flex;
     align-items: flex-start;
     padding-top: 90px;
     padding-bottom: 110px;
-    box-sizing: border-box; /* Важно, чтобы паддинги не увеличивали высоту сверх 100% */
+    box-sizing: border-box;
   }
 
   /* ================== ФОН ================== */
@@ -140,6 +192,49 @@ const slides = [
     object-position: center right;
     display: block;
   }
+
+  /* ================== ВИДЕО ================== */
+  .hero-slider__poster {
+    position: absolute;
+    inset: 0;
+  }
+  .hero-slider__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center right;
+    display: block;
+    opacity: 0;
+    transition: opacity .5s ease;
+    pointer-events: none;
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+    transform: translateZ(0);
+  }
+  .hero-slider__video.is-playing {
+    opacity: 1;
+  }
+
+  /* Затемнение под текстом на видео-слайде */
+  .hero-slider__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(0, 0, 0, .55) 0%,
+      rgba(0, 0, 0, .35) 45%,
+      rgba(0, 0, 0, .05) 100%
+    );
+    pointer-events: none;
+  }
+
+  /* Светлая тема текста */
+  .hero-slider__slide--light .hero-slider__title { color: #fff; }
+  .hero-slider__slide--light .hero-slider__text { color: rgba(255, 255, 255, .88); }
+  .hero-slider__slide--light .hero-slider__link { color: #fff; }
+  .hero-slider__slide--light .hero-slider__plus { background: #fff; color: #383838; }
+  .hero-slider__slide--light .hero-slider__link:hover .hero-slider__plus { background: #eef4fb; }
 
   /* ================== КОНТЕНТ ================== */
   .hero-slider__content {
@@ -199,7 +294,6 @@ const slides = [
     background: #7f9cd6;
   }
 
-  /* Скрываем мобильные элементы на десктопе по умолчанию */
   .hero-slider__title--mobile,
   .hero-slider__text--mobile {
     display: none;
@@ -221,6 +315,7 @@ const slides = [
     color: #2c3e50;
     font-size: 16px;
     font-family: 'Montserrat', sans-serif;
+    transition: color .3s ease;
   }
   .hero-slider__current { font-weight: 700; }
   .hero-slider__sep { opacity: .4; }
@@ -232,10 +327,11 @@ const slides = [
     background: rgba(44, 62, 80, .18);
     border-radius: 2px;
     overflow: hidden;
+    transition: background .3s ease;
   }
   .hero-slider__progress-bar {
     height: 100%;
-    width: 50%;
+    width: 33%;
     background: #2c3e50;
     transition: width .45s ease;
   }
@@ -263,37 +359,112 @@ const slides = [
   .hero-slider__toggle[data-state="paused"] .hero-slider__icon-pause { display: none; }
   .hero-slider__toggle[data-state="paused"] .hero-slider__icon-play { display: block; }
 
+    .hero-slider__nav-group {
+    display: inline-flex;
+    gap: 6px;
+    margin-left: 14px;
+  }
+  .hero-slider__nav {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(44, 62, 80, .25);
+    background: transparent;
+    color: #2c3e50;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    transition: border-color .2s ease, color .2s ease, background .2s ease;
+  }
+  .hero-slider__nav:hover {
+    border-color: #2c3e50;
+    background: rgba(44, 62, 80, .06);
+  }
+  .hero-slider__nav:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* На видео-слайде — как у остальных элементов панели */
+  .hero-slider[data-theme="light"] .hero-slider__nav {
+    border-color: rgba(255, 255, 255, .45);
+    color: #fff;
+  }
+  .hero-slider[data-theme="light"] .hero-slider__nav:hover {
+    border-color: #fff;
+    background: rgba(255, 255, 255, .12);
+  }
+
+  /* Пагинация на светлом видео-слайде */
+  .hero-slider[data-theme="light"] .hero-slider__controls { color: #fff; }
+  .hero-slider[data-theme="light"] .hero-slider__progress { background: rgba(255, 255, 255, .25); }
+  .hero-slider[data-theme="light"] .hero-slider__progress-bar { background: #fff; }
+  .hero-slider[data-theme="light"] .hero-slider__toggle {
+    border-color: rgba(255, 255, 255, .45);
+    color: #fff;
+  }
+  .hero-slider[data-theme="light"] .hero-slider__toggle:hover {
+    border-color: #fff;
+    background: rgba(255, 255, 255, .12);
+  }
+
   /* ================== ПЛАНШЕТ ================== */
   @media (max-width: 1024px) {
     .hero-slider__title { font-size: 52px; max-width: 600px; }
     .hero-slider { height: 550px; }
+       /* Светлая подложка под шапку — только на мобильных */
+    .hero-slider__slide--light .hero-slider__bg::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 150px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, .94) 0,
+        rgba(255, 255, 255, .78) 55px,
+        rgba(255, 255, 255, 0) 150px
+      );
+      pointer-events: none;
+    }
   }
 
   /* ================== МОБИЛЬНЫЙ ================== */
   @media (max-width: 768px) {
     .hero-slider {
-      height: 500px; /* Фиксированная высота на мобильных */
+      height: 500px;
     }
     .hero-slider .swiper-slide {
-      align-items: center; /* Центрируем контент по вертикали */
+      align-items: center;
       padding-top: 60px;
       padding-bottom: 80px;
     }
-    .hero-slider__bg img {
+    .hero-slider__bg img,
+    .hero-slider__video {
       object-position: center top;
+    }
+    .hero-slider__scrim {
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, .5) 0%,
+        rgba(0, 0, 0, .25) 55%,
+        rgba(0, 0, 0, .1) 100%
+      );
     }
     .hero-slider__container {
       padding: 0 24px;
       text-align: center;
     }
-    
-    /* СКРЫВАЕМ ДЕСКТОПНЫЕ ТЕКСТЫ */
+
     .hero-slider__title--desktop,
     .hero-slider__text--desktop {
       display: none;
     }
 
-    /* ПОКАЗЫВАЕМ МОБИЛЬНЫЕ ТЕКСТЫ */
     .hero-slider__title--mobile {
       display: block;
       font-size: 32px;
@@ -333,29 +504,192 @@ const slides = [
       width: 30px;
       height: 30px;
     }
+     .hero-slider__nav-group {
+      margin-left: 10px;
+      gap: 4px;
+    }
+    .hero-slider__nav {
+      width: 30px;
+      height: 30px;
+    }
+  }
+ 
+    /* ================== ДЕСКТОП: белая вуаль на видео ================== */
+  @media (min-width: 769px) {
+    /* Вуаль на весь слайд */
+    .hero-slider__slide--light .hero-slider__bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      /* тут меняем плотность вуали */
+      background: rgba(255, 255, 255, .62); 
+      pointer-events: none;
+    }
+
+    /* Тёмный скрим на десктопе не нужен */
+    .hero-slider__slide--light .hero-slider__scrim {
+      display: none;
+    }
+
+    /* Возвращаем тёмный текст — на вуали он читается лучше всего */
+    .hero-slider__slide--light .hero-slider__title { color: #383838; }
+    .hero-slider__slide--light .hero-slider__text { color: #5a6b7a; }
+    .hero-slider__slide--light .hero-slider__link { color: #a0b9e4; }
+    .hero-slider__slide--light .hero-slider__link:hover { color: #7f9cd6; }
+    .hero-slider__slide--light .hero-slider__plus { background: #a0b9e4; color: #fff; }
+    .hero-slider__slide--light .hero-slider__link:hover .hero-slider__plus { background: #7f9cd6; }
+
+    /* Панель внизу тоже в тёмный */
+    .hero-slider[data-theme="light"] .hero-slider__controls { color: #2c3e50; }
+    .hero-slider[data-theme="light"] .hero-slider__progress { background: rgba(44, 62, 80, .18); }
+    .hero-slider[data-theme="light"] .hero-slider__progress-bar { background: #2c3e50; }
+    .hero-slider[data-theme="light"] .hero-slider__toggle {
+      border-color: rgba(44, 62, 80, .25);
+      color: #2c3e50;
+    }
+    .hero-slider[data-theme="light"] .hero-slider__toggle:hover {
+      border-color: #2c3e50;
+      background: rgba(44, 62, 80, .06);
+    }
+    .hero-slider[data-theme="light"] .hero-slider__nav {
+      border-color: rgba(44, 62, 80, .25);
+      color: #2c3e50;
+    }
+    .hero-slider[data-theme="light"] .hero-slider__nav:hover {
+      border-color: #2c3e50;
+      background: rgba(44, 62, 80, .06);
+    }
   }
 </style>
 
 <script>
   import Swiper from 'swiper/bundle';
 
+  const MOBILE_MQ = window.matchMedia('(max-width: 768px)');
+  const REDUCED_MQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   function initHeroSlider() {
     const el = document.querySelector('.hero-slider');
     if (!el) return;
 
-    if (el.swiper) {
-      el.swiper.destroy(true, true);
-    }
+    // Снимаем слушатели предыдущей инициализации
+    if (el._heroAbort) el._heroAbort.abort();
+    const ac = new AbortController();
+    const { signal } = ac;
+    el._heroAbort = ac;
+
+    if (el.swiper) el.swiper.destroy(true, true);
 
     const currentEl = el.querySelector('.hero-slider__current');
     const totalEl = el.querySelector('.hero-slider__total');
     const barEl = el.querySelector('.hero-slider__progress-bar');
-    const total = el.querySelectorAll('.swiper-slide').length;
     const toggleBtn = el.querySelector('.hero-slider__toggle');
+
+    // Запоминаем слайды ДО инициализации Swiper, чтобы не поймать клоны loop-режима
+    const slideEls = [...el.querySelectorAll('.swiper-wrapper > .swiper-slide')];
+    const videos = slideEls.map((s) => s.querySelector('video'));
+    const total = slideEls.length;
 
     if (totalEl) totalEl.textContent = String(total).padStart(2, '0');
 
-    const swiper = new Swiper(el, {
+    // ---- Источники видео ----
+    // <source media> внутри <video> браузеры игнорируют, поэтому подставляем вручную
+    function applySrc(video) {
+      if (!video) return;
+      const want = MOBILE_MQ.matches ? video.dataset.mobile : video.dataset.desktop;
+      if (want && video.dataset.applied !== want) {
+        video.dataset.applied = want;
+        video.src = want;
+        video.load();
+      }
+      // Страховка: атрибут muted не всегда доезжает до DOM
+      video.muted = true;
+      video.playsInline = true;
+    }
+
+    videos.forEach(applySrc);
+
+    // ---- Состояние ----
+    let manualPause = false;
+   
+    let watchdog = null;
+       function allowed() {
+      return !manualPause && !document.hidden && !REDUCED_MQ.matches;
+    }
+
+    function videoAt(i) {
+      return videos[i] || null;
+    }
+
+    function setBar(percent) {
+      if (barEl) barEl.style.width = percent + '%';
+    }
+
+    let swiper;
+
+    function sync(sw) {
+      const v = videoAt(sw.realIndex);
+      const on = allowed();
+
+      if (v) {
+        // На слайде с видео автопрокрутка не нужна — ждём события ended
+        sw.autoplay.stop();
+        if (on) {
+          v.play().catch(() => {
+            // iOS Low Power Mode и подобное — остаётся постер
+          });
+        } else {
+          v.pause();
+        }
+      } else {
+        if (on) {
+          sw.autoplay.start();
+        } else {
+          sw.autoplay.stop();
+        }
+        setBar(((sw.realIndex + 1) / total) * 100);
+      }
+
+      if (toggleBtn) {
+        toggleBtn.dataset.state = on ? 'play' : 'paused';
+        toggleBtn.setAttribute('aria-label', on ? 'Пауза' : 'Воспроизвести');
+      }
+    }
+
+    function onSlide(sw) {
+      const i = sw.realIndex;
+
+      clearTimeout(watchdog);
+
+      // Гасим все видео и сбрасываем на начало — они лежат друг на друге (fade)
+      videos.forEach((v) => {
+        if (!v) return;
+        v.pause();
+        try { v.currentTime = 0; } catch (e) {}
+        v.classList.remove('is-playing');
+      });
+
+      if (currentEl) currentEl.textContent = String(i + 1).padStart(2, '0');
+
+      const theme = slideEls[i]?.dataset.theme || 'dark';
+      el.dataset.theme = theme;
+
+      sync(sw);
+
+      // Страховка: если видео не пошло, слайд не должен висеть вечно
+      const v = videoAt(i);
+      if (v) {
+        watchdog = setTimeout(() => {
+          if (!allowed()) return;              // пауза пользователя — не вмешиваемся
+          if (v.paused || v.readyState < 3) {
+            console.warn('[hero] видео не запустилось, переключаем слайд');
+            sw.slideNext();
+          }
+        }, 10000);
+      }
+    }
+
+    swiper = new Swiper(el, {
       loop: true,
       effect: 'fade',
       fadeEffect: { crossFade: true },
@@ -363,58 +697,71 @@ const slides = [
       autoplay: { delay: 6500, disableOnInteraction: false },
       grabCursor: true,
       on: {
-        init(sw) { update(sw.realIndex); },
-        slideChange(sw) { update(sw.realIndex); },
+        // sw передаём явно: снаружи swiper ещё не присвоен в момент init
+        init(sw) { onSlide(sw); },
+        slideChange(sw) { onSlide(sw); },
       },
     });
 
-    function update(i) {
-      if (currentEl) currentEl.textContent = String(i + 1).padStart(2, '0');
-      if (barEl) barEl.style.width = ((i + 1) / total) * 100 + '%';
-    }
+    // ---- События видео ----
+    videos.forEach((v) => {
+      if (!v) return;
 
-    // Переменная для запоминания ручной паузы
-    let isManuallyPaused = false;
+      v.addEventListener('playing', () => {
+        v.classList.add('is-playing');
+      }, { signal });
 
-    if (toggleBtn && swiper.autoplay) {
+      // Прогресс-бар отражает реальное положение видео, а не номер слайда
+      v.addEventListener('timeupdate', () => {
+        if (videoAt(swiper.realIndex) !== v || !v.duration) return;
+        setBar((v.currentTime / v.duration) * 100);
+      }, { signal });
+
+      v.addEventListener('ended', () => {
+        if (videoAt(swiper.realIndex) !== v) return;
+        clearTimeout(watchdog);
+        if (!allowed()) return;
+        swiper.slideNext();
+      }, { signal });
+
+      v.addEventListener('error', () => {
+        v.classList.remove('is-playing'); // остаётся постер
+        if (videoAt(swiper.realIndex) !== v) return;
+        setTimeout(() => {
+          if (allowed()) swiper.slideNext();
+        }, 2000);
+      }, { signal });
+    });
+
+    // ---- Управление ----
+    if (toggleBtn) {
       toggleBtn.addEventListener('click', () => {
-        isManuallyPaused = !isManuallyPaused;
-        
-        if (!isManuallyPaused) {
-          swiper.autoplay.start();
-          toggleBtn.dataset.state = 'play';
-          toggleBtn.setAttribute('aria-label', 'Пауза');
-        } else {
-          swiper.autoplay.stop();
-          toggleBtn.dataset.state = 'paused';
-          toggleBtn.setAttribute('aria-label', 'Воспроизвести');
-        }
-      });
+        manualPause = !manualPause;
+        sync(swiper);
+      }, { signal });
     }
 
-    // Остановка при наведении
-    el.addEventListener('mouseenter', () => {
-      if (swiper.autoplay && swiper.autoplay.running) {
-        swiper.autoplay.stop();
-        // Меняем иконку на "play", чтобы показать, что автопрокрутка остановлена
-        if (toggleBtn) {
-          toggleBtn.dataset.state = 'paused';
-          toggleBtn.setAttribute('aria-label', 'Воспроизвести');
+    el.querySelectorAll('.hero-slider__nav').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.dir === 'prev') {
+          swiper.slidePrev();
+        } else {
+          swiper.slideNext();
         }
-      }
+      }, { signal });
     });
 
-    // Возобновление при уводе курсора (если не было ручной паузы)
-    el.addEventListener('mouseleave', () => {
-      if (!isManuallyPaused && swiper.autoplay) {
-        swiper.autoplay.start();
-        // Возвращаем иконку "pause"
-        if (toggleBtn) {
-          toggleBtn.dataset.state = 'play';
-          toggleBtn.setAttribute('aria-label', 'Пауза');
-        }
-      }
-    });
+
+
+    document.addEventListener('visibilitychange', () => {
+      sync(swiper);
+    }, { signal });
+
+    // Переключение десктоп/мобильный источник при смене размера окна
+    MOBILE_MQ.addEventListener('change', () => {
+      videos.forEach(applySrc);
+      sync(swiper);
+    }, { signal });
   }
 
   document.addEventListener('astro:page-load', initHeroSlider);

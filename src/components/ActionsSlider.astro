@@ -34,7 +34,22 @@ const { items, title = 'Актуальные акции', showAllLink = true } =
                 <span class="act-card__btn">Подробнее</span>
               </div>
               <div class="act-card__image">
-                {img ? (
+                {a.video ? (
+                  <video
+                    class="act-card__video"
+                    src={a.video}
+                    poster={a.videoPoster || a.image}
+                    muted
+                    playsinline
+                    webkit-playsinline
+                    loop
+                    preload="none"
+                    disablepictureinpicture
+                    disableRemotePlayback
+                    aria-hidden="true"
+                    tabindex="-1"
+                  ></video>
+                ) : img ? (
                   <Image 
                     src={img} 
                     alt={a.title} 
@@ -110,7 +125,16 @@ const { items, title = 'Актуальные акции', showAllLink = true } =
   .act-card:hover .act-card__btn { background: #e8d2a6; }
   .act-card__image { position: absolute; top: 0; right: 0; bottom: 0; width: 50%; z-index: 1; }
   .act-card__image img { width: 100%; height: 100%; object-fit: cover; }
-
+  .act-card__video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    pointer-events: none;      /* клик и драг достаются ссылке-карточке, а не плееру */
+    -webkit-user-drag: none;
+    user-select: none;
+  }
   .actions-slider__controls { display: flex; align-items: center; gap: 16px; margin-top: 34px; }
   .actions-slider__arrow { width: 34px; height: 34px; border: none; background: transparent; color: #a0b9e4; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; flex-shrink: 0; transition: color .2s ease, opacity .2s ease; }
   .actions-slider__arrow:hover { color: #7f9cd6; }
@@ -134,31 +158,86 @@ const { items, title = 'Актуальные акции', showAllLink = true } =
   import Swiper from 'swiper/bundle';
 
   function initActionsSlider() {
-    const el = document.querySelector('.actions-slider__wrap');
-    if (!el) return;
-    const root = el.closest('.actions-slider');
-    const prevBtn = root.querySelector('.actions-slider__arrow--prev');
-    const nextBtn = root.querySelector('.actions-slider__arrow--next');
-    const barEl = root.querySelector('.actions-slider__progress-bar');
+    document.querySelectorAll('.actions-slider__wrap').forEach((el) => {
+      if (el.dataset.sliderReady === '1') return;
 
-    const swiper = new Swiper(el, {
-      slidesPerView: 1, spaceBetween: 20, grabCursor: true, navigation: { prevEl: prevBtn, nextEl: nextBtn },
-      breakpoints: { 1024: { slidesPerView: 2, spaceBetween: 20 } },
-      on: {
-        init(sw) { updateProgress(sw); }, slideChange(sw) { updateProgress(sw); }, resize(sw) { updateProgress(sw); },
-      },
+      const root = el.closest('.actions-slider');
+      if (!root) return;
+
+      el.dataset.sliderReady = '1';
+
+      const prevBtn = root.querySelector('.actions-slider__arrow--prev');
+      const nextBtn = root.querySelector('.actions-slider__arrow--next');
+      const barEl = root.querySelector('.actions-slider__progress-bar');
+
+      const swiper = new Swiper(el, {
+        slidesPerView: 1,
+        spaceBetween: 20,
+        grabCursor: true,
+        navigation: { prevEl: prevBtn, nextEl: nextBtn },
+        breakpoints: { 1024: { slidesPerView: 2, spaceBetween: 20 } },
+        on: {
+          init(sw) { updateProgress(sw); },
+          slideChange(sw) { updateProgress(sw); },
+          resize(sw) { updateProgress(sw); },
+        },
+      });
+
+      function updateProgress(sw) {
+        const spv = Number(sw.params.slidesPerView) || 1;
+        const total = sw.slides.length;
+        const maxIndex = Math.max(1, total - spv);
+        const pos = Math.min(sw.realIndex, maxIndex);
+        const width = (spv / total) * 100;
+        const left = (pos / total) * 100;
+        if (barEl) {
+          barEl.style.width = width + '%';
+          barEl.style.left = left + '%';
+        }
+      }
+
+      // ---- Видео в карточках: играем только в зоне видимости ----
+      const videos = root.querySelectorAll('.act-card__video');
+      if (!videos.length) return;
+
+      const reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      const syncVideos = () => {
+        videos.forEach((v) => {
+          const inView = v.dataset.inView === '1';
+          if (inView && !reduceMq.matches && !document.hidden) {
+            v.play().catch(() => {});
+          } else {
+            v.pause();
+          }
+        });
+      };
+
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          entry.target.dataset.inView = entry.isIntersecting ? '1' : '0';
+        });
+        syncVideos();
+      }, { threshold: 0.25 });
+
+      videos.forEach((v) => io.observe(v));
+
+      document.addEventListener('visibilitychange', syncVideos);
+      reduceMq.addEventListener('change', syncVideos);
+
+      syncVideos();
     });
+  }
 
-    function updateProgress(sw) {
-      const spv = Number(sw.params.slidesPerView) || 1;
-      const total = sw.slides.length;
-      const maxIndex = Math.max(1, total - spv);
-      const pos = Math.min(sw.realIndex, maxIndex);
-      const width = (spv / total) * 100;
-      const left = (pos / total) * 100;
-      if (barEl) { barEl.style.width = width + '%'; barEl.style.left = left + '%'; }
+  // Гейт: на первой загрузке ждём window.load, при переходах — astro:page-load
+  function scheduleInit() {
+    if (document.readyState === 'complete') {
+      initActionsSlider();
+    } else {
+      window.addEventListener('load', initActionsSlider, { once: true });
     }
   }
 
-  document.addEventListener('astro:page-load', initActionsSlider);
+  scheduleInit();
+  document.addEventListener('astro:page-load', scheduleInit);
 </script>

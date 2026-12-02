@@ -14,6 +14,8 @@ export interface Action {
   detailLink?: string;
   detailLinkText?: string;
   image: string;
+  video?: string;
+  videoPoster?: string;
   href: string;
   featured?: boolean;
   badgeText?: string;
@@ -26,7 +28,7 @@ export const allActions: Action[] = [
     title: 'Скидки до 50% на лазерную эпиляцию!',
     h1Title: 'Огромные скидки на лазерную эпиляцию!',
     seoTitle: 'Скидки на лазерную эпиляцию в Курске в клинике «Молекула»',
-    date: 'ТОЛЬКО ДО 1 ДЕКАБРЯ!',
+    date: 'ТОЛЬКО ДО 1 ФЕВРАЛЯ!',
     sliderText: 'Мы работаем на итальянском александритовом лазере Quanta System — это золотой стандарт лазерной эпиляции!',
     gridText: 'Мы работаем на итальянском александритовом лазере Quanta System — это золотой стандарт лазерной эпиляции!',
     pageTitle: 'Подробности акции:',
@@ -41,6 +43,8 @@ export const allActions: Action[] = [
   <p style="font-style: italic;">Важно: скидки не суммируются между собой, но вы всегда можете выбрать наиболее подходящий для себя вариант.</p>
     `,
     image: '/images/actions/action-2.jpg',
+    video: '/video/hero-mobile.mp4',
+    videoPoster: '/images/hero/hero-poster-mobile.webp',
     href: '/actions/quanta/',
     featured: true,
     badgeText: 'Хит',

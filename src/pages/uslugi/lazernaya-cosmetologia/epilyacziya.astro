@@ -1,6 +1,6 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
-import PageHero from '../../../components/PageHero.astro';
+import PageHeroVideo from '../../../components/PageHeroVideo.astro';
 import ServiceSchema from '../../../components/ServiceSchema.astro';
 import ServiceNav from '../../../components/ServiceNav.astro';
 import SpecialistsSlider from '../../../components/SpecialistsSlider.astro';
@@ -65,20 +65,21 @@ const sectionsConfig = [
   description="Лазерная эпиляция александритовым лазером в Курске. Удаление волос навсегда. Быстро, безопасно и безболезненно. Проводим процедуру на современном оборудовании. Запишитесь на консультацию!"
 >
   <ServiceSchema />
-  <PageHero
-    title="Лазерная эпиляция александритовым лазером"
-    image="/images/page-hero/epilyacziya.jpg"
-  >
-    <p class="text-[16px] text-[#5a6b7a] max-w-[500px] mt-4">
-      Нам доверяют тысячи пациентов и приходят повторно!
-    </p>
-        <div class="flex flex-col md:flex-row items-start md:items-center gap-4 mt-6 md:mt-8">
-      <div class="text-[20px] font-semibold text-[#2c3e50]">от 2 000 рублей</div>
-   <a href="#" data-open-modal="modal-appointment" data-preselect-service="Микроигольчатый RF-лифтинг" class="inline-block px-10 py-3.5 bg-[#a0b9e4] text-white text-[13px] font-semibold uppercase tracking-wider rounded text-center hover:bg-[#8ba7d6] transition">
-  Записаться
-</a>
-    </div>
-  </PageHero>
+  <PageHeroVideo 
+ title="Лазерная эпиляция александритовым лазером"
+subtitles={[
+  '<strong>Скидка 50% на первую процедуру.</strong> Вы можете выбрать ЛЮБУЮ одну зону и оценить эффективность лазера с половинной стоимостью.',
+  '<strong>Скидка 20% на комплексы.</strong> Планируете проработать несколько зон? Наши комплексные предложения становятся еще доступнее.',
+  '<strong>Скидка 10% на вторую зону.</strong> Если выбираете две зоны, меньшая по стоимости обрабатывается с приятной десятипроцентной выгодой.',
+]}
+  image="/images/hero/hero-desktop-1.jpg"
+  video={{
+    desktop: '/video/hero-desktop.mp4',
+    mobile: '/video/hero-mobile.mp4',
+    posterDesktop: '/images/hero/hero-poster-desktop.webp',
+    posterMobile: '/images/hero/hero-poster-mobile.webp',
+  }}
+/>
 
 <ServiceNav items={sectionsConfig} />
 

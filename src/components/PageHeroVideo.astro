@@ -1,0 +1,952 @@
+---
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  /** Массив подзаголовков. Если их 2+, текст ротируется, а фон остаётся неподвижным */
+  subtitles?: string[];
+  /** Картинка-фон. Нужна всегда, когда нет видео; при видео — резервный постер */
+  image?: string;
+  /** Видео-фон. Если не передан — компонент работает как раньше, на картинке */
+  video?: {
+    desktop: string;
+    mobile: string;
+    posterDesktop?: string;
+    posterMobile?: string;
+  };
+}
+
+const { title, subtitle, subtitles, image, video } = Astro.props;
+
+// Передан subtitles — работаем с ним, иначе с одиночным subtitle (старое поведение)
+const subtitleSlides = (subtitles?.length ? subtitles : subtitle ? [subtitle] : []).filter(Boolean);
+const hasRotation = subtitleSlides.length > 1;
+
+const hasVideo = Boolean(video?.desktop && video?.mobile);
+
+const posterDesktop = video?.posterDesktop || image || '';
+const posterMobile = video?.posterMobile || posterDesktop;
+
+// Оптимизированная картинка нужна только в режиме без видео
+const bgImg = !hasVideo && image ? getImage(image) : null;
+
+const labels: Record<string, string> = {
+price: 'Цены',
+contacts: 'Контакты',
+about: 'О клинике',
+actions: 'Акции',
+doctors: 'Специалисты',
+blog: 'Блог',
+uslugi: 'Услуги',
+oborudovanie: 'Оборудование',
+'do-posle': 'Фото до и после',
+problemy: 'Решение проблем',
+reviews: 'Отзывы',
+vacance: 'Вакансии',
+license: 'Документы',
+preparaty: 'Препараты',
+quanta: 'Скидки на лазерную эпиляцию',
+sumina: 'Сумина Д.С.',
+pantuhova: 'Пантюхова В.Е.',
+caenchik: 'Каёнчик А.П.',
+kuznezova: 'Кузнецова Н.В.',
+smezkoy: 'Смецкой Р.Ю.',
+micro: 'Микроигольчатый лифтинг',
+podbor: 'Подбор услуг',
+'apparatnaya-cosmetologia': 'Аппаратная косметология',
+'ineczionnaya-cosmetologia': 'Инъекционная косметология',
+'lazernaya-cosmetologia': 'Лазерная косметология',
+'esteticheskaya-cosmetologia': 'Эстетическая косметология',
+dermatologiya: 'Дерматология',
+trihologia: 'Трихология',
+'korrektsiya-figury': 'Коррекция фигуры',
+'medical-massage': 'Медицинский массаж',
+'suhost-kogi': 'Сухость кожи',
+komedons: 'Воспаления, комедоны, поры',
+pyatna: 'Пигментные пятна',
+'korrekzia-morscin': 'Коррекция морщин',
+'objem-gub': 'Изменение формы и объема губ',
+'oval-liza': 'Подтяжка овала лица',
+'nosogubnie-skladki': 'Носогубные складки',
+micro: 'Микроигольчатый лифтинг',
+'lifting-inus': 'Микроигольчатый лифтинг',
+'nitevoi-lifting': 'Нитевой лифтинг',
+'cosmetologia-for-man': 'Мужская косметология',
+limfodrenage: 'Аппаратный лимфодренаж',
+microtoki: 'Микротоки',
+'uz-chistka-liza': 'УЗ-чистка лица',
+'invazivnyj-rf-lifting': 'RF-лифтинг',
+'fototerapiya-akne': 'Фототерапия акне',
+bioreparazia: 'Биорепарация',
+biorevitalizacia: 'Биоревитализация',
+blanshirovanie: 'Бланширование',
+botox: 'Ботулинотерапия',
+intralipoterapia: 'Интралипотерапия',
+'konturnaya-plastika': '3D-моделирование лица',
+'konturnaya-plastika-gub': 'Контурная пластика губ',
+mezoterapia: 'Мезотерапия',
+plazmoterapia: 'Плазмотерапия',
+epilyacziya: 'Лазерная эпиляция',
+fotoepilyacziya: 'Фотоэпиляция',
+fotoomolozhenie: 'Фотоомоложение',
+'karbonovyj-piling': 'Карбоновый пилинг',
+'udalenie-melkih-sosudov': 'Удаление сосудистых сеточек',
+'udalenie-tatuirovok': 'Удаление тату',
+'udalenie-permanentnogo-makiyazha-lazerom': 'Удаление перманентного макияжа',
+'chistka-liza': 'Чистка лица',
+'chistka-liza-comodex': 'Чистка лица Comodex',
+hyperhydrosis: 'Лечение гипергидроза',
+krioterapia: 'Криотерапия',
+pilingi: 'Пилинги',
+'ugrevaya-bolezn': 'Лечение угревой болезни',
+uhod: 'Уходовые программы',
+dermatoskopiya: 'Дерматоскопия',
+'prp-terapiya': 'PRP-терапия',
+trihoskopiya: 'Трихоскопия',
+'mezoterapiya-dlya-volos': 'Мезотерапия для волос',
+'anticellyulitnaya-kosmetologiya': 'Антицеллюлитная косметология',
+};
+
+const path = Astro.url.pathname.replace(/\/$/, '');
+const segments = path.split('/').filter(Boolean);
+
+const isBlogPost = segments.length > 1 && segments[0] === 'blog';
+
+const crumbs = segments.map((seg, i) => {
+  const href = '/' + segments.slice(0, i + 1).join('/') + '/';
+  return {
+    label: labels[seg] || seg.replace(/-/g, ' ').replace(/^\w/, (c) => c.toUpperCase()),
+    href,
+    isLast: i === segments.length - 1,
+  };
+});
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Главная",
+      "item": "https://xn--80aaokakccdecijs2f.xn--p1ai/"
+    },
+    ...crumbs.map((c, i) => ({
+      "@type": "ListItem",
+      "position": i + 2,
+      "name": c.label,
+      "item": `https://xn--80aaokakccdecijs2f.xn--p1ai${c.href}`
+    }))
+  ]
+};
+---
+
+<section class="page-hero" data-video={hasVideo ? '' : undefined}>
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+  <div class="page-hero__bg">
+    {hasVideo ? (
+      <>
+        {/* Постер лежит на обёртке и виден мгновенно, видео проявляется поверх */}
+        <picture class="page-hero__poster">
+          <source media="(max-width: 768px)" srcset={posterMobile} />
+          <img
+            src={posterDesktop}
+            alt=""
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </picture>
+
+        {/* src подставляется в скрипте: <source media> внутри <video> браузеры игнорируют */}
+        <video
+          class="page-hero__video"
+          muted
+          playsinline
+          webkit-playsinline
+          loop
+          preload="metadata"
+          disablepictureinpicture
+          disableRemotePlayback
+          controlslist="nodownload nofullscreen noremoteplayback"
+          x-webkit-airplay="deny"
+          aria-hidden="true"
+          tabindex="-1"
+          data-desktop={video!.desktop}
+          data-mobile={video!.mobile}
+        ></video>
+      </>
+    ) : bgImg ? (
+      <Image
+        src={bgImg}
+        alt=""
+        widths={[800, 1600]}
+        sizes="100vw"
+        loading="eager"
+        class="page-hero__bg-img"
+      />
+    ) : image ? (
+      <img src={image} alt="" class="page-hero__bg-img" />
+    ) : null}
+  </div>
+
+  <div class="page-hero__overlay"></div>
+
+  {(hasVideo || hasRotation) && (
+    <div class="page-hero__controls">
+      {hasRotation && (
+        <>
+          <span class="page-hero__current">01</span>
+          <span class="page-hero__sep">/</span>
+          <span class="page-hero__total">02</span>
+          <div class="page-hero__progress">
+            <div class="page-hero__progress-bar"></div>
+          </div>
+        </>
+      )}
+
+      <button type="button" class="page-hero__toggle" aria-label="Пауза" data-state="play">
+        <svg class="page-hero__icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="5" width="4" height="14" rx="1"/>
+          <rect x="14" y="5" width="4" height="14" rx="1"/>
+        </svg>
+        <svg class="page-hero__icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </button>
+
+      {hasRotation && (
+        <div class="page-hero__nav-group">
+          <button type="button" class="page-hero__nav" data-dir="prev" aria-label="Предыдущий слайд">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+          <button type="button" class="page-hero__nav" data-dir="next" aria-label="Следующий слайд">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+        </div>
+      )}
+    </div>
+  )}
+
+  <div class="page-hero__container">
+
+    <slot name="breadcrumbs" />
+
+    {!isBlogPost && !Astro.slots.has('breadcrumbs') && (
+      <nav class="crumbs" aria-label="Хлебные крошки">
+        <ol class="crumbs__list">
+          <li class="crumbs__item">
+            <a href="/" class="crumbs__link">Главная</a>
+          </li>
+          {crumbs.map((c) => (
+            <li class="crumbs__item">
+             <span class="crumbs__sep" aria-hidden="true">/</span>
+              {c.isLast ? (
+                <span class="crumbs__current">{c.label}</span>
+              ) : (
+                <a href={c.href} class="crumbs__link">{c.label}</a>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+
+    <h1 class="page-hero__title">{title}</h1>
+
+    {subtitleSlides.length > 0 && (
+      <div class="page-hero__slides" data-hero-slides>
+        {subtitleSlides.map((text, i) => (
+          <p
+            class:list={['page-hero__subtitle', { 'is-active': i === 0 }]}
+            data-hero-subtitle
+            set:html={text}
+          />
+        ))}
+      </div>
+    )}
+
+    <slot />
+  </div>
+</section>
+
+<style is:global>
+  /* ================= СЕКЦИЯ ================= */
+  .page-hero {
+    position: relative;
+    padding: 60px 0 90px;
+    overflow: hidden;
+    background: #f6f8fb;
+     touch-action: pan-y;   /* вертикальный скролл остаётся, горизонтальные жесты браузер не перехватывает */
+  }
+  
+
+  /* ================= ФОН ================= */
+  .page-hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .page-hero__bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center right;
+    display: block;
+  }
+    .page-hero__bg img,
+  .page-hero__poster img {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
+  .page-hero.is-dragging {
+    cursor: grabbing;
+  }
+  .page-hero.is-dragging .page-hero__container {
+    user-select: none;
+  }
+
+  /* ================= ВИДЕО ================= */
+  .page-hero__poster {
+    position: absolute;
+    inset: 0;
+  }
+  .page-hero__poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center right;
+    display: block;
+  }
+
+  .page-hero__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center right;
+    display: block;
+
+    /* Скрыто до canplay — постер успевает показаться раньше */
+    opacity: 0;
+    transition: opacity .6s ease;
+    pointer-events: none;
+
+    /* iOS: обрезка по border-radius и устранение щелей */
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+  .page-hero__video.is-ready {
+    opacity: 1;
+  }
+
+  /* Контролы нативного плеера выключены полностью */
+  .page-hero__video::-webkit-media-controls,
+  .page-hero__video::-webkit-media-controls-enclosure,
+  .page-hero__video::-webkit-media-controls-panel,
+  .page-hero__video::-webkit-media-controls-play-button,
+  .page-hero__video::-webkit-media-controls-start-playback-button {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    -webkit-appearance: none;
+  }
+
+  /* ================= ОВЕРЛЕЙ ================= */
+ 
+    /* ---------- ДЕСКТОП: белая вуаль на всё видео ---------- */
+  @media (min-width: 1025px) {
+    .page-hero[data-video] .page-hero__bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.62);
+      pointer-events: none;
+    }
+
+    /* Вуаль уже осветлила видео — плотный боковой оверлей больше не нужен */
+    .page-hero[data-video] .page-hero__overlay {
+      background: linear-gradient(
+        90deg,
+        rgba(246, 248, 251, 0.75) 0%,
+        rgba(246, 248, 251, 0.45) 45%,
+        rgba(246, 248, 251, 0) 100%
+      );
+    }
+  }
+
+    /* ---------- ПЛАНШЕТ И МОБИЛЬНЫЙ: светлая полоса под шапку ---------- */
+  @media (max-width: 1024px) {
+    .page-hero[data-video] .page-hero__overlay::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 450px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.94) 0,
+        rgba(255, 255, 255, 0.78) 55px,
+        rgba(255, 255, 255, 0) 150px
+      );
+      pointer-events: none;
+    }
+  }
+
+  /* ================= ТЕКСТОВЫЙ СЛАЙДЕР ================= */
+  .page-hero__slides {
+    display: grid;
+    margin-top: 20px;
+    max-width: 620px;
+  }
+  .page-hero__slides > .page-hero__subtitle {
+    /* Все подзаголовки в одной ячейке — высота не прыгает при смене */
+    grid-area: 1 / 1;
+    margin: 0;
+    opacity: 0;
+    transition: opacity .5s ease;
+    pointer-events: none;
+  }
+  .page-hero__slides > .page-hero__subtitle.is-active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* ================= ПАГИНАЦИЯ + ПАУЗА ================= */
+  .page-hero__controls {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 1200px;
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 3;
+    color: #2c3e50;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px;
+    transition: color .3s ease;
+  }
+  .page-hero__current { font-weight: 700; }
+  .page-hero__sep { opacity: .4; }
+  .page-hero__total { opacity: .5; }
+  .page-hero__progress {
+    margin-left: 30px;
+    width: 180px;
+    height: 3px;
+    background: rgba(44, 62, 80, .18);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .page-hero__progress-bar {
+    height: 100%;
+    width: 33%;
+    background: #2c3e50;
+    transition: width .45s ease;
+  }
+
+  .page-hero__toggle {
+    margin-left: 18px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(44, 62, 80, .25);
+    background: transparent;
+    color: #2c3e50;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    transition: border-color .2s ease, color .2s ease, background .2s ease;
+  }
+  .page-hero__toggle:hover {
+    border-color: #2c3e50;
+    background: rgba(44, 62, 80, .06);
+  }
+  .page-hero__toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  .page-hero__toggle .page-hero__icon-play { display: none; }
+  .page-hero__toggle[data-state="paused"] .page-hero__icon-pause { display: none; }
+  .page-hero__toggle[data-state="paused"] .page-hero__icon-play { display: block; }
+
+    @media (max-width: 1024px) {
+.page-hero__nav-group { margin-left: 6px; gap: 6px; }
+    .page-hero__nav { width: 30px; height: 30px; }
+        .page-hero[data-video] .page-hero__nav {
+      border-color: rgba(255, 255, 255, .45);
+      color: #fff;
+    }
+    .page-hero[data-video] .page-hero__nav:hover {
+      border-color: #fff;
+      background: rgba(255, 255, 255, .12);
+    }
+}
+    .page-hero__nav-group {
+    margin-left: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .page-hero__nav {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(44, 62, 80, .25);
+    background: transparent;
+    color: #2c3e50;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    transition: border-color .2s ease, color .2s ease, background .2s ease;
+  }
+  .page-hero__nav:hover {
+    border-color: #2c3e50;
+    background: rgba(44, 62, 80, .06);
+  }
+  .page-hero__nav:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-hero__toggle { display: none; }
+    .page-hero__video { display: none; }
+  }
+
+  /* ================= КОНТЕНТ ================= */
+  .page-hero__container {
+    position: relative;
+    z-index: 2;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  /* ================= КРОШКИ ================= */
+  .crumbs {
+    margin-bottom: 30px;
+  }
+  .crumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    color: #8a94a0;
+  }
+  .crumbs__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .crumbs__sep {
+    color: #c3cad3;
+  }
+  .crumbs__link {
+    color: #8a94a0;
+    text-decoration: none;
+    transition: color .2s ease;
+  }
+  .crumbs__link:hover {
+    color: #a0b9e4;
+  }
+  .crumbs__current {
+    color: #5a6b7a;
+  }
+
+  /* ================= H1 ================= */
+  .page-hero__title {
+    font-size: 52px;
+    max-width: 720px;
+    margin: 0;
+  }
+
+  /* ================= ПОДЗАГОЛОВОК ================= */
+  .page-hero__subtitle {
+    /* margin: 20px 0 0; */
+    color: #333;
+    font-size: 17px;
+    line-height: 1.5;
+    max-width: 620px;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  /* ================= ПЛАНШЕТ ================= */
+  @media (max-width: 1024px) {
+    .page-hero {
+      padding: 40px 0 70px;
+    }
+    .page-hero__title {
+      font-size: 40px;
+    }
+        /* ---------- ВИДЕО НА МОБИЛЬНОМ: тёмный скрим + белый текст ---------- */
+    .page-hero[data-video] {
+      /* Опускаем контент ниже светлой полосы под шапку */
+      padding-top: 130px;
+    }
+
+    .page-hero[data-video] .page-hero__overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(26, 38, 52, 0.62) 0%,
+        rgba(26, 38, 52, 0.5) 50%,
+        rgba(26, 38, 52, 0.66) 100%
+      );
+    }
+
+    /* Светлая полоса остаётся только под логотип и гаснет до контента */
+    .page-hero[data-video] .page-hero__overlay::after {
+      height: 115px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.94) 0,
+        rgba(255, 255, 255, 0.8) 50px,
+        rgba(255, 255, 255, 0) 115px
+      );
+    }
+
+    /* Белый текст */
+    .page-hero[data-video] .page-hero__title {
+      color: #fff;
+    }
+    .page-hero[data-video] .page-hero__subtitle {
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    /* Хлебные крошки */
+    .page-hero[data-video] .crumbs__list {
+      color: rgba(255, 255, 255, 0.72);
+    }
+    .page-hero[data-video] .crumbs__link {
+      color: rgba(255, 255, 255, 0.75);
+    }
+    .page-hero[data-video] .crumbs__link:hover {
+      color: #fff;
+    }
+    .page-hero[data-video] .crumbs__current {
+      color: #fff;
+    }
+    .page-hero[data-video] .crumbs__sep {
+      color: rgba(255, 255, 255, 0.4);
+    }
+  }
+
+  /* ================= МОБИЛЬНЫЙ ================= */
+  @media (max-width: 768px) {
+    .page-hero {
+      padding: 100px 0 50px;
+    }
+
+    .page-hero__bg-img,
+    .page-hero__poster img,
+    .page-hero__video {
+      object-position: center center;
+    }
+
+    .page-hero__overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(246, 248, 251, 0.94) 0%,
+        rgba(246, 248, 251, 0.82) 50%,
+        rgba(246, 248, 251, 0.45) 100%
+      );
+    }
+
+    .page-hero[data-video] .page-hero__overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(246, 248, 251, 0.97) 0%,
+        rgba(246, 248, 251, 0.9) 45%,
+        rgba(246, 248, 251, 0.7) 100%
+      );
+    }
+
+    .page-hero__slides {
+      margin-top: 14px;
+      max-width: 100%;
+    }
+    .page-hero__controls {
+      bottom: 16px;
+      padding: 0 24px;
+      font-size: 14px;
+    }
+    .page-hero__progress {
+      margin-left: 16px;
+      width: 110px;
+    }
+    .page-hero__toggle {
+      margin-left: 12px;
+      width: 30px;
+      height: 30px;
+    }
+
+    /* На тёмном скриме панель должна быть белой */
+    .page-hero[data-video] .page-hero__controls { color: #fff; }
+    .page-hero[data-video] .page-hero__progress { background: rgba(255, 255, 255, .25); }
+    .page-hero[data-video] .page-hero__progress-bar { background: #fff; }
+    .page-hero[data-video] .page-hero__toggle {
+      border-color: rgba(255, 255, 255, .45);
+      color: #fff;
+    }
+    .page-hero[data-video] .page-hero__toggle:hover {
+      border-color: #fff;
+      background: rgba(255, 255, 255, .12);
+    }
+
+    .page-hero__container {
+      padding: 0 24px;
+    }
+    .crumbs {
+      margin-bottom: 20px;
+    }
+    .crumbs__list {
+      font-size: 12px;
+      gap: 6px;
+    }
+    .crumbs__item { gap: 6px; }
+    .page-hero__title {
+      font-size: 28px;
+      max-width: 100%;
+    }
+    .page-hero__subtitle {
+      font-size: 14px;
+      margin-top: 14px;
+    }
+  }
+</style>
+
+<script>
+  const MOBILE_MQ = window.matchMedia('(max-width: 768px)');
+  const REDUCED_MQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const ROTATE_MS = 6500;
+
+  const allHeroes = () => document.querySelectorAll('.page-hero');
+
+  // Источник подставляем вручную: <source media> внутри <video> не работает
+  function applySource(video) {
+    const want = MOBILE_MQ.matches ? video.dataset.mobile : video.dataset.desktop;
+    if (want && video.dataset.applied !== want) {
+      video.dataset.applied = want;
+      video.src = want;
+      video.load();
+    }
+    video.muted = true;
+    video.playsInline = true;
+  }
+
+  // Единая точка правды: пауза, скрытая вкладка, reduced-motion
+  function syncHero(hero) {
+    const video = hero.querySelector('.page-hero__video');
+    const toggle = hero.querySelector('.page-hero__toggle');
+    const manualPause = hero.dataset.paused === '1';
+    const on = !manualPause && !document.hidden && !REDUCED_MQ.matches;
+
+    if (video) {
+      if (on) {
+        video.play().catch(() => video.classList.remove('is-ready'));
+      } else {
+        video.pause();
+      }
+    }
+
+    if (hero._rotation) {
+      if (on) hero._rotation.start();
+      else hero._rotation.stop();
+    }
+
+    if (toggle) {
+      toggle.dataset.state = on ? 'play' : 'paused';
+      toggle.setAttribute('aria-label', on ? 'Пауза' : 'Воспроизвести');
+    }
+  }
+
+  function initPageHero() {
+    allHeroes().forEach((hero) => {
+      // ---- Видео ----
+      const video = hero.querySelector('.page-hero__video');
+      if (video && hero.dataset.videoReady !== '1') {
+        hero.dataset.videoReady = '1';
+
+        video.addEventListener('canplay', () => video.classList.add('is-ready'), { once: true });
+        video.addEventListener('playing', () => video.classList.add('is-ready'));
+        video.addEventListener('error', () => {
+          video.classList.remove('is-ready');
+          console.warn('[page-hero] видео не загрузилось, остаётся постер');
+        });
+      }
+
+      // ---- Ротация подзаголовков ----
+      const wrap = hero.querySelector('[data-hero-slides]');
+      if (wrap && hero.dataset.rotateReady !== '1') {
+        const items = [...wrap.querySelectorAll('[data-hero-subtitle]')];
+
+        if (items.length > 1) {
+          hero.dataset.rotateReady = '1';
+
+          const currentEl = hero.querySelector('.page-hero__current');
+          const totalEl = hero.querySelector('.page-hero__total');
+          const barEl = hero.querySelector('.page-hero__progress-bar');
+
+          if (totalEl) totalEl.textContent = String(items.length).padStart(2, '0');
+
+          let index = 0;
+          let timer = null;
+
+          const render = () => {
+            items.forEach((el, i) => el.classList.toggle('is-active', i === index));
+            if (currentEl) currentEl.textContent = String(index + 1).padStart(2, '0');
+            if (barEl) barEl.style.width = ((index + 1) / items.length) * 100 + '%';
+          };
+
+          hero._rotation = {
+            start() {
+              this.stop();
+              timer = setInterval(() => {
+                index = (index + 1) % items.length;
+                render();
+              }, ROTATE_MS);
+            },
+            stop() {
+              if (timer) {
+                clearInterval(timer);
+                timer = null;
+              }
+            },
+            // Ручной переход: если автопрокрутка идёт — перезапускаем отсчёт
+            go(dir) {
+              const running = timer !== null;
+              index = (index + dir + items.length) % items.length;
+              render();
+              if (running) this.start();
+            },
+          };
+
+          render();
+        }
+      }
+
+      // ---- Кнопка паузы ----
+      const toggle = hero.querySelector('.page-hero__toggle');
+      if (toggle && hero.dataset.toggleReady !== '1') {
+        hero.dataset.toggleReady = '1';
+        toggle.addEventListener('click', () => {
+          hero.dataset.paused = hero.dataset.paused === '1' ? '0' : '1';
+          syncHero(hero);
+        });
+      }
+
+      // ---- Кнопки вперёд/назад ----
+      const nav = hero.querySelector('.page-hero__nav-group');
+      if (nav && hero.dataset.navReady !== '1') {
+        hero.dataset.navReady = '1';
+        nav.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-dir]');
+          if (!btn || !hero._rotation) return;
+          hero._rotation.go(btn.dataset.dir === 'next' ? 1 : -1);
+        });
+      }
+
+            // ---- Свайп/драг по секции (палец и мышь) ----
+      if (hero.dataset.dragReady !== '1') {
+        hero.dataset.dragReady = '1';
+
+        let startX = 0;
+        let startY = 0;
+        let activeId = null;
+
+        const reset = () => {
+          if (activeId === null) return;
+          activeId = null;
+          hero.classList.remove('is-dragging');
+        };
+
+        hero.addEventListener('pointerdown', (e) => {
+          if (!hero._rotation || !e.isPrimary) return;
+          if (e.target.closest('button')) return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+          activeId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+
+          // Курсор «хватающей» ладони только для мыши — на тачфоне это лишний класс
+          if (e.pointerType === 'mouse') hero.classList.add('is-dragging');
+        });
+
+        // Слушаем на window: если отпустить кнопку за пределами секции, pointerup всё равно поймаем
+        window.addEventListener('pointerup', (e) => {
+          if (activeId === null || e.pointerId !== activeId || !hero._rotation) return;
+
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          reset();
+
+          if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+          hero._rotation.go(dx < 0 ? 1 : -1);
+        });
+
+        window.addEventListener('pointercancel', (e) => {
+          if (e.pointerId === activeId) reset();
+        });
+      }
+
+      if (video) applySource(video);
+      syncHero(hero);
+    });
+  }
+
+  // Гейт: на первой загрузке ждём window.load
+  function scheduleInit() {
+    if (document.readyState === 'complete') {
+      initPageHero();
+    } else {
+      window.addEventListener('load', initPageHero, { once: true });
+    }
+  }
+
+  scheduleInit();
+  document.addEventListener('astro:page-load', scheduleInit);
+
+  document.addEventListener('visibilitychange', () => allHeroes().forEach(syncHero));
+  REDUCED_MQ.addEventListener('change', () => allHeroes().forEach(syncHero));
+  MOBILE_MQ.addEventListener('change', () => {
+    allHeroes().forEach((hero) => {
+      const video = hero.querySelector('.page-hero__video');
+      if (video) applySource(video);
+      syncHero(hero);
+    });
+  });
+</script>

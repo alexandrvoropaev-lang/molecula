@@ -18,6 +18,7 @@ import ScrollTop from '../components/ScrollTop.astro';
 import QuickPick from '../components/QuickPick.astro';
 import CookieBanner from '../components/CookieBanner.astro';
 import MobileContactBar from '../components/MobileContactBar.astro';
+import SnowEffect from '../components/SnowEffect.astro';
 import { ClientRouter } from 'astro:transitions';
 
 import { seoData } from '../data/seo';
@@ -170,6 +171,7 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
       <SocialWidget />
       <QuickPick />
       <ScrollTop />
+      <SnowEffect />
       <MobileContactBar />
       <CookieBanner />
 

@@ -45,8 +45,6 @@ export const problems: Problem[] = [
 { id: 'ubrat-pyatna', title: 'Убрать пигментные пятна' },
 { id: 'hegelat-volosy', title: 'Нежелательные волосы' },
 { id: 'ubrat-morsciny', title: 'Убрать морщины' },
-
-// ================= НОВЫЕ ID (добавлены для точности) =================
 { id: 'ghyperhidroz', title: 'Лечение гипергидроза (повышенной потливости)' },
 { id: 'pastoznost', title: 'Пастозность (склонность к отёкам)' },
 { id: 'bolevoy-sindrom', title: 'Болевой синдром' },
