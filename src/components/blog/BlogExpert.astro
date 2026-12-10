@@ -1,0 +1,137 @@
+---
+/**
+ * BlogExpert — блок «Материал проверен экспертом».
+ * Данные врача приходят из doctors.ts через data/blog/authors.ts.
+ */
+import { Image } from 'astro:assets';
+import { getImage } from '../../utils/getImage';
+import type { BlogAuthor } from '../../data/blog/types';
+import '../../styles/blog-tokens.css';
+
+interface Props {
+  author: BlogAuthor;
+  /** уже отформатированная дата проверки */
+  reviewDate?: string;
+  label?: string;
+}
+
+const { author, reviewDate, label = 'Материал проверен экспертом' } = Astro.props;
+const photo = author.photo ? getImage(author.photo) : null;
+---
+
+<aside class="blog-expert">
+  <p class="blog-expert__label">{label}</p>
+
+  <div class="blog-expert__body">
+    <div class="blog-expert__photo">
+      {photo ? (
+        <Image src={photo} alt={author.name} widths={[64, 128]} sizes="64px" loading="lazy" />
+      ) : author.photo ? (
+        <img src={author.photo} alt={author.name} loading="lazy" />
+      ) : (
+        <span class="blog-expert__initials" aria-hidden="true">
+          {author.name.trim().charAt(0)}
+        </span>
+      )}
+    </div>
+
+    <div class="blog-expert__info">
+      <p class="blog-expert__name">
+        {author.href ? (
+          <a href={author.href} class="blog-expert__name-link">{author.name}</a>
+        ) : (
+          author.name
+        )}
+      </p>
+      {author.position && <p class="blog-expert__position">{author.position}</p>}
+      {reviewDate && <p class="blog-expert__date">Дата проверки: {reviewDate}</p>}
+    </div>
+  </div>
+</aside>
+
+<style is:global>
+  .blog-expert {
+    margin-top: 40px;
+    padding: 24px 28px 26px;
+    background: var(--blog-soft);
+    border-radius: var(--blog-radius);
+  }
+
+  .blog-expert__label {
+    margin: 0 0 18px;
+    font-family: var(--blog-sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--blog-muted);
+  }
+
+  .blog-expert__body {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .blog-expert__photo {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #e3ded4;
+  }
+  .blog-expert__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .blog-expert__initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font-family: var(--blog-serif);
+    font-size: 24px;
+    color: var(--blog-muted);
+  }
+
+  .blog-expert__info { min-width: 0; }
+
+  .blog-expert__name {
+    margin: 0 0 4px;
+    font-family: var(--blog-serif);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--blog-heading);
+  }
+  .blog-expert__name-link {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .blog-expert__name-link:hover { color: var(--blog-accent-dark); }
+
+  .blog-expert__position {
+    margin: 0 0 6px;
+    font-family: var(--blog-sans);
+    font-size: 14px;
+    color: var(--blog-muted);
+  }
+  .blog-expert__date {
+    margin: 0;
+    font-family: var(--blog-sans);
+    font-size: 12px;
+    color: var(--blog-faint);
+  }
+
+  @media (max-width: 768px) {
+    .blog-expert { padding: 20px; margin-top: 32px; }
+    .blog-expert__photo { width: 54px; height: 54px; }
+    .blog-expert__name { font-size: 16px; }
+    .blog-expert__position { font-size: 13px; }
+  }
+</style>

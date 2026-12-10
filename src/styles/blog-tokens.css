@@ -1,0 +1,35 @@
+/* ============================================================
+   blog-tokens.css — общие переменные блога
+   Подключается каждым компонентом блога (Astro дедуплицирует).
+   ============================================================ */
+
+:root {
+  /* фоны */
+  --blog-bg: #f6f4ef;          /* фон страницы статьи */
+  --blog-surface: #ffffff;     /* карточки */
+  --blog-soft: #f3f0e9;        /* мягкие плашки: цитаты, карточка эксперта */
+
+  /* текст */
+  --blog-text: #2c3e50;
+  --blog-heading: #1f2d38;
+  --blog-muted: #5a6b7a;
+  --blog-faint: #8a94a0;
+
+  /* линии и акценты */
+  --blog-line: #e8e4dc;
+  --blog-accent: #a0b9e4;
+  --blog-accent-dark: #7f9cd6;
+  --blog-gold: #d9be88;
+
+  /* шрифты */
+  --blog-sans: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --blog-serif: 'Playfair Display', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+
+  /* геометрия */
+  --blog-radius-lg: 24px;
+  --blog-radius: 18px;
+  --blog-radius-sm: 12px;
+
+  /* отступ sticky-элементов от верха (высота вашего header + запас) */
+  --blog-sticky-offset: 96px;
+}

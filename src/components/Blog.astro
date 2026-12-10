@@ -1,21 +1,33 @@
 ---
-import { Image } from 'astro:assets'; // <-- ИМПОРТ КОМПОНЕНТА КАРТИНКИ
+/**
+ * Blog — слайдер последних статей (главная, страницы услуг).
+ * Карточка вынесена в blog/BlogCard.astro.
+ */
 import { posts as allPosts } from '../data/blog';
-import { getImage } from '../utils/getImage'; // <-- ИМПОРТ НАШЕЙ ФУНКЦИИ
+import type { BlogPost } from '../data/blog/types';
+import { toCardPost } from '../data/blog/utils';
+import BlogCard from './blog/BlogCard.astro';
+import '../styles/blog-tokens.css';
 
 interface Props {
   title?: string;
+  /** какие статьи показать — по slug */
   ids?: string[];
+  /** ссылка «Все статьи» под заголовком */
+  allLink?: string;
 }
 
 const {
   title = 'Новости и полезные статьи',
   ids = [],
+  allLink = '/blog/',
 } = Astro.props;
 
-const displayPosts = ids.length > 0 
-  ? ids.map(id => allPosts.find(p => p.slug === id)).filter(Boolean) 
-  : allPosts.slice(0, 6);
+const selected: BlogPost[] = ids
+  .map((id) => allPosts.find((post) => post.slug === id))
+  .filter(Boolean) as BlogPost[];
+
+const displayPosts = selected.map(toCardPost);
 ---
 
 <section class="blog" data-blog>
@@ -24,69 +36,47 @@ const displayPosts = ids.length > 0
 
     <div class="blog__slider swiper">
       <div class="swiper-wrapper">
-        {displayPosts.map((p) => {
-          // Получаем метаданные картинки через нашу функцию
-          const img = getImage(p.image);
-          
-          return (
-            <div class="swiper-slide blog__slide">
-              <article class="blog__card">
-                <div class="blog__card-image">
-                  {/* Если картинка найдена в assets, используем умный компонент Image */}
-                  {img ? (
-                    <Image 
-                      src={img} 
-                      alt={p.cardTitle} 
-                      loading="lazy" 
-                      widths={[400, 800]} 
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                    />
-                  ) : (
-                    /* Запасной вариант, если картинка не найдена (чтобы ничего не сломалось) */
-                    <img src={p.image} alt={p.cardTitle} loading="lazy" />
-                  )}
-                  <div class="blog__date">{p.date}</div>
-                </div>
-                <div class="blog__card-body">
-                  <h3 class="blog__card-title">{p.cardTitle}</h3>
-                  <p class="blog__card-excerpt">{p.excerpt}</p>
-                  <a href={`/blog/${p.slug}/`} class="blog__card-link">
-                    Читать дальше
-                    <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8">
-                      <path d="M1 6h15M12 1l5 5-5 5"/>
-                    </svg>
-                  </a>
-                </div>
-              </article>
-            </div>
-          );
-        })}
+        {displayPosts.map((post) => (
+          <div class="swiper-slide blog__slide">
+            <BlogCard post={post} variant="slider" />
+          </div>
+        ))}
       </div>
     </div>
 
     <div class="blog__controls">
       <button type="button" class="blog__arrow blog__arrow--prev" aria-label="Назад">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="m15 18-6-6 6-6"/>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="m15 18-6-6 6-6" />
         </svg>
       </button>
-      <div class="blog__progress">
+
+      <div class="blog__progress" role="presentation">
         <div class="blog__progress-bar"></div>
       </div>
+
       <button type="button" class="blog__arrow blog__arrow--next" aria-label="Вперёд">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="m9 18 6-6-6-6"/>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="m9 18 6-6-6-6" />
         </svg>
       </button>
     </div>
+
+    {allLink && (
+      <a href={allLink} class="blog__all-link">
+        Все статьи
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M1 6h15M12 1l5 5-5 5" />
+        </svg>
+      </a>
+    )}
   </div>
 </section>
 
 <style is:global>
-  /* ================= СЕКЦИЯ ================= */
   .blog {
     padding: 70px 0 80px;
-    background: #fff;
+    background: var(--blog-surface);
   }
   .blog__container {
     max-width: 1200px;
@@ -95,118 +85,18 @@ const displayPosts = ids.length > 0
   }
   .blog__title {
     text-align: center;
-    margin-bottom: 32px;
+    margin: 0 0 32px;
   }
 
-  /* ================= СЛАЙДЕР ================= */
   .blog__slider {
     overflow: hidden;
     padding: 10px 0 20px;
   }
   .blog__slide {
+    display: flex;
     height: auto;
-    display: flex;
   }
 
-  /* ================= КАРТОЧКА ================= */
-  .blog__card {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    background: #fff;
-    border: 1px solid #ececec;
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow: 0 8px 18px rgba(44, 62, 80, 0.05);
-    transition: transform .3s ease, box-shadow .3s ease;
-  }
-  .blog__card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 18px 28px rgba(44, 62, 80, 0.12);
-  }
-
-  .blog__card-image {
-    position: relative;
-    aspect-ratio: 16 / 11;
-    overflow: hidden;
-    background: #eef2f5;
-  }
-  /* Применяем стили и к нашей оптимизированной картинке */
-  .blog__card-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform .45s ease;
-  }
-  .blog__card:hover .blog__card-image img {
-    transform: scale(1.04);
-  }
-  .blog__date {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    background: rgba(44, 62, 80, 0.7);
-    backdrop-filter: blur(4px);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 6px 12px;
-    border-radius: 100px;
-    font-family: 'Montserrat', sans-serif;
-    z-index: 2;
-  }
-
-  .blog__card-body {
-    display: flex;
-    flex-direction: column;
-    padding: 22px 22px 24px;
-    flex: 1;
-  }
-  .blog__card-title {
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 700;
-    color: #2c3e50;
-    font-size: 18px;
-    line-height: 1.3;
-    margin: 0 0 12px;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    min-height: 47px;
-  }
-  .blog__card-excerpt {
-    color: #5a6b7a;
-    font-size: 14px;
-    line-height: 1.5;
-    margin: 0 0 20px;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .blog__card-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 11px 22px;
-    border-radius: 100px;
-    background: #d9be88; 
-    color: #333;
-    font-size: 13px;
-    font-weight: 500;
-    text-decoration: none;
-    margin-top: auto;
-    align-self: flex-start;
-    transition: background .25s ease, gap .25s ease;
-  }
-  .blog__card-link:hover {
-    background: #a0b9e4;
-    gap: 14px;
-  }
-
-  /* ================= КОНТРОЛЫ ================= */
   .blog__controls {
     display: flex;
     align-items: center;
@@ -214,63 +104,61 @@ const displayPosts = ids.length > 0
     margin-top: 34px;
   }
   .blog__arrow {
-    width: 34px;
-    height: 34px;
-    border: none;
-    background: transparent;
-    color: #a0b9e4;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    padding: 0;
     flex-shrink: 0;
-    transition: color .2s ease, opacity .2s ease;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--blog-accent);
+    cursor: pointer;
+    transition: color 0.2s ease, opacity 0.2s ease;
   }
-  .blog__arrow:hover { color: #7f9cd6; }
+  .blog__arrow:hover { color: var(--blog-accent-dark); }
   .blog__arrow.swiper-button-disabled {
     opacity: 0.3;
     pointer-events: none;
   }
+
   .blog__progress {
     position: relative;
-    height: 2px;
     flex: 1;
+    height: 2px;
+    border-radius: 1px;
     background: #e8e2d8;
     overflow: hidden;
-    border-radius: 1px;
   }
   .blog__progress-bar {
     position: absolute;
     top: 0;
     left: 0;
-    height: 100%;
     width: 0;
-    background: #2c3e50;
-    transition: left .35s ease, width .35s ease;
+    height: 100%;
+    background: var(--blog-text);
+    transition: left 0.35s ease, width 0.35s ease;
   }
 
-  /* ================= ПЛАНШЕТ ================= */
-  @media (max-width: 1024px) {
-    .blog__card-title { font-size: 16px; min-height: 42px; }
-    .blog__card-excerpt { font-size: 13px; }
+  .blog__all-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+    font-family: var(--blog-sans);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--blog-text);
+    text-decoration: none;
+    transition: color 0.2s ease, gap 0.2s ease;
   }
+  .blog__all-link:hover { color: var(--blog-accent); gap: 14px; }
 
-  /* ================= МОБИЛЬНЫЙ ================= */
   @media (max-width: 768px) {
-    .blog {
-      padding: 40px 0 50px;
-    }
-    .blog__container {
-      padding: 0 24px;
-    }
-    .blog__title {
-      margin-bottom: 24px;
-    }
-    .blog__card-title { font-size: 16px; min-height: 0; }
-    .blog__card-body { padding: 18px 18px 20px; }
-    .blog__card-excerpt { font-size: 13px; }
-    .blog__card-link { font-size: 12px; padding: 10px 18px; }
+    .blog { padding: 40px 0 50px; }
+    .blog__container { padding: 0 24px; }
+    .blog__title { margin-bottom: 24px; }
     .blog__controls { margin-top: 24px; gap: 12px; }
     .blog__arrow { width: 30px; height: 30px; }
   }
@@ -282,19 +170,19 @@ const displayPosts = ids.length > 0
   function initBlog() {
     document.querySelectorAll('[data-blog]').forEach((root) => {
       const sliderEl = root.querySelector('.blog__slider');
-      if (!sliderEl) return;
+      if (!sliderEl || sliderEl.classList.contains('swiper-initialized')) return;
 
       const prevBtn = root.querySelector('.blog__arrow--prev');
       const nextBtn = root.querySelector('.blog__arrow--next');
       const barEl = root.querySelector('.blog__progress-bar');
 
-      const swiper = new Swiper(sliderEl, {
+      const swiper = new Swiper(sliderEl as HTMLElement, {
         slidesPerView: 1,
         spaceBetween: 20,
         speed: 600,
         grabCursor: true,
         watchOverflow: true,
-        navigation: { prevEl: prevBtn, nextEl: nextBtn },
+        navigation: { prevEl: prevBtn as HTMLElement, nextEl: nextBtn as HTMLElement },
         breakpoints: {
           0: { slidesPerView: 1, spaceBetween: 16 },
           640: { slidesPerView: 2, spaceBetween: 18 },
@@ -309,14 +197,15 @@ const displayPosts = ids.length > 0
 
       function updateProgress(sw) {
         const spv = Number(sw.params.slidesPerView) || 1;
-        const total = sw.slides.length;
+        const total = sw.slides.length || 1;
         const maxIndex = Math.max(1, total - spv);
         const pos = Math.min(sw.realIndex, maxIndex);
         const width = (spv / total) * 100;
         const left = (pos / total) * 100;
+
         if (barEl) {
-          barEl.style.width = width + '%';
-          barEl.style.left = left + '%';
+          (barEl as HTMLElement).style.width = width + '%';
+          (barEl as HTMLElement).style.left = left + '%';
         }
       }
     });

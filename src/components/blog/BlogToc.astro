@@ -1,0 +1,168 @@
+---
+/**
+ * BlogToc — «Содержание» статьи.
+ * Список строится на этапе сборки из h2/h3 контента (см. buildToc в utils.ts).
+ * Активный пункт подсвечивается при скролле (см. скрипт ниже).
+ * Липкость задаётся обёрткой на странице (.blog-post__aside).
+ */
+import type { TocItem } from '../../data/blog/types';
+import '../../styles/blog-tokens.css';
+
+interface Props {
+  items: TocItem[];
+  title?: string;
+}
+
+const { items, title = 'Содержание' } = Astro.props;
+const visible = items.filter((item) => item.level === 2);
+const list = visible.length > 1 ? visible : items;
+---
+
+{list.length > 1 && (
+  <nav class="blog-toc" aria-label="Содержание статьи" data-blog-toc>
+    <p class="blog-toc__title">{title}</p>
+
+    <ol class="blog-toc__list">
+      {list.map((item, index) => (
+        <li class:list={['blog-toc__item', `blog-toc__item--h${item.level}`]}>
+          <a href={`#${item.id}`} class="blog-toc__link" data-toc-link>
+            <span class="blog-toc__num">{String(index + 1).padStart(2, '0')}</span>
+            <span class="blog-toc__text">{item.text}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}
+
+<style is:global>
+  .blog-toc {
+    background: var(--blog-surface);
+    border-radius: var(--blog-radius);
+    padding: 26px 24px 24px;
+  }
+
+  .blog-toc__title {
+    margin: 0 0 16px;
+    font-family: var(--blog-sans);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--blog-heading);
+  }
+
+  .blog-toc__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+  }
+
+  .blog-toc__item { margin: 0; }
+
+  .blog-toc__link {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 10px 8px 8px;
+    margin: 0 -10px 2px -8px;
+    border-radius: 8px;
+    font-family: var(--blog-sans);
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--blog-muted);
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .blog-toc__link:hover {
+    background: #f7f5f0;
+    color: var(--blog-text);
+  }
+
+  .blog-toc__num {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: #b6b1a6;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.2s ease;
+  }
+
+  .blog-toc__text { }
+
+  .blog-toc__link.is-active {
+    background: #f1ede4;
+    color: var(--blog-heading);
+    font-weight: 600;
+  }
+  .blog-toc__link.is-active .blog-toc__num { color: var(--blog-text); }
+
+  @media (max-width: 900px) {
+    .blog-toc { padding: 20px 18px; border-radius: var(--blog-radius-sm); }
+    .blog-toc__title { font-size: 15px; margin-bottom: 12px; }
+    .blog-toc__link { font-size: 13px; padding: 7px 8px; margin: 0 0 1px; }
+    .blog-toc__link.is-active { background: #f7f5f0; }
+  }
+</style>
+
+<script>
+  function initTocHighlight() {
+    document.querySelectorAll('[data-blog-toc]').forEach((nav) => {
+      if (nav.hasAttribute('data-ready')) return;
+      nav.setAttribute('data-ready', '');
+
+      const links = Array.from(
+        nav.querySelectorAll('[data-toc-link]'),
+      ) as HTMLAnchorElement[];
+      if (!links.length) return;
+
+      const targets = links
+        .map((link) => {
+          const id = link.getAttribute('href')?.slice(1) ?? '';
+          const el = id ? document.getElementById(id) : null;
+          return el ? { id, el } : null;
+        })
+        .filter(Boolean) as { id: string; el: HTMLElement }[];
+
+      if (!targets.length) return;
+
+      const setActive = (id: string) => {
+        links.forEach((link) =>
+          link.classList.toggle('is-active', link.getAttribute('href') === `#${id}`),
+        );
+      };
+
+      const update = () => {
+        const offset = 160;
+        let current = targets[0];
+
+        for (const target of targets) {
+          if (target.el.getBoundingClientRect().top - offset <= 0) current = target;
+        }
+
+        // дошли до конца страницы — подсвечиваем последний пункт
+        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 4) {
+          current = targets[targets.length - 1];
+        }
+
+        setActive(current.id);
+      };
+
+      let ticking = false;
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(() => {
+            update();
+            ticking = false;
+          });
+        },
+        { passive: true },
+      );
+
+      update();
+    });
+  }
+
+  document.addEventListener('astro:page-load', initTocHighlight);
+</script>

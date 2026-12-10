@@ -1,0 +1,221 @@
+---
+/**
+ * BlogHero — шапка статьи: крошки, H1, подзаголовок, дата, время чтения,
+ * «поделиться» и квадратная (1:1) картинка справа / сверху на мобильных.
+ */
+import { Image } from 'astro:assets';
+import BlogShare from './BlogShare.astro';
+import { getImage } from '../../utils/getImage';
+import '../../styles/blog-tokens.css';
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  title: string;
+  excerpt?: string;
+  date?: string;
+  dateTime?: string;
+  readingTime?: number;
+  image: string;
+  imageAlt?: string;
+  breadcrumbs?: Crumb[];
+  shareUrl: string;
+}
+
+const {
+  title,
+  excerpt,
+  date,
+  dateTime,
+  readingTime,
+  image,
+  imageAlt = title,
+  breadcrumbs = [],
+  shareUrl,
+} = Astro.props;
+
+const img = getImage(image);
+---
+
+<header class="blog-hero">
+  <div class="blog-hero__grid">
+    {breadcrumbs.length > 0 && (
+      <nav class="blog-hero__crumbs" aria-label="Хлебные крошки">
+        <ol class="blog-hero__crumbs-list">
+          {breadcrumbs.map((crumb, index) => (
+            <li class="blog-hero__crumbs-item">
+              {index > 0 && <span class="blog-hero__crumbs-sep" aria-hidden="true">/</span>}
+              {crumb.href ? (
+                <a href={crumb.href} class="blog-hero__crumbs-link">{crumb.label}</a>
+              ) : (
+                <span class="blog-hero__crumbs-current" aria-current="page">{crumb.label}</span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+
+    <div class="blog-hero__body">
+      <h1 class="blog-hero__title">{title}</h1>
+
+      {excerpt && <p class="blog-hero__excerpt">{excerpt}</p>}
+
+      <div class="blog-hero__meta">
+        {date && <time class="blog-hero__date" datetime={dateTime}>{date}</time>}
+        {date && readingTime && <span class="blog-hero__dot" aria-hidden="true">·</span>}
+        {readingTime && <span class="blog-hero__reading">{readingTime} мин чтения</span>}
+      </div>
+
+      <BlogShare url={shareUrl} title={title} variant="inline" />
+    </div>
+
+    <figure class="blog-hero__media">
+      {img ? (
+        <Image
+          src={img}
+          alt={imageAlt}
+          widths={[420, 640, 900]}
+          sizes="(max-width: 900px) 100vw, 440px"
+          loading="eager"
+          fetchpriority="high"
+        />
+      ) : (
+        <img src={image} alt={imageAlt} />
+      )}
+    </figure>
+  </div>
+</header>
+
+<style is:global>
+  .blog-hero {
+    background: var(--blog-surface);
+    border-radius: var(--blog-radius-lg);
+    padding: 34px 40px 40px;
+  }
+
+  .blog-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 440px;
+    grid-template-areas:
+      'crumbs media'
+      'body   media';
+    column-gap: 56px;
+    row-gap: 22px;
+    align-items: start;
+  }
+
+  .blog-hero__crumbs { grid-area: crumbs; }
+  .blog-hero__body { grid-area: body; align-self: end; }
+
+  .blog-hero__crumbs-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--blog-sans);
+    font-size: 13px;
+    color: var(--blog-faint);
+  }
+  .blog-hero__crumbs-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .blog-hero__crumbs-sep { color: #c3cad3; }
+  .blog-hero__crumbs-link {
+    color: var(--blog-faint);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .blog-hero__crumbs-link:hover { color: var(--blog-accent); }
+  .blog-hero__crumbs-current { color: var(--blog-muted); }
+
+  .blog-hero__title {
+    margin: 0 0 18px;
+    font-family: var(--blog-serif);
+    font-size: 44px;
+    font-weight: 500;
+    line-height: 1.16;
+    letter-spacing: -0.015em;
+    color: var(--blog-heading);
+  }
+
+  .blog-hero__excerpt {
+    max-width: 620px;
+    margin: 0 0 22px;
+    font-family: var(--blog-sans);
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--blog-muted);
+  }
+
+  .blog-hero__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
+    font-family: var(--blog-sans);
+    font-size: 13px;
+    color: var(--blog-faint);
+  }
+  .blog-hero__dot { color: #c3cad3; }
+
+  .blog-hero__media {
+    grid-area: media;
+    margin: 0;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: var(--blog-radius);
+    background: #eef2f5;
+  }
+  .blog-hero__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ---------- планшет ---------- */
+  @media (max-width: 1100px) {
+    .blog-hero { padding: 28px 30px 32px; }
+    .blog-hero__grid {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      column-gap: 36px;
+    }
+    .blog-hero__title { font-size: 36px; }
+  }
+
+  /* ---------- мобильный: картинка идёт сразу под крошками ---------- */
+  @media (max-width: 860px) {
+    .blog-hero {
+      padding: 20px 20px 26px;
+      border-radius: var(--blog-radius);
+    }
+    .blog-hero__grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'crumbs'
+        'media'
+        'body';
+      row-gap: 18px;
+    }
+    .blog-hero__title {
+      font-size: 27px;
+      line-height: 1.22;
+      margin-bottom: 14px;
+    }
+    .blog-hero__excerpt { font-size: 14px; margin-bottom: 18px; }
+    .blog-hero__meta { margin-bottom: 18px; font-size: 12px; }
+    .blog-hero__media { border-radius: var(--blog-radius-sm); }
+    .blog-hero__crumbs-list { font-size: 12px; gap: 6px; }
+    .blog-hero__crumbs-item { gap: 6px; }
+  }
+</style>

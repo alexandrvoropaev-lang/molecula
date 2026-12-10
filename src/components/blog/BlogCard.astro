@@ -1,0 +1,191 @@
+---
+/**
+ * BlogCard — единственная карточка статьи.
+ * Используется и в слайдере (Blog.astro), и в сетке (BlogGrid.astro),
+ * и в блоке «Смотрите также».
+ */
+import { Image } from 'astro:assets';
+import { getImage } from '../../utils/getImage';
+import type { BlogCardPost } from '../../data/blog/types';
+import '../../styles/blog-tokens.css';
+
+interface Props {
+  post: BlogCardPost;
+  /** 'grid' — карточка в сетке, 'slider' — в слайдере (высота 100%) */
+  variant?: 'grid' | 'slider';
+  /** заголовок уровня: на странице статьи карточки вторичны */
+  headingLevel?: 2 | 3;
+  [key: string]: any;
+}
+
+const { post, variant = 'grid', headingLevel = 3, ...rest } = Astro.props;
+const img = getImage(post.image);
+const Heading = `h${headingLevel}` as any;
+---
+
+<article class:list={['blog-card', `blog-card--${variant}`]} {...rest}>
+  <div class="blog-card__media">
+    <a href={post.href} class="blog-card__media-link" tabindex="-1" aria-hidden="true">
+      {img ? (
+        <Image
+          src={img}
+          alt={post.title}
+          loading="lazy"
+          widths={[360, 720]}
+          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        />
+      ) : (
+        <img src={post.image} alt={post.title} loading="lazy" />
+      )}
+    </a>
+    <span class="blog-card__date">{post.date}</span>
+  </div>
+
+  <div class="blog-card__body">
+    <Heading class="blog-card__title">
+      <a href={post.href} class="blog-card__title-link">{post.title}</a>
+    </Heading>
+
+    <p class="blog-card__excerpt">{post.excerpt}</p>
+
+    <div class="blog-card__footer">
+
+
+      <a href={post.href} class="blog-card__link">
+        {post.linkText || 'Читать дальше'}
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M1 6h15M12 1l5 5-5 5" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</article>
+
+<style is:global>
+  .blog-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: var(--blog-surface);
+    border: 1px solid #ececec;
+    border-radius: var(--blog-radius);
+    overflow: hidden;
+    box-shadow: 0 8px 18px rgba(44, 62, 80, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .blog-card--slider { height: 100%; }
+
+  .blog-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 28px rgba(44, 62, 80, 0.12);
+  }
+
+  .blog-card__media {
+    position: relative;
+    aspect-ratio: 16 / 11;
+    overflow: hidden;
+    background: #eef2f5;
+  }
+  .blog-card__media-link { display: block; height: 100%; }
+  .blog-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s ease;
+  }
+  .blog-card:hover .blog-card__media img { transform: scale(1.04); }
+
+  .blog-card__date {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    padding: 6px 12px;
+    border-radius: 100px;
+    background: rgba(44, 62, 80, 0.7);
+    backdrop-filter: blur(4px);
+    color: #fff;
+    font-family: var(--blog-sans);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .blog-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 22px 22px 24px;
+  }
+
+  .blog-card__title {
+    margin: 0 0 12px;
+    font-family: var(--blog-sans);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--blog-text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 47px;
+  }
+  .blog-card__title-link {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .blog-card__title-link:hover { color: var(--blog-accent-dark); }
+
+  .blog-card__excerpt {
+    margin: 0 0 20px;
+    font-family: var(--blog-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--blog-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .blog-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    margin-top: auto;
+  }
+
+
+  .blog-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 22px;
+    border-radius: 100px;
+    background: var(--blog-gold);
+    color: #333;
+    font-family: var(--blog-sans);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.25s ease, gap 0.25s ease;
+  }
+  .blog-card__link:hover { background: var(--blog-accent); gap: 14px; }
+
+  @media (max-width: 1024px) {
+    .blog-card__title { font-size: 16px; min-height: 42px; }
+    .blog-card__excerpt { font-size: 13px; }
+  }
+
+  @media (max-width: 768px) {
+    .blog-card__title { font-size: 16px; min-height: 0; }
+    .blog-card__body { padding: 18px 18px 20px; }
+    .blog-card__excerpt { font-size: 13px; }
+    .blog-card__link { padding: 10px 18px; font-size: 12px; }
+  }
+</style>

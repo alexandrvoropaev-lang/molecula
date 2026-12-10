@@ -365,9 +365,21 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
       }
 
       /* ================= ОТПРАВКА ФОРМ ================= */
-      function initForm(form) {
+           function initForm(form) {
         if (form.dataset.formInitialized === '1') return;
         form.dataset.formInitialized = '1';
+
+        /* Метка времени: ставится в браузере. У ботов, которые шлют POST
+           напрямую на send.php, такого поля нет — их заявка не пройдёт.
+           Поле создаётся в JS, поэтому в HTML его нет вовсе. */
+        let tsInput = form.querySelector('input[name="_t"]');
+        if (!tsInput) {
+          tsInput = document.createElement('input');
+          tsInput.type = 'hidden';
+          tsInput.name = '_t';
+          form.appendChild(tsInput);
+        }
+        tsInput.value = String(Date.now());
 
         const nameInput = form.querySelector('input[name="name"]');
         const phoneInput = form.querySelector('input[name="phone"]');
@@ -476,8 +488,10 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
                 }
                 // ⬆️ конец вставки
 
-                form.reset();
+                            form.reset();
                 if (phoneInput) phoneInput.value = '';
+                const tsRefresh = form.querySelector('input[name="_t"]');
+                if (tsRefresh) tsRefresh.value = String(Date.now());
                 const modal = form.closest('.modal');
                 if (modal) closeModal(modal);
                 if (window.openThanksModal) window.openThanksModal();
@@ -656,5 +670,36 @@ const ogImageUrl = new URL(ogImage, baseUrl).toString();
     </script>
 
     <pagefind-modal></pagefind-modal>
+    <script is:inline>
+  (function () {
+    function stampForms() {
+      document.querySelectorAll('form[data-form]').forEach(function (form) {
+        // время открытия страницы
+        var t = form.querySelector('input[name="_t"]');
+        if (!t) {
+          t = document.createElement('input');
+          t.type = 'hidden';
+          t.name = '_t';
+          form.appendChild(t);
+        }
+    t.value = String(Date.now());
+
+        // тип формы
+        var ft = form.querySelector('input[name="form_type"]');
+        if (!ft) {
+          ft = document.createElement('input');
+          ft.type = 'hidden';
+          ft.name = 'form_type';
+          form.appendChild(ft);
+        }
+        ft.value = form.getAttribute('data-form') || 'form';
+      });
+    }
+
+    document.addEventListener('astro:page-load', stampForms);
+    document.addEventListener('DOMContentLoaded', stampForms);
+    if (document.readyState !== 'loading') stampForms();
+  })();
+</script>
   </body>
 </html>

@@ -1,0 +1,39 @@
+/* ============================================================
+   blog-crumbs.css — хлебные крошки блога
+   Подключается компонентом blog/BlogBreadcrumbs.astro.
+   ============================================================ */
+
+.blog-crumbs__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--blog-sans);
+  font-size: 13px;
+  color: var(--blog-faint);
+}
+
+.blog-crumbs__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.blog-crumbs__sep { color: #c3cad3; }
+
+.blog-crumbs__link {
+  color: var(--blog-faint);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.blog-crumbs__link:hover { color: var(--blog-accent); }
+
+.blog-crumbs__current { color: var(--blog-muted); }
+
+@media (max-width: 768px) {
+  .blog-crumbs__list { font-size: 12px; gap: 6px; }
+  .blog-crumbs__item { gap: 6px; }
+}

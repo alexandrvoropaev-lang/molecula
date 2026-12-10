@@ -1,8 +1,24 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import PageHero from '../../components/PageHero.astro';
-import OnlineBooking from '../../components/OnlineBooking.astro';
-import { posts } from '../../data/blog';
+import Blog from '../../components/Blog.astro';
+import BlogHero from '../../components/blog/BlogHero.astro';
+import BlogToc from '../../components/blog/BlogToc.astro';
+import BlogShare from '../../components/blog/BlogShare.astro';
+import BlogExpert from '../../components/blog/BlogExpert.astro';
+
+import { posts, blogConfig, getCategoryLabel } from '../../data/blog';
+import {
+  buildToc,
+  formatDate,
+  getRelatedPosts,
+  readingTime,
+  toISODate,
+} from '../../data/blog/utils';
+import { getAuthor } from '../../data/blog/authors';
+import type { BlogPost } from '../../data/blog/types';
+
+import '../../styles/blog-tokens.css';
+import '../../styles/blog-prose.css';
 
 export function getStaticPaths() {
   return posts.map((post) => ({
@@ -11,145 +27,187 @@ export function getStaticPaths() {
   }));
 }
 
-const { post } = Astro.props;
+const { post } = Astro.props as { post: BlogPost };
 
-const categoryNames: Record<string, string> = {
-  care: 'Уход за кожей',
-  injection: 'Инъекции',
-  massage: 'Массаж',
-  laser: 'Лазерные процедуры'
-};
+/* контент → HTML с id у заголовков + оглавление */
+const { html, toc } = buildToc(post.content, post.tocIds ?? {});
+
+const minutes = post.readingTime ?? readingTime(post.content);
+const dateLabel = formatDate(post.date);
+const dateTime = toISODate(post.date);
+
+/* эксперт из doctors.ts */
+const expert = blogConfig.showExpertCard
+  ? getAuthor(post.reviewerId || blogConfig.defaultExpertId)
+  : null;
+const reviewDate = formatDate(post.reviewDate || post.date);
+
+/* связанные статьи */
+/* «Смотрите также» — карусели нужны слаги статей, а не объекты карточек */
+const relatedIds = getRelatedPosts(post, posts, blogConfig.relatedCount ?? 6).map( (item: any) => item.slug, );
+
+/* абсолютная ссылка для шеринга */
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
+const shareUrl = canonical.href;
+
+const breadcrumbs = [
+  { label: 'Главная', href: '/' },
+  { label: 'Блог', href: '/blog/' },
+  { label: getCategoryLabel(post.category), href: `/blog/#${post.category}` },
+  { label: post.breadcrumbTitle },
+];
 ---
 
-<Layout
-  title={post.seoTitle}
-  description={post.description}
->
-  <PageHero
-    title={post.h1Title}
-    image="/images/page-hero/blog.jpg"
-  >
-    <!-- Вставляем крошки в специальный слот -->
-    <nav slot="breadcrumbs" class="crumbs" aria-label="Хлебные крошки">
-      <ol class="crumbs__list">
-        <li class="crumbs__item">
-          <a href="/" class="crumbs__link">Главная</a>
-        </li>
-        <li class="crumbs__item">
-          <span class="crumbs__sep" aria-hidden="true">/</span>
-          <a href="/blog/" class="crumbs__link">Блог</a>
-        </li>
-        <li class="crumbs__item">
-          <span class="crumbs__sep" aria-hidden="true">/</span>
-          <a href={`/blog/#${post.category}`} class="crumbs__link">
-            {categoryNames[post.category] || 'Статья'}
-          </a>
-        </li>
-        <li class="crumbs__item">
-          <span class="crumbs__sep" aria-hidden="true">/</span>
-          <span class="crumbs__current">{post.breadcrumbTitle}</span>
-        </li>
-      </ol>
-    </nav>
+<Layout title={post.seoTitle} description={post.description}>
+  <div class="blog-post">
+    <div class="blog-post__container">
+      <BlogHero
+        title={post.h1Title}
+        excerpt={post.excerpt}
+        date={dateLabel}
+        dateTime={dateTime}
+        readingTime={minutes}
+        image={post.image}
+        breadcrumbs={breadcrumbs}
+        shareUrl={shareUrl}
+      />
 
-    <div class="article-meta">
-      <span class="article-badge">
-        {categoryNames[post.category] || 'Статья'}
-      </span>
-      <span class="article-date">{post.date}</span>
-    </div>
-  </PageHero>
+      <div class="blog-post__layout">
+        <aside class="blog-post__aside">
+          <BlogToc items={toc} />
+        </aside>
 
-  <section class="article-content">
-    <div class="article-content__container">
-      
-      <div class="prose" set:html={post.content} />
+        <div class="blog-post__main">
+          <article class="blog-prose" set:html={html} />
 
-      <div class="article-content__footer">
-        <a href="/blog/" class="btn-back">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          {expert && <BlogExpert author={expert} reviewDate={reviewDate} />}
+
+          <BlogShare url={shareUrl} title={post.h1Title} variant="card" />
+        </div>
+      </div>
+
+      <div class="blog-post__footer">
+        <a href="/blog/" class="blog-post__back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
           </svg>
           Вернуться ко всем статьям
         </a>
       </div>
-
     </div>
-  </section>
 
-  <OnlineBooking />
+    {relatedIds.length > 0 && (
+      <Blog title={blogConfig.relatedTitle ?? 'Смотрите также'} ids={relatedIds} />
+    )}
+  </div>
 </Layout>
 
 <style is:global>
-  /* ... (Оставляем все стили без изменений, они не касаются нашей задачи) ... */
-  .article-meta {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-top: 16px;
+  .blog-post {
+    background: var(--blog-bg);
+    padding: 28px 0 72px;
   }
-  .article-badge {
-    display: inline-block;
-    background-color: #a0b9e4;
-    color: #ffffff;
-    padding: 6px 16px;
-    border-radius: 100px;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 12px;
-    font-weight: 500;
-    white-space: nowrap;
-    line-height: 1.2;
-  }
-  .article-date {
-    font-family: 'Montserrat', sans-serif;
-    font-size: 14px;
-    color: #5a6b7a;
-  }
-  .article-content {
-    padding: 40px 0 80px;
-    background: #fff;
-  }
-  .article-content__container {
-    max-width: 800px;
+  .blog-post__container {
+    max-width: 1200px;
     margin: 0 auto;
-    padding: 0 24px;
+    padding: 0 40px;
   }
-  .prose {
-    font-family: 'Montserrat', sans-serif;
-    color: #2c3e50;
-    font-size: 16px;
-    line-height: 1.75;
+
+  /* ---------- сетка: содержание слева, статья справа ---------- */
+  .blog-post__layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+    margin-top: 20px;
   }
-  .prose h2 { font-size: 26px; font-weight: 500; margin: 40px 0 20px; color: #2c3e50; line-height: 1.3; }
-  .prose h3 { font-size: 22px; font-weight: 500; margin: 30px 0 16px; color: #2c3e50; }
-  .prose p { margin-bottom: 20px; }
-  .prose ul { list-style-type: disc; margin-bottom: 24px; padding-left: 24px; }
-  .prose ol { list-style-type: decimal; margin-bottom: 24px; padding-left: 24px; }
-  .prose li { margin-bottom: 10px; padding-left: 4px; }
-  .prose img { max-width: 100%; height: auto; border-radius: 16px; margin: 30px 0; display: block; }
-  .prose blockquote { border-left: 4px solid #a0b9e4; padding-left: 20px; margin: 30px 0; font-style: italic; color: #5a6b7a; background: #f6f8fb; padding: 20px; border-radius: 0 12px 12px 0; }
-  .prose a { color: #a0b9e4; text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s; }
-  .prose a:hover { color: #7f9cd6; }
-  .article-content__footer { margin-top: 60px; padding-top: 30px; border-top: 1px solid #e5e7eb; }
-  .btn-back { display: inline-flex; align-items: center; gap: 10px; font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 500; color: #2c3e50; text-decoration: none; transition: color 0.2s ease, gap 0.2s ease; }
-  .btn-back:hover { color: #a0b9e4; gap: 14px; }
 
-  /* Стили для хлебных крошек (так как они теперь передаются в PageHero) */
-  .crumbs { margin-bottom: 30px; }
-  .crumbs__list { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; list-style: none; margin: 0; padding: 0; font-family: 'Montserrat', sans-serif; font-size: 14px; color: #8a94a0; }
-  .crumbs__item { display: inline-flex; align-items: center; gap: 10px; }
-  .crumbs__sep { color: #c3cad3; }
-  .crumbs__link { color: #8a94a0; text-decoration: none; transition: color .2s ease; }
-  .crumbs__link:hover { color: #a0b9e4; }
-  .crumbs__current { color: #5a6b7a; }
+  .blog-post__aside {
+    position: sticky;
+    top: var(--blog-sticky-offset);
+    max-height: calc(100vh - var(--blog-sticky-offset) - 24px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
 
-  @media (max-width: 768px) {
-    .article-content { padding: 30px 0 60px; }
-    .crumbs { margin-bottom: 20px; }
-    .crumbs__list { font-size: 12px; gap: 6px; }
-    .crumbs__item { gap: 6px; }
-    .prose { font-size: 15px; }
-    .prose h2 { font-size: 22px; }
-    .prose h3 { font-size: 18px; }
+  .blog-post__main {
+    min-width: 0;
+    padding: 48px 56px 44px;
+    background: var(--blog-surface);
+    border-radius: var(--blog-radius-lg);
+  }
+
+
+  /* ---------- назад к списку ---------- */
+  .blog-post__footer {
+    margin-top: 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--blog-line);
+  }
+  .blog-post__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--blog-sans);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--blog-text);
+    text-decoration: none;
+    transition: color 0.2s ease, gap 0.2s ease;
+  }
+  .blog-post__back:hover { color: var(--blog-accent); gap: 14px; }
+
+  /* ---------- планшет ---------- */
+  @media (max-width: 1100px) {
+    .blog-post__layout { grid-template-columns: 240px minmax(0, 1fr); gap: 20px; }
+    .blog-post__main { padding: 36px 32px 34px; }
+    .blog-post__container { padding: 0 28px; }
+  }
+
+  /* ---------- мобильный ---------- */
+  @media (max-width: 900px) {
+    .blog-post { padding: 14px 0 48px; }
+    .blog-post__container { padding: 0 16px; }
+    .blog-post__layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .blog-post__aside {
+      position: static;
+      max-height: none;
+      overflow: visible;
+      order: -1;
+    }
+    .blog-post__main {
+      padding: 24px 20px 26px;
+      border-radius: var(--blog-radius);
+    }
+    .blog-post__footer { margin-top: 30px; padding-top: 22px; }
+  }
+    /* мобильные: контент не уезжает под фиксированную шапку */
+  @media (max-width: 900px) {
+    .blog-post {
+      padding-top: 96px;
+    }
+  }
+    /* «Смотрите также»: отступ от текста статьи + фон во всю ширину */
+  .blog-post .blog {
+    margin-top: 40px;
+    padding-top: 56px;
+  }
+
+  @media (max-width: 900px) {
+    .blog-post .blog {
+      margin-top: 28px;
+      padding-top: 40px;
+    }
+
+    .blog-post__main {
+      padding-bottom: 32px;
+    }
+  }
+    .blog-post {
+    padding-bottom: 0;
   }
 </style>
