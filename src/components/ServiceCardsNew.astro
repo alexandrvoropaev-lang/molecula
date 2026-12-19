@@ -1,0 +1,594 @@
+---
+// ============================================================
+//  Карточки услуг по категориям
+//  Использование на странице:
+//    <ServiceCardsNew category="laser" />
+//    <ServiceCardsNew category="apparat" limit={4} />
+// ============================================================
+import { Image } from 'astro:assets';
+import { getImage } from '../utils/getImage';
+import { getServiceCategory } from '../data/servicesNew';
+import type { ServiceCategory, ServiceTheme } from '../data/servicesNew';
+
+interface Props {
+  /** id категории из src/data/serviceCards.ts */
+  category: string;
+  /** Переопределить заголовок секции (по умолчанию — из данных) */
+  title?: string;
+  /** Переопределить подзаголовок */
+  subtitle?: string;
+  /** Показать только первые N карточек */
+  limit?: number;
+}
+
+const { category, title, subtitle, limit } = Astro.props;
+
+const data: ServiceCategory | undefined = getServiceCategory(category);
+const cards = data ? (limit ? data.cards.slice(0, limit) : data.cards) : [];
+
+const heading = title ?? data?.title ?? '';
+const lead = subtitle ?? data?.subtitle ?? '';
+
+/* Тема: если в данных не задана — раздаём по кругу, чтобы ряд не был однотонным */
+const themeCycle: ServiceTheme[] = ['blue', 'mint', 'amber', 'teal', 'lime', 'violet', 'indigo', 'coral'];
+const themeOf = (i: number, theme?: ServiceTheme) => theme ?? themeCycle[i % themeCycle.length];
+---
+
+{cards.length > 0 && (
+  <section class="svc-section" data-service-cards={category}>
+    <div class="svc-container">
+      {heading && <h2 class="svc-heading">{heading}</h2>}
+      {lead && <p class="svc-lead">{lead}</p>}
+
+      <div class="svc-grid">
+        {cards.map((card, i) => {
+          const icon = card.icon ? getImage(card.icon) : null;
+          const filled = Math.max(0, Math.min(5, Math.round(card.rating ?? 0)));
+
+          return (
+            <a
+              class="svc"
+              href={card.href}
+              data-theme={themeOf(i, card.theme)}
+              data-slug={card.slug}
+            >
+              <span class="svc__spot" aria-hidden="true"></span>
+              <span class="svc__decor" aria-hidden="true"></span>
+
+              <span class="svc__inner">
+                <span class="svc__badge" aria-hidden="true">
+                  <span class="svc__badge-icon">
+                    {icon ? (
+                      <Image src={icon} alt="" loading="lazy" widths={[44, 88]} sizes="44px" />
+                    ) : (
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
+                      </svg>
+                    )}
+                  </span>
+                </span>
+
+                {/* Флажок рендерим только если бренд реально заполнен.
+                    Место под него в grid всё равно зарезервировано,
+                    поэтому контент карточки не сдвигается. */}
+                {card.brand && (
+                  <span class="svc__brand" style={`--flag-delay:${(-i * 0.6).toFixed(2)}s`}>
+                    {card.brand}
+                  </span>
+                )}
+
+                <span class="svc__body">
+                  <span class="svc__eyebrow">{card.eyebrow}</span>
+                  <span class="svc__title" role="heading" aria-level="3">{card.title}</span>
+
+                  {card.rating && (
+                    <span class="svc__rating">
+                      <span class="svc__stars" aria-hidden="true">
+                        {Array.from({ length: 5 }, (_, s) => (
+                          <span class={s < filled ? 'is-on' : ''}>★</span>
+                        ))}
+                      </span>
+                      {card.ratingValue && <span class="svc__rating-value">{card.ratingValue}</span>}
+                    </span>
+                  )}
+                </span>
+
+                {card.note && <span class="svc__note">{card.note}</span>}
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+)}
+
+<style is:global>
+  /* ============================================================
+     Секция — вырывается из родительского контейнера на всю
+     ширину окна, а .svc-container выравнивается по шапке:
+     от левого края кнопки «Все услуги» до правого края
+     «Записаться на приём».
+     ============================================================ */
+  .svc-section {
+    --svc-gutter: clamp(16px, 5.55vw, 105px);
+    --svc-max: 1690px;
+
+    position: relative;
+    box-sizing: border-box;
+    width: var(--svc-vw, 100vw);
+    max-width: none;
+    margin-left: calc(50% - var(--svc-vw, 100vw) / 2);
+    margin-right: calc(50% - var(--svc-vw, 100vw) / 2);
+    padding: 60px 0 70px;
+    background: #fff;
+  }
+  .svc-container {
+    box-sizing: border-box;
+    width: calc(100% - 2 * var(--svc-gutter));
+    max-width: var(--svc-max);
+    margin: 0 auto;
+    padding: 0;
+  }
+  .svc-heading {
+    margin: 0 0 16px;
+    font-family: 'Philosopher', serif;
+    font-weight: 400;
+    font-size: clamp(28px, 3vw, 40px);
+    line-height: 1.15;
+    color: #2c3e50;
+    text-align: center;
+  }
+  .svc-lead {
+    max-width: 720px;
+    margin: 0 auto 40px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    color: #5a6b7a;
+    text-align: center;
+  }
+
+  /* ============================================================
+     Сетка
+     ============================================================ */
+  .svc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (min-width: 768px) {
+    .svc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  }
+  @media (min-width: 1024px) {
+    .svc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  }
+
+  /* ============================================================
+     Темы
+     ============================================================ */
+  .svc[data-theme='blue']   { --acc: #2f8fe0; --tint: 47, 143, 224; }
+  .svc[data-theme='mint']   { --acc: #12b07c; --tint: 18, 176, 124; }
+  .svc[data-theme='amber']  { --acc: #e59a12; --tint: 229, 154, 18; }
+  .svc[data-theme='teal']   { --acc: #1496b0; --tint: 20, 150, 176; }
+  .svc[data-theme='lime']   { --acc: #6aa81c; --tint: 106, 168, 28; }
+  .svc[data-theme='violet'] { --acc: #c03fd0; --tint: 192, 63, 208; }
+  .svc[data-theme='indigo'] { --acc: #2c6ea8; --tint: 44, 110, 168; }
+  .svc[data-theme='coral']  { --acc: #e8592a; --tint: 232, 89, 42; }
+
+  /* ============================================================
+     Карточка: внешняя рамка + внутренняя панель
+     ============================================================ */
+  .svc {
+    --mx: 80%;
+    --my: 0%;
+    position: relative;
+    display: flex;
+    padding: 10px;
+    border-radius: 18px;
+    border: 1px solid rgba(var(--tint), 0.22);
+    background: #fff;
+    box-shadow: 0 14px 30px -18px rgba(var(--tint), 0.35);
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+    isolation: isolate;
+    transition: border-color 0.35s ease;
+  }
+  @media (min-width: 768px) {
+    .svc { padding: 14px; border-radius: 22px; }
+  }
+
+  /* ============================================================
+     Внутренняя панель: grid с резервом под флажок.
+     Если бренда нет — место всё равно занято, контент не едет.
+     ============================================================ */
+  .svc__inner {
+    --brand-fs: 12px;
+    --brand-pad-y: 3px;
+    --brand-h: calc(var(--brand-fs) * 1.3 + 2 * var(--brand-pad-y));
+
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows:
+      minmax(var(--brand-h), auto)
+      auto
+      minmax(0, 1fr)
+      auto;
+    grid-template-areas:
+      "brand"
+      "body"
+      "."
+      "note";
+    min-height: 190px;
+    padding: 12px 12px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(var(--tint), 0.16);
+    background: linear-gradient(135deg, rgba(var(--tint), 0.08) 0%, rgba(var(--tint), 0.02) 38%, rgba(255, 255, 255, 0) 60%);
+    transition: border-color 0.35s ease;
+  }
+  @media (min-width: 768px) {
+    .svc__inner {
+      --brand-fs: 15px;
+      --brand-pad-y: 5px;
+      min-height: 232px;
+      padding: 16px 18px 18px;
+      border-radius: 16px;
+    }
+  }
+  @media (min-width: 1280px) {
+    .svc__inner { min-height: 250px; padding: 18px 22px 20px; }
+  }
+
+  /* Свет за курсором (GSAP через --mx/--my) */
+  .svc__spot {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(260px circle at var(--mx) var(--my), rgba(var(--tint), 0.14), transparent 70%);
+  }
+
+  /* Дуга в правом нижнем углу */
+  .svc__decor {
+    position: absolute;
+    right: -48px;
+    bottom: -48px;
+    z-index: 2;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    border: 14px solid rgba(var(--tint), 0.07);
+    pointer-events: none;
+  }
+  @media (min-width: 768px) {
+    .svc__decor { width: 170px; height: 170px; right: -60px; bottom: -60px; border-width: 18px; }
+  }
+
+  /* Круглый бейдж со звездой */
+  .svc__badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--acc);
+    background: radial-gradient(circle at 50% 50%, rgba(var(--tint), 0.10) 0%, rgba(var(--tint), 0.06) 60%, rgba(var(--tint), 0.03) 100%);
+  }
+  .svc__badge-icon { display: flex; }
+  .svc__badge img,
+  .svc__badge svg {
+    display: block;
+    width: 13px;
+    height: 13px;
+    object-fit: contain;
+  }
+  @media (min-width: 768px) {
+    .svc__badge { top: 10px; right: 10px; width: 62px; height: 62px; }
+    .svc__badge img,
+    .svc__badge svg { width: 15px; height: 15px; }
+  }
+
+  /* ============================================================
+     БРЕНД — ФЛАЖОК
+
+     Форма: clip-path «ласточкин хвост» справа + скругление слева.
+     Тень: drop-shadow (box-shadow обрезался бы по контуру).
+
+     ПЕРЕЛИВ и ОТЛЁТ сделаны на CSS, а не на GSAP:
+     так они гарантированно отрисовываются — не зависят
+     от загрузки скрипта, от prefers-reduced-motion
+     и не конфликтуют с inline-трансформом от GSAP.
+     ============================================================ */
+  .svc__brand {
+    --flag-notch: 10px;
+
+    grid-area: brand;
+    justify-self: start;
+    align-self: start;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: calc(100% - 52px);
+    overflow: hidden;
+    isolation: isolate;
+    padding: var(--brand-pad-y) 18px var(--brand-pad-y) 10px;
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--flag-notch)) 0,
+      100% 50%,
+      calc(100% - var(--flag-notch)) 100%,
+      0 100%
+    );
+    border-radius: 5px 0 0 5px;
+    background: linear-gradient(180deg, #e7dcc7 0%, #dccfb6 50%, #cfbfa1 100%);
+    filter: drop-shadow(0 2px 3px rgba(126, 104, 62, 0.32));
+    font-family: 'Montserrat', sans-serif;
+    font-size: var(--brand-fs);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+    color: #463a26;
+    transform-origin: 15% 60%;
+    transition:
+      transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+      filter 0.45s ease;
+  }
+  @media (min-width: 768px) {
+    .svc__brand {
+      --flag-notch: 12px;
+      max-width: calc(100% - 78px);
+      padding: var(--brand-pad-y) 22px var(--brand-pad-y) 13px;
+      border-radius: 6px 0 0 6px;
+    }
+  }
+
+  /* ---- ПЕРЕЛИВ: светлая полоса бесконечно ходит по флажку ---- */
+  .svc__brand::before {
+    content: '';
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: 0;
+    width: 55%;
+    background: linear-gradient(
+      100deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.55) 30%,
+      rgba(255, 255, 255, 0.95) 48%,
+      rgba(255, 255, 255, 0.4) 66%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    transform: translateX(-180%) skewX(-14deg);
+    animation: svc-flag-shine 4.4s ease-in-out infinite;
+    animation-delay: var(--flag-delay, 0s);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Ход 2.2s, затем 2.2s паузы — флажок «дышит», а не мигает */
+  @keyframes svc-flag-shine {
+    0% {
+      transform: translateX(-180%) skewX(-14deg);
+    }
+    50%,
+    100% {
+      transform: translateX(320%) skewX(-14deg);
+    }
+  }
+
+  /* Затемнение у хвоста — ткань заворачивается */
+  .svc__brand::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 15px;
+    background: linear-gradient(90deg, rgba(126, 104, 62, 0) 0%, rgba(126, 104, 62, 0.15) 100%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* ---- ОТЛЁТ: флажок подлетает над карточкой ---- */
+  @media (hover: hover) {
+    .svc:hover .svc__brand {
+      transform: translateY(-6px) scale(1.1) rotate(-2deg);
+      filter: drop-shadow(0 8px 14px rgba(126, 104, 62, 0.45));
+    }
+  }
+
+  /* Тело */
+  .svc__body {
+    grid-area: body;
+    align-self: start;
+    display: block;
+    margin-top: 28px;
+  }
+  @media (min-width: 768px) {
+    .svc__body { margin-top: 48px; }
+  }
+
+  /* Категория — тонкая акцентная подпись */
+  .svc__eyebrow {
+    display: block;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--acc);
+  }
+  @media (min-width: 768px) {
+    .svc__eyebrow { font-size: 12px; letter-spacing: 0.16em; }
+  }
+
+  .svc__title {
+    display: block;
+    margin-top: 6px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #2a3a4a;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+    transition: color 0.3s ease;
+  }
+  @media (min-width: 768px) {
+    .svc__title { margin-top: 10px; font-size: 19px; }
+  }
+  @media (min-width: 1280px) {
+    .svc__title { font-size: 21px; }
+  }
+
+  /* Рейтинг */
+  .svc__rating {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .svc__stars {
+    display: inline-flex;
+    gap: 0;
+    font-size: 11px;
+    line-height: 1;
+    color: #dfe4ea;
+  }
+  .svc__stars .is-on { color: #f39c12; }
+  .svc__rating-value {
+    font-size: 11px;
+    font-weight: 700;
+    color: #5a6b7a;
+  }
+  @media (min-width: 768px) {
+    .svc__stars { font-size: 13px; }
+    .svc__rating-value { font-size: 13px; }
+  }
+
+  /* Подпись снизу */
+  .svc__note {
+    grid-area: note;
+    align-self: end;
+    display: block;
+    padding-top: 14px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #66737f;
+  }
+  @media (min-width: 768px) {
+    .svc__note { padding-top: 20px; font-size: 13px; }
+  }
+
+  /* ============================================================
+     Ховер карточки: CSS-фолбэк, если GSAP не загрузился
+     ============================================================ */
+  @media (hover: hover) {
+    .svc-section:not(.is-gsap) .svc {
+      transition: transform 0.35s cubic-bezier(0.22, 0.68, 0.24, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+    .svc-section:not(.is-gsap) .svc:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 26px 44px -20px rgba(var(--tint), 0.5);
+    }
+    .svc:hover { border-color: rgba(var(--tint), 0.4); }
+    .svc:hover .svc__inner { border-color: rgba(var(--tint), 0.3); }
+    .svc:hover .svc__title { color: var(--acc); }
+  }
+
+  .svc:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 3px;
+  }
+
+  /* ============================================================
+     Мобильный
+     ============================================================ */
+  @media (max-width: 767px) {
+    .svc-section { padding: 36px 0 44px; }
+    .svc-lead { margin-bottom: 26px; font-size: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .svc, .svc__title, .svc__inner, .svc__brand { transition: none !important; }
+    .svc:hover { transform: none !important; }
+    .svc:hover .svc__brand { transform: none !important; }
+    /* Перелив выключаем, но блик оставляем «в покое» за кадром */
+    .svc__brand::before { animation: none; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  /* Ширина окна без вертикальной полосы прокрутки → CSS-переменная --svc-vw */
+  function setViewportVar() {
+    document.documentElement.style.setProperty('--svc-vw', document.documentElement.clientWidth + 'px');
+  }
+  setViewportVar();
+  window.addEventListener('resize', setViewportVar, { passive: true });
+  document.addEventListener('astro:page-load', setViewportVar);
+
+  function initServiceCards() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(hover: hover)').matches) return;
+
+    document.querySelectorAll<HTMLElement>('.svc-section').forEach((section) => {
+      if (section.dataset.gsapInit) return;
+      section.dataset.gsapInit = '1';
+      section.classList.add('is-gsap');
+
+      section.querySelectorAll<HTMLElement>('.svc').forEach((card) => {
+        const decor = card.querySelector<HTMLElement>('.svc__decor');
+        const badge = card.querySelector<HTMLElement>('.svc__badge');
+        const icon  = card.querySelector<HTMLElement>('.svc__badge-icon');
+        const spot  = card.querySelector<HTMLElement>('.svc__spot');
+        const tint  = getComputedStyle(card).getPropertyValue('--tint').trim() || '47, 143, 224';
+
+        const restShadow  = `0 14px 30px -18px rgba(${tint}, 0.35)`;
+        const hoverShadow = `0 28px 46px -20px rgba(${tint}, 0.55)`;
+
+        gsap.set(card, { boxShadow: restShadow });
+
+        /* Флажок намеренно НЕ трогаем из GSAP: его перелив и отлёт
+           живут в CSS, иначе inline-трансформ перебивал бы :hover. */
+        const tl = gsap.timeline({ paused: true, defaults: { duration: 0.45, ease: 'power3.out' } });
+        tl.to(card,  { y: -6, boxShadow: hoverShadow }, 0)
+          .to(decor, { rotation: 35, scale: 1.18, borderColor: `rgba(${tint}, 0.13)` }, 0)
+          .to(badge, { scale: 1.1, ease: 'back.out(2)' }, 0)
+          .to(icon,  { rotation: 144, scale: 1.25, duration: 0.6 }, 0)
+          .to(spot,  { opacity: 1, duration: 0.3 }, 0);
+
+        card.addEventListener('mouseenter', () => tl.timeScale(1).play());
+        card.addEventListener('mouseleave', () => tl.timeScale(1.4).reverse());
+
+        card.addEventListener('mousemove', (e: MouseEvent) => {
+          const r = card.getBoundingClientRect();
+          gsap.to(card, {
+            '--mx': ((e.clientX - r.left) / r.width) * 100 + '%',
+            '--my': ((e.clientY - r.top) / r.height) * 100 + '%',
+            duration: 0.4,
+            ease: 'power3.out',
+            overwrite: 'auto',
+          });
+        });
+      });
+    });
+  }
+
+  initServiceCards();
+  document.addEventListener('astro:page-load', initServiceCards);
+</script>

@@ -1,0 +1,407 @@
+---
+/**
+ * Flight.astro — слой поверх страницы.
+ *
+ *   <Flight id="problems">
+ *     <FlightContent />
+ *   </Flight>
+ *
+ * Открывается любым элементом с data-flight-open="problems".
+ * Закрывается: крестик, Esc, клик по фону, клик по любой ссылке внутри.
+ *
+ * Фон слоя — <Background />. Если внутри него position: fixed,
+ * он останется внутри панели: у .flight__sheet постоянно есть transform,
+ * а он делает элемент содержащим блоком для fixed-потомков.
+ */
+import Background from './Background.astro';
+
+interface Props {
+  /** Идентификатор для data-flight-open */
+  id: string;
+  /** Имя для скринридеров */
+  label?: string;
+}
+
+const { id, label = 'Диалоговое окно' } = Astro.props;
+---
+
+<div class="flight" data-flight={id} hidden>
+  <div class="flight__backdrop" data-flight-backdrop></div>
+
+  <div
+    class="flight__sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-label={label}
+    tabindex="-1"
+    data-flight-sheet
+  >
+    <div class="flight__bg" aria-hidden="true">
+      <Background />
+    </div>
+
+    <button type="button" class="flight__close" data-flight-close aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6 18 18" />
+        <path d="M18 6 6 18" />
+      </svg>
+    </button>
+
+    <div class="flight__scroll" data-flight-scroll>
+      <slot />
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .flight {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: block;
+    padding: 0;
+  }
+
+  /* hidden перебивает display: block */
+  .flight[hidden] { display: none !important; }
+
+  /* ==================== ЗАТЕМНЕНИЕ ==================== */
+  .flight__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(24, 32, 48, 0.38);
+    opacity: 0;
+    transition: opacity 0.34s ease;
+  }
+
+  .flight.is-open .flight__backdrop { opacity: 1; }
+
+  .flight.is-closing .flight__backdrop {
+    opacity: 0;
+    transition-duration: 0.38s;
+  }
+
+  /* ==================== ПАНЕЛЬ ==================== */
+  .flight__sheet {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #fff;
+    outline: none;
+
+    /* Только плавное проявление — без масштаба и сдвига.
+       transform задан постоянной величиной: он нужен как содержащий блок
+       для Background с position: fixed, но не участвует в анимации.
+       Значение должно остаться постоянным во всех состояниях,
+       иначе появится движение. */
+    transform: translate3d(0, 0, 0);
+    transform-origin: 50% 50%;
+
+    opacity: 0;
+    transition: opacity 0.56s cubic-bezier(0.22, 0.61, 0.36, 1);
+    will-change: opacity;
+  }
+
+  .flight.is-open .flight__sheet { opacity: 1; }
+
+  .flight.is-closing .flight__sheet {
+    opacity: 0;
+    transition: opacity 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ==================== ФОН СЛОЯ ==================== */
+  .flight__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* ==================== ПРОКРУЧИВАЕМОЕ СОДЕРЖИМОЕ ==================== */
+  .flight__scroll {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ==================== КРЕСТИК ==================== */
+  .flight__close {
+    position: absolute;
+    top: 20px;
+    right: max(20px, calc((100vw - 1400px) / 2 + 20px));
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(44, 62, 80, 0.12);
+    background: rgba(255, 255, 255, 0.86);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: #2c3e50;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(44, 62, 80, 0.14);
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .flight__close svg { width: 24px; height: 24px; }
+
+  .flight__close:hover {
+    background: #fff;
+    transform: scale(1.06);
+    box-shadow: 0 10px 26px rgba(44, 62, 80, 0.2);
+  }
+
+  .flight__close:active { transform: scale(0.97); }
+
+  .flight__close:focus-visible {
+    outline: 2px solid #2c3e50;
+    outline-offset: 3px;
+  }
+
+  /* ==================== ДЕСКТОП: ВЫСОТА В ЭКРАН ==================== */
+  /* Содержимое занимает ровно высоту слоя, облако тянется на остаток
+     вместо фиксированных 540px — полоса прокрутки не появляется */
+  @media (min-width: 1025px) {
+    .flight__scroll > .fl {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 20px;
+    }
+
+    .flight__scroll > .fl .fl__head {
+      flex: 0 0 auto;
+      margin-bottom: 16px;
+    }
+
+    .flight__scroll > .fl .fl__body {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .flight__scroll > .fl .fl__panel--tags {
+      min-height: 0;
+    }
+
+    .flight__scroll > .fl .fl__cloud.is-live {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 220px;
+    }
+  }
+
+  /* ==================== МОБИЛЬНЫЕ ==================== */
+  @media (max-width: 768px) {
+    .flight__close {
+      top: 12px;
+      right: 12px;
+      width: 48px;
+      height: 48px;
+    }
+
+    .flight__close svg { width: 20px; height: 20px; }
+  }
+
+  /* ==================== УМЕНЬШЕННАЯ АНИМАЦИЯ ==================== */
+  @media (prefers-reduced-motion: reduce) {
+    .flight__sheet,
+    .flight.is-open .flight__sheet,
+    .flight.is-closing .flight__sheet {
+      transform: translate3d(0, 0, 0) !important;
+      transition: opacity 0.16s linear;
+    }
+
+    .flight__backdrop,
+    .flight.is-closing .flight__backdrop {
+      transition: opacity 0.16s linear;
+    }
+
+    .flight__close { transition: none; }
+  }
+</style>
+
+<script>
+  /* Должно быть чуть больше длительности закрытия в CSS (0.38s),
+     иначе слой исчезнет до конца анимации */
+  const CLOSE_MS = 420;
+
+  interface Instance {
+    el: HTMLElement;
+    open: () => void;
+    close: (then?: () => void) => void;
+    isOpen: () => boolean;
+    trap: (ev: KeyboardEvent) => void;
+  }
+
+  const registry = new Map<string, Instance>();
+
+  /** Переход по ссылке: через ClientRouter, если он есть на странице */
+  async function go(href: string) {
+    try {
+      const mod = await import('astro:transitions/client');
+      // @ts-ignore — navigate есть при подключённом ClientRouter
+      if (mod?.navigate) { await mod.navigate(href); return; }
+    } catch {}
+    window.location.assign(href);
+  }
+
+  function lockScroll(on: boolean) {
+    const html = document.documentElement;
+    if (on) {
+      const gap = window.innerWidth - html.clientWidth;
+      html.style.overflow = 'hidden';
+      if (gap > 0) html.style.paddingRight = `${gap}px`;
+    } else {
+      html.style.overflow = '';
+      html.style.paddingRight = '';
+    }
+  }
+
+  const FOCUSABLE =
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), ' +
+    'textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  function initOne(el: HTMLElement) {
+    const id = el.dataset.flight;
+    if (!id) return;
+
+    const sheet = el.querySelector('[data-flight-sheet]') as HTMLElement | null;
+    const closeBtn = el.querySelector('[data-flight-close]') as HTMLElement | null;
+    if (!sheet) return;
+
+    let openState = false;
+    let lastFocus: HTMLElement | null = null;
+    let timer = 0;
+
+    function focusables(): HTMLElement[] {
+      return Array.from(sheet!.querySelectorAll<HTMLElement>(FOCUSABLE))
+        .filter((n) => n.offsetParent !== null || n === sheet);
+    }
+
+    function open() {
+      if (openState) return;
+      openState = true;
+      lastFocus = document.activeElement as HTMLElement;
+
+      el.hidden = false;
+      lockScroll(true);
+
+      // Форсируем раскладку: содержимому нужны реальные размеры,
+      // чтобы построить облако тегов
+      void el.offsetHeight;
+      document.dispatchEvent(new CustomEvent('flight:open', { detail: { id } }));
+
+      requestAnimationFrame(() => {
+        el.classList.add('is-open');
+        sheet!.focus({ preventScroll: true });
+      });
+    }
+
+    function close(then?: () => void) {
+      if (!openState) { then?.(); return; }
+      openState = false;
+
+      el.classList.remove('is-open');
+      el.classList.add('is-closing');
+      lockScroll(false);
+      document.dispatchEvent(new CustomEvent('flight:close', { detail: { id } }));
+
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        el.hidden = true;
+        el.classList.remove('is-closing');
+        if (lastFocus && document.contains(lastFocus)) {
+          lastFocus.focus({ preventScroll: true });
+        }
+        then?.();
+      }, CLOSE_MS);
+    }
+
+    function trap(ev: KeyboardEvent) {
+      const items = focusables();
+      if (!items.length) { ev.preventDefault(); return; }
+
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement as HTMLElement;
+
+      if (ev.shiftKey && (active === first || active === sheet)) {
+        ev.preventDefault();
+        last.focus();
+      } else if (!ev.shiftKey && active === last) {
+        ev.preventDefault();
+        first.focus();
+      }
+    }
+
+    // Крестик
+    closeBtn?.addEventListener('click', () => close());
+
+    // Клик по фону (не по панели)
+    el.addEventListener('click', (ev) => {
+      if (ev.target === el) close();
+    });
+
+    // Любая ссылка внутри — сначала анимация закрытия, потом переход
+    sheet.addEventListener('click', (ev) => {
+      if (ev.defaultPrevented) return;
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+
+      const a = (ev.target as Element).closest('a[href]') as HTMLAnchorElement | null;
+      if (!a) return;
+      if (a.target && a.target !== '_self') return;
+
+      const href = a.getAttribute('href') || '';
+      if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+
+      ev.preventDefault();
+      close(() => { go(href); });
+    });
+
+    registry.set(id, { el, open, close, isOpen: () => openState, trap });
+  }
+
+  function initAll() {
+    registry.clear();
+    document.querySelectorAll<HTMLElement>('[data-flight]').forEach(initOne);
+
+    document.querySelectorAll<HTMLElement>('[data-flight-close]').forEach((b) => {
+      b.setAttribute('type', 'button');
+    });
+  }
+
+  /* Глобальные обработчики — один раз на весь сайт */
+  if (!(window as any).__flightBound) {
+    (window as any).__flightBound = true;
+
+    document.addEventListener('click', (ev) => {
+      const t = (ev.target as Element).closest('[data-flight-open]') as HTMLElement | null;
+      if (!t) return;
+      const id = t.dataset.flightOpen;
+      if (!id) return;
+      const inst = registry.get(id);
+      if (!inst) return;
+      ev.preventDefault();
+      inst.open();
+    });
+
+    document.addEventListener('keydown', (ev) => {
+      const inst = [...registry.values()].find((i) => i.isOpen());
+      if (!inst) return;
+
+      if (ev.key === 'Escape') { ev.preventDefault(); inst.close(); return; }
+      if (ev.key === 'Tab') inst.trap(ev);
+    });
+  }
+
+  initAll();
+  document.addEventListener('astro:page-load', initAll);
+</script>

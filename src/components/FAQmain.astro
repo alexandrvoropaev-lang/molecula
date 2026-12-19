@@ -1,0 +1,745 @@
+---
+interface FAQItem {
+  q: string;
+  /** HTML или обычный текст */
+  a: string;
+  /** Plain-text версия ответа для schema.org (опционально) */
+  aPlain?: string;
+  /** Подпись эксперта под ответом (опционально) */
+  expert?: string;
+}
+
+interface Props {
+  title?: string;
+  intro?: string;
+  items: FAQItem[];
+}
+
+const {
+  title = 'Часто задаваемые вопросы',
+  intro = '',
+  items,
+} = Astro.props;
+
+const stripHtml = (html: string): string =>
+  html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+
+const faqSchema = items.length > 0 ? {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.aPlain ?? stripHtml(item.a),
+    },
+  })),
+} : null;
+
+/*
+  Слоты абсолютного позиционирования на десктопе.
+  rx / ry — базовый наклон карточки в перспективе (deg).
+  Верхние карточки откидываются назад (rx < 0), нижние — вперёд (rx > 0).
+  Левые карточки наклонены вправо (ry > 0), правые — влево (ry < 0).
+  Это создаёт ощущение, будто карточки лежат на наклонной плоскости.
+*/
+const SLOTS = [
+  { x: 0,  y: 0,   w: 48.7, rot: 0, z: 3, rx: -5,  ry:  4  },
+  { x: 52, y: 34,  w: 47.3, rot: 0, z: 2, rx: -4,  ry: -4  },
+  { x: 24, y: 150, w: 53.6, rot: 0, z: 4, rx: -1,  ry:  1  },
+  { x: 0,  y: 286, w: 45.1, rot: 0, z: 2, rx:  3,  ry:  5  },
+  { x: 55, y: 322, w: 43.8, rot: 0, z: 3, rx:  4,  ry: -5  },
+  { x: 18, y: 440, w: 50,   rot: 0, z: 2, rx:  6,  ry:  2  },
+];
+
+const slotFor = (i: number) => SLOTS[i % SLOTS.length];
+
+const marks = [
+  { x: 2,  y: 8,  size: 200, rot: -14, o: 0.45, color: '#a0b9e4', blur: 7,  serif: true },
+  { x: 84, y: 6,  size: 160, rot: 12,  o: 0.5,  color: '#e8d2a6', blur: 6,  serif: false },
+  { x: 40, y: 18, size: 280, rot: 6,   o: 0.35, color: '#cfdcf3', blur: 10, serif: true },
+  { x: 8,  y: 32, size: 170, rot: -8,  o: 0.4,  color: '#dcc7a6', blur: 8,  serif: false },
+  { x: 72, y: 34, size: 230, rot: 18,  o: 0.4,  color: '#a0b9e4', blur: 9,  serif: true },
+  { x: 34, y: 44, size: 150, rot: -20, o: 0.45, color: '#e8d2a6', blur: 6,  serif: false },
+];
+---
+
+<section class="faq" data-faq>
+  {faqSchema && (
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  )}
+
+  <div class="faq__decor" aria-hidden="true">
+    {marks.map((m) => (
+      <span
+        class:list={['faq__mark', m.serif ? 'faq__mark--serif' : 'faq__mark--sans']}
+        style={`--mx:${m.x};--my:${m.y};--ms:${m.size};--mr:${m.rot};--mo:${m.o};--mc:${m.color};--mb:${m.blur};`}
+      >?</span>
+    ))}
+  </div>
+
+  <div class="faq__container">
+    <h2 class="faq__title">{title}</h2>
+    {intro && <p class="faq__intro">{intro}</p>}
+
+    <div class="faq__accordion">
+      {items.map((item, i) => {
+        const s = slotFor(i);
+        return (
+          <div
+            class="faq__item"
+            data-faq-item
+            style={`--slot-x:${s.x};--slot-y:${s.y};--slot-w:${s.w};--slot-rot:${s.rot};--slot-z:${s.z};--slot-rx:${s.rx};--slot-ry:${s.ry};`}
+          >
+            <div class="faq__card">
+              <h3 class="faq__q-text">
+                <button
+                  class="faq__question"
+                  type="button"
+                  id={`faq-q-${i}`}
+                  aria-controls={`faq-a-${i}`}
+                  aria-expanded="false"
+                >
+                  <span>{item.q}</span>
+                  <span class="faq__icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </span>
+                </button>
+              </h3>
+
+              <div class="faq__answer" id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`}>
+                <div class="faq__answer-inner">
+                  <Fragment set:html={item.a} />
+                  {item.expert && (
+                    <p class="faq__expert">
+                      <strong>Эксперт:</strong> {item.expert}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /* ================= СЕКЦИЯ ================= */
+  .faq {
+    position: relative;
+    padding: 70px 0 80px;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .faq__container {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  .faq__title {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .faq__intro {
+    text-align: center;
+    color: #5a6b7a;
+    font-size: 16px;
+    line-height: 1.55;
+    max-width: 760px;
+    margin: 0 auto 50px;
+  }
+
+  /* ================= ФОНОВЫЕ ЗНАКИ ================= */
+  .faq__decor {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    display: none;
+  }
+
+  .faq__mark {
+    position: absolute;
+    left: calc(var(--mx) * 1%);
+    top: calc(var(--my) * 1%);
+    font-size: calc(var(--ms) * 1px);
+    line-height: 0.8;
+    color: var(--mc);
+    opacity: var(--mo);
+    filter: blur(calc(var(--mb) * 1px));
+    transform: rotate(calc(var(--mr) * 1deg));
+    user-select: none;
+    will-change: transform;
+  }
+  .faq__mark--serif { font-family: 'Philosopher', serif; font-weight: 700; }
+  .faq__mark--sans  { font-family: 'Montserrat', sans-serif; font-weight: 800; }
+
+  @media (min-width: 1025px) {
+    .faq__decor { display: block; }
+  }
+
+  /* ================= АККОРДЕОН ================= */
+  .faq__accordion {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* ================= КАРТОЧКА ================= */
+  .faq__card {
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, .72);
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, .58), rgba(236, 246, 255, .26)),
+      rgba(255, 255, 255, .28);
+    backdrop-filter: blur(24px) saturate(1.5);
+    -webkit-backdrop-filter: blur(24px) saturate(1.5);
+    box-shadow:
+      0 22px 60px -34px rgba(6, 104, 182, .55),
+      inset 0 1px rgba(255, 255, 255, .88),
+      inset 0 -1px rgba(6, 104, 182, .07);
+    overflow: hidden;
+    will-change: transform;
+    /*
+      Transition только для border/background/shadow — transform
+      управляется GSAP напрямую, поэтому его здесь нет.
+    */
+    transition:
+      background .4s ease,
+      border-color .4s ease,
+      box-shadow .4s ease;
+  }
+
+  .faq__item:hover .faq__card {
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, .68), rgba(236, 246, 255, .32)),
+      rgba(255, 255, 255, .34);
+    box-shadow:
+      0 26px 66px -34px rgba(6, 104, 182, .6),
+      inset 0 1px rgba(255, 255, 255, .92),
+      inset 0 -1px rgba(6, 104, 182, .08);
+  }
+
+  .faq__item.is-active .faq__card {
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, .84), rgba(236, 246, 255, .52)),
+      rgba(255, 255, 255, .56);
+    border-color: rgba(160, 185, 228, .85);
+    box-shadow:
+      0 34px 80px -38px rgba(6, 104, 182, .5),
+      0 22px 44px -30px rgba(44, 62, 80, .22),
+      inset 0 1px rgba(255, 255, 255, .95),
+      inset 0 -1px rgba(6, 104, 182, .08);
+  }
+
+  /* ================= ВОПРОС ================= */
+  .faq__q-text {
+    margin: 0;
+    font: inherit;
+  }
+
+  .faq__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    width: 100%;
+    padding: 24px 30px;
+    background: none;
+    border: 0;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.4;
+    color: #2c3e50;
+  }
+  .faq__question:focus-visible {
+    outline: 2px solid #a0b9e4;
+    outline-offset: -2px;
+    border-radius: 16px;
+  }
+
+  .faq__icon {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #8a94a0;
+    transition: transform .35s cubic-bezier(.34, 1.4, .64, 1), color .3s ease;
+  }
+  .faq__item.is-active .faq__icon {
+    transform: rotate(45deg);
+    color: #a0b9e4;
+  }
+
+  /* ================= ОТВЕТ ================= */
+  .faq__answer {
+    height: 0;
+    overflow: hidden;
+  }
+
+  .faq__answer-inner {
+    padding: 0 30px 26px;
+    color: #5a6b7a;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .faq__answer-inner > p { margin: 0; }
+  .faq__answer-inner > p + p { margin-top: 10px; }
+  .faq__answer-inner ul,
+  .faq__answer-inner ol { margin: 10px 0 0; padding-left: 22px; }
+  .faq__answer-inner ul { list-style: disc; }
+  .faq__answer-inner ol { list-style: decimal; }
+  .faq__answer-inner ul:first-child,
+  .faq__answer-inner ol:first-child { margin-top: 0; }
+  .faq__answer-inner li { margin-bottom: 6px; }
+  .faq__answer-inner li:last-child { margin-bottom: 0; }
+  .faq__answer-inner strong { color: #2c3e50; font-weight: 600; }
+  .faq__answer-inner a {
+    color: #4a76c7;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .faq__answer-inner a:hover { color: #3459a0; }
+
+  .faq__expert {
+    margin: 14px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid #e5e5e5;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #7a8494;
+  }
+  .faq__expert strong { color: #2c3e50; font-weight: 600; }
+
+  /* ================= ДЕСКТОП: перспективная раскладка ================= */
+  @media (min-width: 1025px) {
+    /*
+      perspective на контейнере создаёт общую точку схода.
+      transform-style: preserve-3d передаёт её дочерним .faq__item.
+      Каждая карточка отклонена на базовый угол (--slot-rx, --slot-ry)
+      через GSAP — это создаёт ощущение плоскости, лежащей под углом.
+    */
+    .faq__accordion {
+      display: block;
+      min-height: 600px;
+      perspective: 1600px;
+      perspective-origin: 50% 40%;
+    }
+
+    .faq__item {
+      position: absolute;
+      left: calc(var(--slot-x) * 1%);
+      top: calc(var(--slot-y) * 1px);
+      width: calc(var(--slot-w) * 1%);
+      z-index: var(--slot-z);
+      transform-style: preserve-3d;
+    }
+
+    .faq__item.is-active { z-index: 40; }
+
+    .faq__item.is-active .faq__card {
+      box-shadow: 0 28px 60px rgba(44, 62, 80, .22);
+    }
+
+    /*
+      Базовый 3D-наклон карточки в покое.
+      GSAP переопределит transform при инициализации и ховере,
+      но этот CSS работает как моментальный фолбэк до загрузки JS.
+    */
+    .faq__card {
+      transform:
+        rotateX(calc(var(--slot-rx, 0) * 1deg))
+        rotateY(calc(var(--slot-ry, 0) * 1deg));
+      transform-origin: 50% 50%;
+      transform-style: preserve-3d;
+      /* Лёгкая инсет-тень с нижней стороны — подчёркивает объём */
+      box-shadow:
+        0 22px 60px -34px rgba(6, 104, 182, .55),
+        inset 0 1px rgba(255, 255, 255, .88),
+        inset 0 -1px rgba(6, 104, 182, .07),
+        0 8px 24px -10px rgba(44, 62, 80, .12);
+    }
+  }
+
+  /* ================= ПЛАНШЕТ ================= */
+  @media (max-width: 1024px) {
+    .faq__question { padding: 20px 26px; font-size: 15px; }
+    .faq__answer-inner { padding: 0 26px 22px; }
+  }
+
+  /* ================= МОБИЛЬНЫЙ ================= */
+  @media (max-width: 768px) {
+    .faq { padding: 40px 0 50px; }
+    .faq__container { padding: 0 24px; }
+    .faq__intro { font-size: 14px; margin-bottom: 30px; }
+
+    .faq__accordion {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .faq__card { border-radius: 14px; }
+    .faq__question { padding: 18px 20px; gap: 14px; font-size: 14px; }
+    .faq__answer-inner { padding: 0 20px 20px; font-size: 14px; }
+  }
+
+  /* ================= УМЕНЬШЕННАЯ АНИМАЦИЯ ================= */
+  @media (prefers-reduced-motion: reduce) {
+    .faq__card, .faq__icon { transition: none; }
+    /* При reduced-motion убираем 3D и возвращаем плоский вид */
+    .faq__card {
+      transform: none !important;
+    }
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .faq__card { background: #f5f5f5; }
+    .faq__item.is-active .faq__card { background: #fff; }
+  }
+
+  @media (max-width: 1024px) {
+    .faq__card {
+      background: #f5f5f5;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+      /* На планшете/мобильном убираем перспективу */
+      transform: none !important;
+    }
+    .faq__item.is-active .faq__card {
+      background: #fff;
+      border-color: #a0b9e4;
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const cleanups: Array<() => void> = [];
+  const isDesktop = () => window.matchMedia('(min-width: 1025px)').matches;
+  const noMotion  = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function destroyAll() {
+    cleanups.forEach((fn) => fn());
+    cleanups.length = 0;
+    document.querySelectorAll<HTMLElement>('[data-faq]').forEach((r) => {
+      delete r.dataset.faqReady;
+    });
+  }
+
+  function initFaq(root: HTMLElement) {
+    const canvas = root.querySelector<HTMLElement>('.faq__accordion');
+    const items  = Array.from(root.querySelectorAll<HTMLElement>('[data-faq-item]'));
+    const marks  = Array.from(root.querySelectorAll<HTMLElement>('.faq__mark'));
+    if (!canvas || !items.length) return;
+
+    const triggers: ScrollTrigger[] = [];
+    const listeners: Array<() => void> = [];
+    let active: HTMLElement | null = null;
+    let resizeTimer = 0;
+
+    const cardOf   = (item: HTMLElement) => item.querySelector<HTMLElement>('.faq__card')!;
+    const answerOf = (item: HTMLElement) => item.querySelector<HTMLElement>('.faq__answer')!;
+    const buttonOf = (item: HTMLElement) => item.querySelector<HTMLButtonElement>('.faq__question')!;
+
+    /* ── Базовый 3D-наклон из CSS-переменных слота ── */
+    function baseRotation(item: HTMLElement) {
+      return {
+        rotateX: parseFloat(item.style.getPropertyValue('--slot-rx') || '0'),
+        rotateY: parseFloat(item.style.getPropertyValue('--slot-ry') || '0'),
+      };
+    }
+
+    /* ── Установить базовый наклон через GSAP ── */
+    function applyBase(item: HTMLElement) {
+      if (!isDesktop() || noMotion()) return;
+      const { rotateX, rotateY } = baseRotation(item);
+      gsap.set(cardOf(item), {
+        rotateX,
+        rotateY,
+        transformOrigin: '50% 50%',
+        transformPerspective: 800,
+      });
+    }
+
+    /* ── Подтянуть открытую карточку вверх, если вылезает за полотно ── */
+    function fit(item: HTMLElement) {
+      if (!isDesktop()) return;
+      const card     = cardOf(item);
+      const cardRect = card.getBoundingClientRect();
+      const bound    = canvas!.getBoundingClientRect();
+      let shift = 0;
+      if (cardRect.bottom > bound.bottom - 10) shift = (bound.bottom - 10) - cardRect.bottom;
+      if (cardRect.top + shift < bound.top + 10) shift += (bound.top + 10) - (cardRect.top + shift);
+      if (Math.abs(shift) > 1) {
+        gsap.to(card, { y: shift, duration: 0.5, ease: 'power2.out' });
+      }
+    }
+
+    function close(item: HTMLElement) {
+      const card   = cardOf(item);
+      const answer = answerOf(item);
+      item.classList.remove('is-active');
+      buttonOf(item).setAttribute('aria-expanded', 'false');
+      const dur = noMotion() ? 0 : 0.38;
+      gsap.to(answer, { height: 0, duration: dur, ease: 'power2.inOut' });
+      /* Вернуть базовый наклон */
+      if (isDesktop() && !noMotion()) {
+        const { rotateX, rotateY } = baseRotation(item);
+        gsap.to(card, { rotateX, rotateY, y: 0, duration: 0.5, ease: 'power2.out' });
+      } else {
+        gsap.to(card, { y: 0, duration: dur, ease: 'power2.out' });
+      }
+    }
+
+    function open(item: HTMLElement) {
+      const card   = cardOf(item);
+      const answer = answerOf(item);
+      item.classList.add('is-active');
+      buttonOf(item).setAttribute('aria-expanded', 'true');
+      const dur = noMotion() ? 0 : 0.5;
+      gsap.to(answer, {
+        height: 'auto',
+        duration: dur,
+        ease: 'power3.out',
+        onComplete: () => {
+          answer.style.height = 'auto';
+          fit(item);
+        },
+      });
+      /* При открытии — выравниваем карточку в фронтальное положение */
+      if (isDesktop() && !noMotion()) {
+        gsap.to(card, {
+          rotateX: 0,
+          rotateY: 0,
+          duration: 0.55,
+          ease: 'power2.out',
+        });
+      }
+    }
+
+    /* ── Аккордеон ── */
+    items.forEach((item) => {
+      const btn = buttonOf(item);
+      applyBase(item);
+
+      const onClick = () => {
+        if (item === active) {
+          close(item);
+          active = null;
+          return;
+        }
+        if (active) close(active);
+        open(item);
+        active = item;
+      };
+      btn.addEventListener('click', onClick);
+      listeners.push(() => btn.removeEventListener('click', onClick));
+    });
+
+    /* ── Hover-тилт на десктопе ── */
+    if (isDesktop() && !noMotion()) {
+      items.forEach((item) => {
+        const card = cardOf(item);
+        /*
+          На hover накладываем дополнительный наклон поверх базового.
+          При уходе мыши возвращаем базовый, если карточка не открыта.
+        */
+        const onEnter = () => {
+          if (item.classList.contains('is-active')) return;
+          const { rotateX, rotateY } = baseRotation(item);
+          gsap.to(card, {
+            rotateX: rotateX * 0.5,   // при hover сглаживаем базовый наклон
+            rotateY: rotateY * 0.5,
+            scale: 1.025,
+            z: 20,
+            boxShadow: '0 32px 70px -28px rgba(6,104,182,.62), inset 0 1px rgba(255,255,255,.92)',
+            duration: 0.4,
+            ease: 'power2.out',
+            transformPerspective: 800,
+          });
+        };
+
+        const onLeave = () => {
+          if (item.classList.contains('is-active')) return;
+          const { rotateX, rotateY } = baseRotation(item);
+          gsap.to(card, {
+            rotateX,
+            rotateY,
+            scale: 1,
+            z: 0,
+            boxShadow: '0 22px 60px -34px rgba(6,104,182,.55), inset 0 1px rgba(255,255,255,.88), inset 0 -1px rgba(6,104,182,.07), 0 8px 24px -10px rgba(44,62,80,.12)',
+            duration: 0.55,
+            ease: 'power2.out',
+          });
+        };
+
+        /*
+          Параллакс внутри карточки при движении мыши:
+          добавляет ±3deg поверх базового угла.
+        */
+        const onMove = (e: MouseEvent) => {
+          if (item.classList.contains('is-active')) return;
+          const r = card.getBoundingClientRect();
+          const nx = (e.clientX - r.left) / r.width  - 0.5;   // -0.5 … +0.5
+          const ny = (e.clientY - r.top)  / r.height - 0.5;
+          const { rotateX, rotateY } = baseRotation(item);
+          gsap.to(card, {
+            rotateX: rotateX * 0.5 - ny * 6,
+            rotateY: rotateY * 0.5 + nx * 5,
+            duration: 0.35,
+            ease: 'power2.out',
+            overwrite: 'auto',
+            transformPerspective: 800,
+          });
+        };
+
+        item.addEventListener('mouseenter', onEnter);
+        item.addEventListener('mouseleave', onLeave);
+        item.addEventListener('mousemove',  onMove as EventListener);
+        listeners.push(() => {
+          item.removeEventListener('mouseenter', onEnter);
+          item.removeEventListener('mouseleave', onLeave);
+          item.removeEventListener('mousemove',  onMove as EventListener);
+        });
+      });
+    }
+
+    /* ── Появление карточек: влетают с наклоном и выравниваются ── */
+    if (!noMotion()) {
+      const cards = items.map(cardOf);
+
+      /* Стартовое состояние: далеко, наклонены сильнее */
+      gsap.set(cards, {
+        opacity: 0,
+        y: 80,
+        scale: 0.88,
+        rotateX: (i: number) => (baseRotation(items[i]).rotateX * 2.5),
+        rotateY: (i: number) => (baseRotation(items[i]).rotateY * 2.5 + (i % 2 ? 4 : -4)),
+        transformOrigin: '50% 60%',
+        transformPerspective: 800,
+      });
+
+      const st = ScrollTrigger.create({
+        trigger: root,
+        start: 'top 82%',
+        once: true,
+        onEnter: () => {
+          gsap.to(cards, {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            /* Финальное положение — базовый наклон каждого слота */
+            rotateX: (i: number) => baseRotation(items[i]).rotateX,
+            rotateY: (i: number) => baseRotation(items[i]).rotateY,
+            duration: 0.95,
+            ease: 'back.out(1.25)',
+            stagger: { each: 0.11, from: 'start' },
+            transformPerspective: 800,
+          });
+        },
+      });
+      triggers.push(st);
+    }
+
+    /* ── Фон: появление + параллакс ── */
+    if (!noMotion() && marks.length) {
+      gsap.from(marks, { opacity: 0, duration: 1.1, stagger: 0.07, ease: 'power2.out' });
+
+      const travel = () => window.innerHeight * 0.5;
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: root,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
+      marks.forEach((mark, i) => {
+        const depth = 0.6 + (i % 3) * 0.2;
+        tl.fromTo(
+          mark,
+          { y: () => travel() * depth },
+          { y: () => -travel() * depth, ease: 'none' },
+          0,
+        );
+      });
+      if (tl.scrollTrigger) triggers.push(tl.scrollTrigger);
+    }
+
+    /* ── Ресайз ── */
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        /* Пересчитать базовые наклоны — на планшете сбросить */
+        items.forEach((item) => {
+          const card = cardOf(item);
+          if (isDesktop() && !noMotion()) {
+            if (item.classList.contains('is-active')) {
+              gsap.set(card, { rotateX: 0, rotateY: 0 });
+            } else {
+              applyBase(item);
+            }
+          } else {
+            gsap.set(card, { clearProps: 'rotateX,rotateY,scale,z,transformPerspective' });
+          }
+        });
+        if (active) {
+          answerOf(active).style.height = 'auto';
+          fit(active);
+        }
+        ScrollTrigger.refresh();
+      }, 180);
+    };
+    window.addEventListener('resize', onResize);
+
+    cleanups.push(() => {
+      listeners.forEach((off) => off());
+      triggers.forEach((t) => t.kill());
+      window.removeEventListener('resize', onResize);
+      window.clearTimeout(resizeTimer);
+    });
+  }
+
+  function initAll() {
+    document.querySelectorAll<HTMLElement>('[data-faq]').forEach((root) => {
+      if (root.dataset.faqReady === '1') return;
+      root.dataset.faqReady = '1';
+      initFaq(root);
+    });
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  }
+
+  function scheduleInit() {
+    if (document.readyState === 'complete') initAll();
+    else window.addEventListener('load', initAll, { once: true });
+  }
+
+  scheduleInit();
+  document.addEventListener('astro:page-load', initAll);
+  document.addEventListener('astro:before-swap', destroyAll);
+</script>

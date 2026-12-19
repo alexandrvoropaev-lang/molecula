@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
 import ProblemFilter from '../../components/ProblemFilter.astro';
 import OnlineBooking from '../../components/OnlineBooking.astro';
+import FlightContent from '../../components/FlightContent.astro';
 import { problems } from '../../data/problems';
 ---
 
@@ -14,19 +15,10 @@ import { problems } from '../../data/problems';
     title="Подбор услуг"
     image="/images/page-hero/problems.jpg"
   >
-    <!-- Мобильный фильтр -->
-    <div class="mobile-filter-wrap">
-      <p class="mobile-filter-text">Какой результат вы хотите получить?</p>
-      <select class="mobile-filter-select" data-mobile-select>
-        <option value="">Выберите желаемый результат</option>
-        {problems.map(p => (
-          <option value={p.id}>{p.title}</option>
-        ))}
-      </select>
-    </div>
+
   </PageHero>
 
-  <ProblemFilter />
+ <FlightContent />
 
   <OnlineBooking />
 </Layout>

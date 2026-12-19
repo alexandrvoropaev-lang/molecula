@@ -1,0 +1,883 @@
+---
+/**
+ * FlightContent.astro — «Решение проблем».
+ * Два режима использования:
+ *   1) внутри <Flight> на главной (открывается слоем);
+ *   2) обычной секцией на странице /reshenie-problem/.
+ *
+ * Разметка рендерится на сервере, поэтому ссылки на процедуры
+ * попадают в HTML и индексируются.
+ */
+
+interface Problem {
+  key: string;
+  label: string;
+  procedures: string[];
+}
+
+interface Procedure {
+  id: string;
+  name: string;
+  /** Нет href — процедура пока без страницы, выводится как некликабельный тег */
+  href?: string;
+}
+
+const problems: Problem[] = [
+  { key: 'wrinkles',   label: 'Морщины, заломы',            procedures: ['botox','biorevit','biorepar','contur','micro','niti','fotoomolozhenie','innofill','poli','collagen','radiess'] },
+  { key: 'hair',       label: 'Нежелательные волосы',        procedures: ['epil','photo'] },
+  { key: 'pigment',    label: 'Пигментация',                 procedures: ['fototerapia','karbon','meso','biorevit','plasma','peel','cosmetics'] },
+  { key: 'vascular',   label: 'Сосудистые звёздочки, розацеа', procedures: ['fototerapia','botox','krio','biorevit','cosmetics'] },
+  { key: 'oval',       label: 'Потеря овала лица',           procedures: ['botox','micro','niti','innofill','poli','collagen','radiess'] },
+  { key: 'acne',       label: 'Акне, постакне',              procedures: ['laba','akne','chistka','peel','micro','fototerapia','karbon','krio','plasma','cosmetics'] },
+  { key: 'dryness',    label: 'Сухость, обезвоженность',     procedures: ['biorevit','meso','biorepar','collagen','poli','cosmetics'] },
+  { key: 'chin',       label: 'Второй подбородок',           procedures: ['lipo','niti','innofill'] },
+  { key: 'scars',      label: 'Рубцы, фиброз, постакне',     procedures: ['micro','innofill','collagen'] },
+  { key: 'pores',      label: 'Расширенные поры',            procedures: ['chistka','peel','micro','fototerapia','karbon','krio','plasma','cosmetics'] },
+  { key: 'nasolabial', label: 'Носогубные складки',          procedures: ['micro','contur','niti','innofill','poli','collagen','radiess'] },
+  { key: 'dull',       label: 'Тусклый цвет лица',           procedures: ['fototerapia','karbon','biorevit','biorepar','meso','plasma','peel','cosmetics'] },
+  { key: 'tattoo',     label: 'Татуировки, татуаж',          procedures: ['neodim'] },
+  { key: 'laxity',     label: 'Дряблость кожи',              procedures: ['biorevit','biorepar','micro','innofill','poli','collagen','radiess','cosmetics'] },
+];
+
+const procedures: Procedure[] = [
+  { id: 'botox',            name: 'Ботулинотерапия',              href: '/uslugi/ineczionnaya-cosmetologia/botox/' },
+  { id: 'biorepar',         name: 'Биорепарация',                 href: '/uslugi/ineczionnaya-cosmetologia/bioreparazia/' },
+  { id: 'biorevit',         name: 'Биоревитализация',             href: '/uslugi/ineczionnaya-cosmetologia/biorevitalizacia/' },
+  { id: 'peel',             name: 'Пилинги',                      href: '/uslugi/esteticheskaya-cosmetologia/pilingi/' },
+  { id: 'laba',             name: 'Лабораторная диагностика' },
+  { id: 'radiess',          name: 'Radiess',                      href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika/#radiesse' },
+  { id: 'collagen',         name: 'Коллагенотерапия' },
+  { id: 'poli',             name: 'Полимолочная кислота' },
+  { id: 'fotoomolozhenie',  name: 'Фотоомоложение',               href: '/uslugi/lazernaya-cosmetologia/fotoomolozhenie/' },
+  { id: 'fototerapia',      name: 'Фототерапия',                  href: '/uslugi/lazernaya-cosmetologia/fotoomolozhenie/' },
+  { id: 'contur',           name: 'Контурная пластика',           href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika/' },
+  { id: 'micro',            name: 'Микроигольчатый RF-лифтинг',   href: '/uslugi/apparatnaya-cosmetologia/lifting-inus/' },
+  { id: 'innofill',         name: 'Инвазивный RF-лифтинг' },
+  { id: 'meso',             name: 'Мезотерапия',                  href: '/uslugi/ineczionnaya-cosmetologia/mezoterapia/' },
+  { id: 'niti',             name: 'Нитевой лифтинг',              href: '/uslugi/nitevoi-lifting/' },
+  { id: 'karbon',           name: 'Карбоновый пилинг',            href: '/uslugi/lazernaya-cosmetologia/karbonovyj-piling/' },
+  { id: 'plasma',           name: 'Плазмотерапия',                href: '/uslugi/ineczionnaya-cosmetologia/plazmoterapia/' },
+  { id: 'lipo',             name: 'Липолитики' },
+  { id: 'epil',             name: 'Лазерная эпиляция',            href: '/uslugi/lazernaya-cosmetologia/epilyacziya/' },
+  { id: 'photo',            name: 'Фотоэпиляция',                 href: '/uslugi/lazernaya-cosmetologia/fotoepilyacziya/' },
+  { id: 'krio',             name: 'Криотерапия',                  href: '/uslugi/esteticheskaya-cosmetologia/krioterapia/' },
+  { id: 'neodim',           name: 'Удаление на неодимовом лазере', href: '/uslugi/lazernaya-cosmetologia/udalenie-tatuirovok/' },
+  { id: 'akne',             name: 'Комплексное лечение акне',     href: '/uslugi/esteticheskaya-cosmetologia/ugrevaya-bolezn/' },
+  { id: 'chistka',          name: 'Косметологическая чистка лица', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/' },
+  { id: 'cosmetics',        name: 'Профессиональные уходовые средства', href: '/uslugi/esteticheskaya-cosmetologia/uhod/' },
+];
+---
+
+<section class="fl" data-fl>
+  <header class="fl__head">
+    <p class="fl__label">Забота о вашей красоте</p>
+    <h2 class="fl__title">Подобрать процедуру</h2>
+  </header>
+
+  <!-- Кнопка-переключатель панели (только мобильные) -->
+  <button type="button" class="fl__toggle" data-fl-toggle aria-expanded="false" data-fl-toggle-text>
+    <span data-fl-toggle-label>Ваша проблема</span>
+    <svg class="fl__toggle-i fl__toggle-i--chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+    <svg class="fl__toggle-i fl__toggle-i--x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M6 6 18 18" />
+      <path d="M18 6 6 18" />
+    </svg>
+  </button>
+
+  <div class="fl__body">
+    <!-- ЛЕВАЯ ПАНЕЛЬ -->
+    <aside class="fl__panel fl__panel--problems" data-fl-panel>
+      <h3 class="fl__panel-title">Ваша проблема:</h3>
+
+      <div class="fl__scroll">
+        {problems.map((p) => (
+          <button
+            type="button"
+            class="fl__problem"
+            data-fl-problem
+            data-key={p.key}
+            data-procedures={p.procedures.join(',')}
+          >{p.label}</button>
+        ))}
+      </div>
+
+      <button type="button" class="fl__reset" data-fl-reset>Сбросить выбор</button>
+    </aside>
+
+    <!-- ПРАВАЯ ПАНЕЛЬ -->
+    <div class="fl__panel fl__panel--tags">
+      <h3 class="fl__panel-title">Рекомендуемые процедуры:</h3>
+
+      <div class="fl__selected" data-fl-selected></div>
+
+      <div class="fl__cloud" data-fl-cloud>
+        {procedures.map((pr) =>
+          pr.href ? (
+            <a href={pr.href} class="fl__tag" data-id={pr.id}>{pr.name}</a>
+          ) : (
+            <span class="fl__tag" data-id={pr.id} data-nohref>{pr.name}</span>
+          )
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .fl {
+    --fl-ink: #2c3e50;
+    --fl-muted: #5a6b7a;
+    --fl-blue: #a0b9e4;
+    --fl-blue-2: #b0c9f4;
+    --fl-sand: #f0d8b0;
+    --fl-sand-2: #e4cba0;
+
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 32px 24px 40px;
+    box-sizing: border-box;
+  }
+
+  /* ==================== ШАПКА ==================== */
+  .fl__head {
+    margin-bottom: 24px;
+    /* место под крестик слоя */
+    padding-right: 72px;
+  }
+
+  .fl__label {
+    margin: 0 0 8px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #9a8b73;
+  }
+
+  .fl__title {
+    margin: 0;
+    font-family: 'Philosopher', Georgia, serif;
+    font-size: 34px;
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--fl-ink);
+  }
+
+  /* ==================== МОБИЛЬНЫЙ ПЕРЕКЛЮЧАТЕЛЬ ==================== */
+  .fl__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 15px 20px;
+    margin-bottom: 16px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--fl-blue) 0%, var(--fl-blue-2) 100%);
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(160, 185, 228, 0.4);
+    transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  }
+
+  .fl__toggle:active { transform: translateY(1px); }
+
+  .fl__toggle-i { width: 18px; height: 18px; flex-shrink: 0; transition: transform 0.3s ease; }
+  .fl__toggle-i--x { display: none; }
+
+  .fl__toggle[aria-expanded="true"] .fl__toggle-i--chev { transform: rotate(180deg); }
+
+  /* Режим сброса: кнопка меняет цвет и иконку */
+  .fl__toggle.is-reset {
+    background: linear-gradient(135deg, var(--fl-sand) 0%, var(--fl-sand-2) 100%);
+    color: #5a4a2e;
+    box-shadow: 0 4px 15px rgba(228, 203, 160, 0.4);
+  }
+  .fl__toggle.is-reset .fl__toggle-i--chev { display: none; }
+  .fl__toggle.is-reset .fl__toggle-i--x { display: block; }
+
+  /* ==================== СЕТКА ==================== */
+  .fl__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  /* ==================== ЛЕВАЯ ПАНЕЛЬ ==================== */
+  .fl__panel--problems {
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    border-radius: 16px;
+    background: #f8f9fa;
+  }
+
+  /* На мобильных панель свёрнута и раскрывается по кнопке */
+  @media (max-width: 768px) {
+    .fl__panel--problems {
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                  opacity 0.3s ease,
+                  padding 0.3s ease;
+    }
+
+    .fl__panel--problems.is-open {
+      max-height: 560px;
+      padding-top: 24px;
+      padding-bottom: 24px;
+      opacity: 1;
+    }
+  }
+
+  .fl__panel-title {
+    margin: 0 0 20px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: #333;
+  }
+
+  .fl__scroll {
+    flex: 1;
+    min-height: 0;
+    max-height: 420px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 8px;
+    margin-bottom: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: #adb5bd #e9ecef;
+  }
+
+  .fl__scroll::-webkit-scrollbar { width: 6px; }
+  .fl__scroll::-webkit-scrollbar-track { background: #e9ecef; border-radius: 3px; }
+  .fl__scroll::-webkit-scrollbar-thumb { background: #adb5bd; border-radius: 3px; }
+
+  .fl__problem {
+    display: block;
+    width: 100%;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    border: 1px solid #dee2e6;
+    border-radius: 12px;
+    background: #fff;
+    color: #495057;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease,
+                border-color 0.25s ease, transform 0.25s ease;
+  }
+
+  .fl__problem:hover {
+    background: #f1f3f5;
+    border-color: #adb5bd;
+    color: #333;
+    transform: translateX(4px);
+  }
+
+  .fl__problem.is-active {
+    background: linear-gradient(135deg, var(--fl-blue-2) 0%, var(--fl-blue) 100%);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(160, 185, 228, 0.4);
+  }
+
+  .fl__reset {
+    padding: 13px 22px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--fl-sand) 0%, var(--fl-sand-2) 100%);
+    color: #5a4a2e;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(228, 203, 160, 0.4);
+    transition: background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .fl__reset:hover {
+    background: linear-gradient(135deg, var(--fl-sand-2) 0%, #d8bf90 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(228, 203, 160, 0.5);
+  }
+
+  @media (max-width: 768px) {
+    .fl__reset { display: none; }
+  }
+
+  /* ==================== ПРАВАЯ ПАНЕЛЬ ==================== */
+  .fl__panel--tags {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    border-radius: 24px;
+    overflow: hidden;
+    /* Стеклянная подложка: сквозь неё виден Background слоя */
+    background: transparent;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 0px solid rgba(255, 255, 255, 0.6);
+  }
+
+  /* ---------- Ряд выбранных ---------- */
+  .fl__selected {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 58px;
+    padding: 14px;
+    margin-bottom: 18px;
+    border: 2px dashed rgba(160, 185, 228, 0.55);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    transition: border-color 0.3s ease, background 0.3s ease;
+  }
+
+  .fl__selected.has-tags {
+    border-color: rgba(160, 185, 228, 0.9);
+    background: #fff;
+  }
+
+  .fl__chip {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, var(--fl-blue-2) 0%, var(--fl-blue) 100%);
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow: 0 4px 20px rgba(160, 185, 228, 0.5);
+    animation: flFlyIn 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .fl__chip:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(160, 185, 228, 0.6); background: #b6c3dc; }
+  .fl__chip[data-nohref] { cursor: default; }
+
+  @keyframes flFlyIn {
+    0%   { opacity: 0; transform: translateY(70px) scale(0.6); }
+    60%  { opacity: 1; }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ---------- Облако ---------- */
+  /* Пока скрипт не включился — обычный список тегов,
+     ссылки видны и доступны */
+  .fl__cloud {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 10px;
+    min-height: 220px;
+    overflow: hidden;
+  }
+
+  .fl__cloud.is-live {
+    display: block;
+    height: 460px;
+    min-height: 0;
+  }
+
+  .fl__tag {
+    display: inline-block;
+    max-width: 280px;
+    padding: 12px 24px;
+    border: 1px solid #dee2e6;
+    border-radius: 26px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #495057;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: normal;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: opacity 0.5s ease, background 0.25s ease, color 0.25s ease,
+                border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+  }
+
+  .fl__cloud.is-live .fl__tag {
+    position: absolute;
+    left: 0;
+    top: 0;
+    /* Прозрачность по глубине: дальние чуть бледнее — перекрытия
+       читаются как слои, а не как наложение одинаковых плашек */
+    opacity: var(--fl-op, 1);
+    will-change: left, top;
+  }
+
+  /* Скрытый тег (заменённый выбранной процедурой) */
+  .fl__cloud.is-live .fl__tag.is-hidden {
+    opacity: 0;
+  }
+
+  /* Наведение поднимает тег поверх остальных */
+  .fl__cloud.is-live .fl__tag:hover {
+    z-index: 9999 !important;
+  }
+
+  .fl__tag:hover {
+    background: #fff;
+    border-color: var(--fl-blue);
+    color: #3c5f9b;
+    box-shadow: 0 4px 15px rgba(160, 185, 228, 0.35);
+    transform: scale(1.08);
+    z-index: 10;
+  }
+
+  .fl__tag[data-nohref] { cursor: default; }
+
+  .fl__tag.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.85);
+  }
+
+  /* ==================== ПЛАНШЕТ ==================== */
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .fl { padding: 28px 20px 36px; }
+    .fl__body { grid-template-columns: 288px minmax(0, 1fr); }
+    .fl__panel--problems { padding: 20px; }
+    .fl__cloud.is-live { height: 500px; }
+  }
+
+  /* ==================== ДЕСКТОП ==================== */
+  @media (min-width: 1025px) {
+    .fl { padding: 36px 28px 48px; }
+    .fl__toggle { display: none; }
+    .fl__body { grid-template-columns: 320px minmax(0, 1fr); gap: 20px; }
+    .fl__title { font-size: 40px; }
+    .fl__cloud.is-live { height: 540px; }
+  }
+
+  /* ==================== МЕЛКИЕ ЭКРАНЫ ==================== */
+  @media (max-width: 480px) {
+    .fl { padding: 24px 16px 32px; }
+    .fl__title { font-size: 26px; }
+    .fl__head { padding-right: 56px; }
+    .fl__panel-title { font-size: 16px; margin-bottom: 14px; }
+    .fl__problem { padding: 12px 14px; font-size: 13px; }
+    .fl__cloud.is-live { height: 380px; }
+    .fl__tag { font-size: 13px; padding: 9px 16px; max-width: 190px; }
+  }
+
+  /* ==================== МОБИЛЬНЫЕ: БЕЗ ФИЗИКИ ==================== */
+  /* На телефоне облако слишком мало для 25 карточек: суммарная площадь
+     тегов больше площади облака, поэтому при плавании они неизбежно
+     перекрываются. Скрипт на ≤768px не включает is-live, и теги идут
+     обычным flex-wrap списком — без перекрытий и без обрезки названий.
+     Блок стоит после @media (max-width: 480px), чтобы перебить его. */
+  @media (max-width: 768px) {
+    .fl__cloud {
+      min-height: 0;
+      gap: 8px;
+    }
+
+    /* Страховка, если is-live остался после ресайза с десктопа */
+    .fl__cloud.is-live {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      height: auto;
+      min-height: 0;
+    }
+    .fl__cloud.is-live .fl__tag { position: static; }
+
+    /* В flex-потоке is-hidden оставлял бы дырку — прячем совсем */
+    .fl__cloud .fl__tag.is-hidden { display: none; }
+
+    .fl__tag {
+      max-width: 100%;
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+    .fl__tag:hover { transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fl__chip { animation: none; }
+    .fl__problem, .fl__tag, .fl__toggle, .fl__reset { transition: none; }
+  }
+</style>
+
+<script>
+  const STORAGE_KEY = 'mol:problems';
+  const MOBILE_MQ = window.matchMedia('(max-width: 768px)');
+
+  interface Phys {
+    x: number; y: number;
+    ang: number;  // курс, радианы
+    spd: number;  // скорость, px/кадр
+    w: number; h: number;
+    z: number;    // 0..1, глубина слоя
+  }
+
+  interface Ctl {
+    root: HTMLElement;
+    cloud: HTMLElement;
+    tags: HTMLElement[];
+    phys: Map<HTMLElement, Phys>;
+    built: boolean;
+    raf: number;
+  }
+
+  const ctl = new Map<HTMLElement, Ctl>();
+
+  function readSaved(): string | null {
+    try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
+  }
+
+  function save(key: string | null) {
+    try {
+      if (key) localStorage.setItem(STORAGE_KEY, key);
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch {}
+  }
+
+  /* ==================== ДВИЖЕНИЕ ==================== */
+
+  const TURN = 0.07;   // максимальный поворот курса за кадр, рад
+  const NEAR = 54;     // дистанция, с которой теги начинают уступать
+  const GLANCE = 0.18; // сила уступания
+
+  const norm = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
+  function build(c: Ctl) {
+    const { cloud, tags } = c;
+    const W = cloud.clientWidth;
+    const H = cloud.clientHeight;
+
+    if (W < 80 || H < 80) return;
+
+    if (!cloud.classList.contains('is-live')) {
+      cloud.classList.add('is-live');
+      c.phys.clear();
+
+      const base = window.innerWidth <= 768 ? 0.14 : window.innerWidth <= 1024 ? 0.26 : 0.2;
+      const pad = 10;
+
+      tags.forEach((t) => {
+        t.style.left = '0px';
+        t.style.top = '0px';
+
+        const w = t.offsetWidth;
+        const h = t.offsetHeight;
+
+        // Глубина: определяет, кто «ближе к зрителю» при перекрытии
+        const z = Math.random();
+        t.style.setProperty('--fl-op', String(0.78 + z * 0.22));
+        t.dataset.z = String(1 + Math.round(z * 18));
+
+        c.phys.set(t, {
+          x: pad + Math.random() * Math.max(1, W - w - pad * 2),
+          y: pad + Math.random() * Math.max(1, H - h - pad * 2),
+          ang: Math.random() * Math.PI * 2,
+          spd: base * (0.7 + Math.random() * 0.6),
+          w, h, z,
+        });
+      });
+
+      // Стартовая раскладка «лучший из N» — чтобы первые секунды не было комка
+      const list = [...c.phys.values()];
+      list.forEach((p, i) => {
+        let best = -1, bx = p.x, by = p.y;
+
+        for (let k = 0; k < 6; k++) {
+          const cx = pad + Math.random() * Math.max(1, W - p.w - pad * 2);
+          const cy = pad + Math.random() * Math.max(1, H - p.h - pad * 2);
+
+          let near = Infinity;
+          for (let n = 0; n < i; n++) {
+            const o = list[n];
+            const dx = (cx + p.w / 2) - (o.x + o.w / 2);
+            const dy = (cy + p.h / 2) - (o.y + o.h / 2);
+            near = Math.min(near, dx * dx + dy * dy);
+          }
+
+          if (near > best) { best = near; bx = cx; by = cy; }
+        }
+
+        p.x = bx; p.y = by;
+      });
+    }
+
+    c.built = true;
+    applyPositions(c);
+  }
+
+  function applyPositions(c: Ctl) {
+    c.phys.forEach((p, t) => {
+      t.style.left = `${p.x.toFixed(2)}px`;
+      t.style.top = `${p.y.toFixed(2)}px`;
+    });
+  }
+
+  /* Слабое отворачивание при тесном сближении: не выталкивает,
+     а слегка меняет курс, поэтому теги расходятся дугами
+     и продолжают проходить друг за другом */
+  function glance(list: { t: HTMLElement; p: Phys }[]) {
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i].p;
+
+      for (let j = i + 1; j < list.length; j++) {
+        const b = list[j].p;
+
+        const dx = (b.x + b.w / 2) - (a.x + a.w / 2);
+        const dy = (b.y + b.h / 2) - (a.y + a.h / 2);
+        const d = Math.sqrt(dx * dx + dy * dy);
+
+        if (d > NEAR || d < 0.001) continue;
+
+        const k = GLANCE * (1 - d / NEAR);
+
+        a.ang += norm(Math.atan2(-dy, -dx) - a.ang) * k;
+        b.ang += norm(Math.atan2(dy, dx) - b.ang) * k;
+      }
+    }
+  }
+
+  function step(c: Ctl) {
+    const W = c.cloud.clientWidth;
+    const H = c.cloud.clientHeight;
+    const pad = 8;
+
+    const live: { t: HTMLElement; p: Phys }[] = [];
+    c.phys.forEach((p, t) => {
+      if (t.classList.contains('is-hidden')) return;
+      live.push({ t, p });
+    });
+
+    glance(live);
+
+    live.forEach(({ t, p }) => {
+      // Курс плавно гуляет — траектория идёт дугой, а не по прямой
+      p.ang = norm(p.ang + (Math.random() - 0.5) * TURN);
+
+      p.x += Math.cos(p.ang) * p.spd;
+      p.y += Math.sin(p.ang) * p.spd;
+
+      const maxX = Math.max(pad, W - p.w - pad);
+      const maxY = Math.max(pad, H - p.h - pad);
+
+      if (p.x <= pad) { p.x = pad; p.ang = norm(Math.PI - p.ang); }
+      else if (p.x >= maxX) { p.x = maxX; p.ang = norm(Math.PI - p.ang); }
+
+      if (p.y <= pad) { p.y = pad; p.ang = norm(-p.ang); }
+      else if (p.y >= maxY) { p.y = maxY; p.ang = norm(-p.ang); }
+
+      t.style.zIndex = t.dataset.z || '1';
+      t.style.left = `${p.x.toFixed(2)}px`;
+      t.style.top = `${p.y.toFixed(2)}px`;
+    });
+
+    c.raf = requestAnimationFrame(() => step(c));
+  }
+
+  function start(c: Ctl) {
+    if (c.raf) return;
+    if (!c.built) build(c);
+    if (!c.built) return;
+    c.raf = requestAnimationFrame(() => step(c));
+  }
+
+  function stop(c: Ctl) {
+    if (!c.raf) return;
+    cancelAnimationFrame(c.raf);
+    c.raf = 0;
+  }
+
+  /* Возврат к статичному flex-wrap списку (мобильные) */
+  function resetStatic(c: Ctl) {
+    stop(c);
+    c.built = false;
+    c.cloud.classList.remove('is-live');
+    c.phys.clear();
+    c.tags.forEach((t) => {
+      t.style.left = '';
+      t.style.top = '';
+      t.style.zIndex = '';
+      t.style.removeProperty('--fl-op');
+    });
+  }
+
+  /* ==================== СОДЕРЖИМОЕ ==================== */
+
+  function initOne(root: HTMLElement) {
+    if (root.dataset.flInit === '1') return;
+    root.dataset.flInit = '1';
+
+    const cloud = root.querySelector('[data-fl-cloud]') as HTMLElement | null;
+    const selectedRow = root.querySelector('[data-fl-selected]') as HTMLElement | null;
+    const panel = root.querySelector('[data-fl-panel]') as HTMLElement | null;
+    const toggle = root.querySelector('[data-fl-toggle]') as HTMLButtonElement | null;
+    const toggleLabel = root.querySelector('[data-fl-toggle-label]') as HTMLElement | null;
+    const resetBtn = root.querySelector('[data-fl-reset]') as HTMLButtonElement | null;
+
+    if (!cloud || !selectedRow) return;
+
+    const problemBtns = Array.from(root.querySelectorAll<HTMLElement>('[data-fl-problem]'));
+    const tags = Array.from(cloud.querySelectorAll<HTMLElement>('.fl__tag'));
+
+    const meta = new Map<string, { name: string; href: string | null }>();
+    tags.forEach((t) => {
+      meta.set(t.dataset.id || '', {
+        name: (t.textContent || '').trim(),
+        href: t.getAttribute('href'),
+      });
+    });
+
+    const state: Ctl = { root, cloud, tags, phys: new Map(), built: false, raf: 0 };
+    ctl.set(root, state);
+
+    let activeKey: string | null = null;
+
+    function updateToggle(hasSelection: boolean) {
+      if (!toggle || !toggleLabel) return;
+      toggle.classList.toggle('is-reset', hasSelection);
+      toggleLabel.textContent = hasSelection ? 'Сбросить выбор' : 'Ваша проблема';
+      if (hasSelection) toggle.setAttribute('aria-expanded', 'false');
+    }
+
+    function fillSelected(ids: string[]) {
+      selectedRow!.innerHTML = '';
+      selectedRow!.classList.toggle('has-tags', ids.length > 0);
+
+      ids.forEach((id, i) => {
+        const info = meta.get(id);
+        if (!info) return;
+
+        window.setTimeout(() => {
+          const el = document.createElement(info.href ? 'a' : 'span');
+          el.className = 'fl__chip';
+          el.textContent = info.name;
+
+          if (info.href) el.setAttribute('href', info.href);
+          else el.setAttribute('data-nohref', '');
+
+          selectedRow!.appendChild(el);
+        }, i * 90);
+      });
+    }
+
+    function highlight(ids: string[]) {
+      tags.forEach((t) => {
+        const id = t.dataset.id || '';
+        t.classList.toggle('is-hidden', ids.indexOf(id) !== -1);
+      });
+    }
+
+    function apply(key: string | null) {
+      activeKey = key;
+
+      problemBtns.forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.key === key);
+      });
+
+      const btn = problemBtns.find((b) => b.dataset.key === key);
+      const ids = btn ? (btn.dataset.procedures || '').split(',').filter(Boolean) : [];
+
+      if (key && window.innerWidth <= 768 && panel) {
+        panel.classList.remove('is-open');
+        toggle?.setAttribute('aria-expanded', 'false');
+      }
+
+      updateToggle(!!key);
+      fillSelected(ids);
+      window.setTimeout(() => highlight(ids), 220);
+
+      save(key);
+    }
+
+    problemBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.key || null;
+        apply(activeKey === key ? null : key);
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => apply(null));
+
+    toggle?.addEventListener('click', () => {
+      if (activeKey) { apply(null); return; }
+      if (!panel) return;
+      const open = panel.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    const saved = readSaved();
+    if (saved && problemBtns.some((b) => b.dataset.key === saved)) {
+      apply(saved);
+    } else {
+      updateToggle(false);
+    }
+
+    // На мобильных физику не запускаем: облако остаётся обычным
+    // flex-wrap списком (is-live не добавляется) — карточки не перекрываются.
+    if (!MOBILE_MQ.matches && cloud.clientWidth > 80) {
+      requestAnimationFrame(() => { build(state); start(state); });
+    }
+  }
+
+  /* ==================== ГЛОБАЛЬНЫЕ СОБЫТИЯ ==================== */
+
+  function initAll() {
+    document.querySelectorAll<HTMLElement>('[data-fl]').forEach(initOne);
+  }
+
+  if (!(window as any).__flBound) {
+    (window as any).__flBound = true;
+
+    document.addEventListener('flight:open', () => {
+      if (MOBILE_MQ.matches) return;
+      ctl.forEach((c) => {
+        requestAnimationFrame(() => { build(c); start(c); });
+      });
+    });
+
+    document.addEventListener('flight:close', () => {
+      ctl.forEach(stop);
+    });
+
+    let rt = 0;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(rt);
+      rt = window.setTimeout(() => {
+        ctl.forEach((c) => {
+          // Ушли на мобильную ширину — снимаем физику, возвращаем список
+          if (MOBILE_MQ.matches) { resetStatic(c); return; }
+
+          stop(c);
+          c.built = false;
+          c.cloud.classList.remove('is-live');
+          if (c.cloud.clientWidth > 80) { build(c); start(c); }
+        });
+      }, 250);
+    });
+  }
+
+  initAll();
+  document.addEventListener('astro:page-load', initAll);
+</script>

@@ -2,10 +2,29 @@
 const path = Astro.url.pathname;
 const hide = path.startsWith('/podbor');
 const { variant = 'fixed' } = Astro.props;
+
+/* На главной кнопка открывает слой, на остальных страницах — ведёт на /podbor/.
+   Нормализуем путь, чтобы «/» совпадал и с «/» и без завершающего слеша. */
+const norm = path.replace(/\/+$/, '') || '/';
+const useLayer = norm === '/';
+
+const flightId = 'problems';
+const href = '/podbor/';
+
+/* Один и тот же вид, разный тег: button открывает слой, a ведёт на страницу */
+const Tag = useLayer ? 'button' : 'a';
+
+const attrs = useLayer
+  ? { type: 'button', 'data-flight-open': flightId, 'aria-haspopup': 'dialog' }
+  : { href };
 ---
 
 {!hide && (
-  <a href="/podbor/" class:list={['quick-pick', `quick-pick--${variant}`]} aria-label="Быстрый подбор процедуры">
+  <Tag
+    class:list={['quick-pick', `quick-pick--${variant}`]}
+    aria-label="Быстрый подбор процедуры"
+    {...attrs}
+  >
     {variant === 'fixed' ? (
       <>
         <span class="quick-pick-text">Быстрый подбор процедуры</span>
@@ -23,7 +42,7 @@ const { variant = 'fixed' } = Astro.props;
         <span>Быстрый подбор процедуры</span>
       </>
     )}
-  </a>
+  </Tag>
 )}
 
 <style is:global>
@@ -49,6 +68,22 @@ const { variant = 'fixed' } = Astro.props;
   }
   .quick-pick svg {
     flex-shrink: 0;
+  }
+
+  /* На главной это <button>, а не <a> — снимаем браузерные стили,
+     чтобы вид не отличался от ссылки */
+  button.quick-pick {
+    border: 0;
+    margin: 0;
+    cursor: pointer;
+    text-align: center;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .quick-pick:focus-visible {
+    outline: 2px solid #2c3e50;
+    outline-offset: 3px;
   }
 
   /* ===== Вариант FIXED (десктоп, слева) ===== */
@@ -93,7 +128,7 @@ const { variant = 'fixed' } = Astro.props;
       display: none;
     }
   }
-  
+
   /* Делаем кнопку на всю ширину для мобильного меню */
   .quick-pick--inline {
     width: 100%;

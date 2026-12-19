@@ -1,0 +1,347 @@
+---
+/**
+ * Tip.astro — подсказка при наведении. Самодостаточная: стили и скрипт внутри.
+ * Ничего подключать в Layout не нужно, достаточно импортировать на странице.
+ *
+ *   <Tip title="Философия клиники" latin="Our philosophy" body="Описание.">
+ *     Наша философия
+ *   </Tip>
+ */
+interface Props {
+  /** Заголовок карточки */
+  title: string;
+  /** Текст описания */
+  body: string;
+  /** Подзаголовок (необязательно) */
+  latin?: string;
+}
+
+const { title, body, latin } = Astro.props;
+
+// Слот в строку; trim — чтобы переносы строк в разметке не давали двойных пробелов
+const content = (await Astro.slots.render('default')).trim();
+
+const id = `tip-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<span class="tip" tabindex="0" aria-describedby={id}>{' '}<span class="tip__word"><Fragment set:html={content} /></span>{' '}<span class="tip__pop" id={id} role="tooltip"><span class="tip__card"><span class="tip__head"><span class="tip__term">{title}</span>{latin && <span class="tip__latin">{latin}</span>}</span><span class="tip__body">{body}</span></span></span></span>
+
+<style>
+  .tip {
+    /* Только для подчёркивания слова. Сама карточка спозиционирована
+       через position: fixed и от этого блока не зависит. */
+    display: inline;
+    --tip-word: #8a7d6b;
+    --tip-word-hover: #6f6353;
+  }
+
+  .tip__word {
+    color: var(--tip-word);
+    font-style: italic;
+    text-decoration: underline dotted;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    cursor: help;
+    transition: color 0.2s ease;
+  }
+
+  .tip:hover .tip__word,
+  .tip.is-open .tip__word { color: var(--tip-word-hover); }
+
+  .tip:focus-visible {
+    outline: 2px solid var(--tip-word-hover);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  /* ==================== КАРТОЧКА ==================== */
+  /* fixed — координаты ставит скрипт. Пока не спозиционирована,
+     уведена за экран, чтобы не мигала в левом верхнем углу */
+  .tip__pop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    /* 28px = 2 × отступ от края экрана, см. MARGIN в скрипте */
+    width: min(330px, calc(100vw - 28px));
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(-9999px, -9999px, 0);
+    transition: opacity 0.24s ease, visibility 0s linear 0.24s;
+    will-change: transform, opacity;
+  }
+
+  .tip__pop.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.24s ease, visibility 0s linear 0s;
+  }
+
+  /* Мостик через зазор до слова: курсор, идущий к карточке, её не закрывает */
+  .tip__pop::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 14px;
+  }
+  .tip__pop.is-below::after {
+    top: auto;
+    bottom: 100%;
+  }
+
+  /* ---- Появление: масштаб и подъезд анимируются на самой карточке,
+         чтобы не конфликтовать с координатами на .tip__pop ---- */
+  .tip__card {
+    position: relative;
+    display: block;
+    padding: 20px 22px 22px;
+    border-radius: 18px;
+    overflow: hidden;
+    color: #3a3226;
+    background:
+      linear-gradient(148deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 44%),
+      linear-gradient(135deg, #e8ddc9 0%, #dccfb6 48%, #cdbda0 100%);
+    box-shadow:
+      0 2px 6px rgba(58, 50, 38, 0.08),
+      0 18px 40px -18px rgba(58, 50, 38, 0.4);
+    transform-origin: 50% 100%;
+    transform: translateY(8px) scale(0.97);
+    transition: transform 0.34s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .tip__pop.is-below .tip__card {
+    transform-origin: 50% 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+
+  .tip__pop.is-visible .tip__card {
+    transform: translateY(0) scale(1);
+  }
+
+  /* Диагональные блики — фактура как на референсе */
+  .tip__card::before {
+    content: '';
+    position: absolute;
+    inset: -40%;
+    background:
+      linear-gradient(115deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 30%),
+      linear-gradient(115deg, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.26) 78%, rgba(255, 255, 255, 0) 100%);
+    pointer-events: none;
+  }
+
+  .tip__head,
+  .tip__body { position: relative; }
+
+  .tip__term {
+    display: block;
+    font-family: 'Philosopher', Georgia, serif;
+    font-size: 21px;
+    line-height: 1.2;
+    color: #2f2a21;
+  }
+
+  .tip__latin {
+    display: block;
+    margin-top: 3px;
+    font-family: 'Philosopher', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.2;
+    color: #9a8b73;
+  }
+
+  .tip__body {
+    display: block;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(122, 106, 82, 0.22);
+    font-family: 'Montserrat', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #4a4133;
+  }
+
+  @media print {
+    .tip__pop {
+      position: static;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      width: auto;
+      margin-top: 8px;
+      pointer-events: auto;
+    }
+    .tip__word { text-decoration: none; font-style: normal; color: inherit; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tip__card,
+    .tip__pop.is-below .tip__card,
+    .tip__pop.is-visible .tip__card {
+      transform: none;
+      transition: none;
+    }
+    .tip__pop {
+      transition: opacity 0.12s linear, visibility 0s linear 0.12s;
+    }
+  }
+</style>
+
+<script>
+  const OPEN = 'is-open';
+  const VISIBLE = 'is-visible';
+  const CLOSE_DELAY = 140;
+  const MARGIN = 14; // минимальный отступ карточки от края экрана
+  const GAP = 10;    // зазор между словом и карточкой
+
+  function initTips() {
+    if ((window as any).__tipsBound) return;
+    (window as any).__tipsBound = true;
+
+    let openEl: HTMLElement | null = null;
+    let timer: number | null = null;
+    const touchOnly = window.matchMedia('(hover: none)');
+
+    const clearTimer = () => {
+      if (timer !== null) { window.clearTimeout(timer); timer = null; }
+    };
+
+    /**
+     * Ставит карточку вплотную к слову:
+     * по центру слова по горизонтали, с прижатием к краям экрана;
+     * по вертикали — сверху, если влезает, иначе снизу.
+     */
+    function place(tip: HTMLElement) {
+      const pop = tip.querySelector('.tip__pop') as HTMLElement | null;
+      if (!pop) return;
+
+      /* Меряем именно слово, а не .tip: в нём лежит ещё и сама карточка,
+         её габариты исказили бы центр */
+      const word = (tip.querySelector('.tip__word') as HTMLElement | null) || tip;
+      const r = word.getBoundingClientRect();
+
+      const w = pop.offsetWidth;
+      const h = pop.offsetHeight;
+
+      // clientWidth без вертикального скроллбара — точнее, чем innerWidth
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+
+      /* --- Горизонталь --- */
+      let x = r.left + r.width / 2 - w / 2;
+      x = Math.min(Math.max(x, MARGIN), vw - MARGIN - w);
+      if (w + MARGIN * 2 > vw) x = MARGIN; // совсем узкий экран
+
+      /* --- Вертикаль --- */
+      const above = r.top - GAP - h;
+      const below = r.bottom + GAP;
+
+      let y: number;
+      let isBelow: boolean;
+
+      if (above >= MARGIN) {
+        // места сверху достаточно
+        y = above;
+        isBelow = false;
+      } else if (below + h <= vh - MARGIN) {
+        // сверху не влезает, но влезает снизу
+        y = below;
+        isBelow = true;
+      } else {
+        // не влезает нигде — прижимаем внутрь экрана
+        y = Math.max(MARGIN, Math.min(above, vh - MARGIN - h));
+        isBelow = y > r.top;
+      }
+
+      pop.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+      pop.classList.toggle('is-below', isBelow);
+    }
+
+    function open(tip: HTMLElement) {
+      clearTimer();
+      if (openEl && openEl !== tip) close(openEl, true);
+
+      const pop = tip.querySelector('.tip__pop') as HTMLElement | null;
+      if (!pop) return;
+
+      openEl = tip;
+      tip.classList.add(OPEN);
+
+      // Сначала координаты — потом видимость: иначе первый кадр мигнёт не там
+      place(tip);
+      pop.classList.add(VISIBLE);
+    }
+
+    function close(tip: HTMLElement, immediate = false) {
+      clearTimer();
+
+      const pop = tip.querySelector('.tip__pop') as HTMLElement | null;
+
+      const hide = () => {
+        if (pop) pop.classList.remove(VISIBLE);
+        tip.classList.remove(OPEN);
+        if (openEl === tip) openEl = null;
+      };
+
+      if (immediate) { hide(); return; }
+      timer = window.setTimeout(hide, CLOSE_DELAY);
+    }
+
+    const tipOf = (target: EventTarget | null): HTMLElement | null => {
+      const el = target as Element | null;
+      return (el?.closest?.('.tip') as HTMLElement) || null;
+    };
+
+    document.addEventListener('pointerover', (e) => {
+      if (e.pointerType === 'touch') return;
+      const tip = tipOf(e.target);
+      if (tip) open(tip);
+    });
+
+    document.addEventListener('pointerout', (e) => {
+      if (e.pointerType === 'touch') return;
+      const tip = tipOf(e.target);
+      if (!tip) return;
+      const to = e.relatedTarget as Element | null;
+      if (to && tip.contains(to)) return;
+      close(tip);
+    });
+
+    document.addEventListener('click', (e) => {
+      const tip = tipOf(e.target);
+      if (!tip) { if (openEl) close(openEl, true); return; }
+      if (!touchOnly.matches) return; // на десктопе клик не нужен
+      if (tip.classList.contains(OPEN)) close(tip, true);
+      else open(tip);
+    });
+
+    document.addEventListener('focusin', (e) => {
+      const tip = tipOf(e.target);
+      if (tip) open(tip);
+    });
+
+    document.addEventListener('focusout', (e) => {
+      const tip = tipOf(e.target);
+      if (tip) close(tip);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && openEl) close(openEl, true);
+    });
+
+    // Карточка привязана к координатам слова, при прокрутке уехала бы от него
+    window.addEventListener('scroll', () => {
+      if (openEl) close(openEl, true);
+    }, { passive: true, capture: true });
+
+    window.addEventListener('resize', () => {
+      if (openEl) close(openEl, true);
+    });
+  }
+
+  initTips();
+  document.addEventListener('astro:page-load', initTips);
+</script>

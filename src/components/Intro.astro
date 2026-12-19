@@ -1,0 +1,971 @@
+---
+/**
+ * Intro.astro — вводная секция «О клинике»
+ *
+ * ДЕСКТОП ≥1201px: секция высотой 580vh, контент залипает (sticky, 100vh).
+ *    Сцена фиксирована: .intro__inner высотой min(100vh, 900px) и центрируется
+ *    флексом в пинне. Внутри — flex-колонка justify-content: center:
+ *    центрируется САМА КОМПОЗИЦИЯ (ряд карточек + цифры). Заголовок вынесен
+ *    из потока (position: absolute) — уходит по opacity и НЕ оставляет пустоту.
+ *    Позиции по вертикали считаются от ограниченной сцены, а не от 100vh.
+ *
+ * ТАБЛЕТ 520–1200px: как на мобилке, без анимации и без пиннинга,
+ *    карточки в две колонки (картинка сверху), цифры под ними.
+ *
+ * МОБИЛКА ≤519px: одна колонка, картинка и текст чередуются (шахматка).
+ *
+ * КАРТОЧКИ ОДИНАКОВОГО РАЗМЕРА: .intro__slot — флекс-контейнер, который
+ *    грид ряда растягивает на всю высоту строки, а .intro__card в нём
+ *    растягивается через flex: 1. Текст обрезается по --intro-lines,
+ *    поэтому объём текста не влияет ни на высоту карточки, ни на ряд.
+ *
+ * КАРТИНКИ: src/assets/pre1.jpg … pre4.jpg — через <Image> из astro:assets.
+ *    Список собирается через import.meta.glob, порядок задаётся именем файла
+ *    (numeric sort), поэтому добавлять pre5.jpg достаточно просто положить
+ *    файл в папку. У отдельной карточки путь можно переопределить полем img.
+ *
+ * АНИМАЦИЯ (десктоп):
+ *   1) заголовок уменьшается и уходит;
+ *   2) цифры поднимаются из-под нижнего края сцены и увеличиваются НА СВОЁМ
+ *      МЕСТЕ под карточками (в центр они больше не летят — там ряд карточек
+ *      с z-index: 2, и цифры прятались под ними);
+ *   3) карточки летят из общей точки справа вниз: старт → центр экрана
+ *      с увеличением → свой слот. Пока карточка летит, на её стартовой точке
+ *      проявляется следующая.
+ */
+
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Tip from '../components/Tip.astro';
+
+interface IntroStat {
+  value: string;
+  label: string;
+}
+
+interface IntroCard {
+  text: string;
+  /** Необязательный override: имя файла в src/assets, например 'pre3.jpg' */
+  img?: string;
+}
+
+interface Props {
+  title?: string;
+  linkLabel?: string;
+  linkHref?: string;
+  stats?: IntroStat[];
+  cards?: IntroCard[];
+}
+
+const {
+  title = 'Однажды вы решаетесь на это. И будущее - ваш выбор. Синергия современных научных методик позволяет нашим пациентам выглядеть превосходно в 40, 50 лет и в более старшем возрасте!',
+  linkLabel = 'О клинике',
+  linkHref = '/about/',
+  stats = [
+    { value: '97%', label: 'довольных пациентов' },
+    { value: '5+', label: 'направлений' },
+    { value: '40+', label: 'видов процедур' },
+  ],
+  cards = [
+    { text: 'Нам доверяют сотни пациентов и приходят повторно' },
+    { text: 'Высокая эффективность омолаживающих процедур' },
+    { text: 'Оборудование премиум-класса' },
+    { text: 'Медицинская лицензия, большой опыт работы' },
+  ],
+} = Astro.props;
+
+/* Все pre*.jpg из src/assets собираются автоматически.
+   Путь в glob считается от этого файла: src/components/ → ../assets/ */
+const assets = import.meta.glob<{ default: ImageMetadata }>('../assets/pre*.jpg', {
+  eager: true,
+});
+
+/* Карта «имя файла → метаданные» + отсортированный список.
+   numeric: true — чтобы pre10 не встал между pre1 и pre2 */
+const assetsByName: Record<string, ImageMetadata> = Object.fromEntries(
+  Object.entries(assets).map(([path, mod]) => [path.split('/').pop()!, mod.default])
+);
+
+const preImages: ImageMetadata[] = Object.keys(assetsByName)
+  .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+  .map((name) => assetsByName[name]);
+---
+
+<!-- ===== СЕКЦИЯ «О КЛИНИКЕ» ===== -->
+<section class="intro" data-intro>
+  <div class="intro__pin" data-intro-pin>
+    <div class="intro__inner">
+      <!-- --- Заголовок --- -->
+      <div class="intro__head" data-intro-head>
+        <h2 class="intro__title">Однажды вы решаетесь на это. И будущее - ваш выбор.  <Tip
+  title="Синергия"
+  latin="греч. synergia"
+  body="Эффект, при котором совместное действие нескольких факторов даёт результат, существенно превосходящий простую сумму их отдельных действий."
+>Синергия</Tip> современных научных методик позволяет нашим пациентам выглядеть превосходно в 40, 50 лет и в более старшем возрасте!</h2>
+        <a class="intro__link" href={linkHref}>{linkLabel}</a>
+      </div>
+
+      <!-- --- Невидимые маркеры: стартовая точка полёта и точка «пролёта» --- -->
+      <div class="intro__start" data-intro-start aria-hidden="true"></div>
+      <div class="intro__stage" data-intro-stage aria-hidden="true"></div>
+
+      <!-- --- Ряд карточек (конечные позиции) --- -->
+      <div class="intro__row" data-intro-row>
+        {cards.map((card, i) => {
+          const src = card.img ? assetsByName[card.img] : preImages[i];
+          return (
+            <div class="intro__slot">
+              <article class="intro__card" data-intro-card>
+                <div class="intro__media" aria-hidden="true">
+                  {src ? (
+                    <Image
+                      src={src}
+                      alt=""
+                      widths={[280, 420, 640]}
+                      sizes="(min-width: 1600px) 360px, (min-width: 1201px) 25vw, (min-width: 520px) 45vw, 92vw"
+                      quality={82}
+                      loading="lazy"
+                      decoding="async"
+                      class="intro__img"
+                    />
+                  ) : (
+                    <span class="intro__img-fallback"></span>
+                  )}
+                </div>
+
+                <div class="intro__body">
+                  <p class="intro__text">{card.text}</p>
+                </div>
+              </article>
+            </div>
+          );
+        })}
+      </div>
+
+      <!-- --- Цифры --- -->
+      <div class="intro__stats" data-intro-stats>
+        {stats.map((item) => (
+          <div class="intro__stat">
+            <span class="intro__stat-num">{item.value}</span>
+            <span class="intro__stat-label">{item.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<noscript>
+  <style>
+    .intro__card {
+      opacity: 1 !important;
+    }
+  </style>
+</noscript>
+
+<style>
+  .intro {
+    position: relative;
+    /* Сколько строк текста помещается в карточку. Объём текста в разметке
+       больше не влияет на высоту: лишнее обрезается многоточием */
+    --intro-lines: 4;
+    /* Фон карточки: база #b6c3dc + светлый блик сверху слева */
+    --intro-card-bg:radial-gradient(120% 120% at 0% 0%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 60%),
+  #b6c3dc;
+  }
+
+  /* ================= МОБИЛКА (база, ≤479) ================= */
+  .intro__pin {
+    padding: 24px 20px 56px;
+  }
+  .intro__inner {
+    position: relative;
+    max-width: 1400px;
+    margin: 0 auto;
+    /* Горизонтальный отступ сцены. Один источник для padding и для
+       абсолютных элементов (заголовок, маркеры) — чтобы не разъезжались */
+    --intro-pad: 20px;
+  }
+
+  /* --- Заголовок --- */
+  .intro__head {
+    margin-bottom: 32px;
+    text-align: center;
+  }
+  .intro__title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.32;
+    font-weight: 400;
+    color: #2c3e50;
+  }
+  .intro__link {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 14px;
+    color: #7f9cd6;
+    text-decoration: none;
+  }
+  .intro__link:hover {
+    color: #2c3e50;
+  }
+
+  /* На мобилке и планшете маркеры не нужны */
+  .intro__start,
+  .intro__stage {
+    display: none;
+  }
+
+  /* --- Карточки --- */
+  .intro__row {
+    display: grid;
+    gap: 12px;
+  }
+  /* Слот — флекс-контейнер: грид ряда растягивает его на всю высоту
+     строки, и он передаёт эту высоту карточке */
+  .intro__slot {
+    position: relative;
+    display: flex;
+  }
+  .intro__card {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 14px;
+    background: var(--intro-card-bg);
+    border-radius: 22px;
+  }
+  /* Обёртка картинки: держит пропорции и обрезает лишнее */
+  .intro__media {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+    /* фон под картинкой, пока она грузится */
+    background: transparent ;
+  }
+
+  .intro {
+  --intro-card-tone: #a0b9e4;
+  --intro-card-bg:
+    radial-gradient(120% 120% at 0% 0%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 60%),
+    var(--intro-card-tone);
+}
+.intro__media {
+  background: color-mix(in srgb, var(--intro-card-tone) 75%, #fff);
+}
+  /* Класс из <Image> приходит как есть; width/height 100% перебивают
+     инлайновые атрибуты, object-fit страхует от несовпадения пропорций */
+  .intro__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+  .intro__img-fallback {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #e6e4e0 0%, #d2d0ca 100%);
+  }
+  .intro__body {
+    min-width: 0;
+  }
+  .intro__text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(44, 62, 80, 0.35);
+    /* Фиксированное число строк: длинный текст не растягивает карточку */
+    display: -webkit-box;
+    -webkit-line-clamp: var(--intro-lines);
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Шахматный порядок: у чётных карточек картинка справа */
+  .intro__slot:nth-child(even) .intro__media {
+    order: 2;
+  }
+
+  /* --- Цифры --- */
+  .intro__stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px 36px;
+    margin-top: 36px;
+  }
+  .intro__stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .intro__stat-num {
+    font-size: 46px;
+    line-height: 1;
+    font-weight: 300;
+    letter-spacing: -0.04em;
+    color: #dccfb6;
+  }
+  .intro__stat-label {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #5a6b7a;
+  }
+
+  /* ================= 480 ================= */
+  @media (min-width: 480px) {
+    .intro__pin {
+      padding: 72px 24px 64px;
+    }
+    .intro__inner {
+      --intro-pad: 24px;
+    }
+    .intro__title {
+      font-size: 24px;
+    }
+    .intro__text {
+      font-size: 15px;
+    }
+    .intro__stat-num {
+      font-size: 52px;
+    }
+  }
+
+  /* ================= 520 — ПЛАНШЕТ: две колонки =================
+     Как на мобилке (та же карточка, те же цифры), но сетка в 2 колонки.
+     Карточка вертикальная: картинка сверху, текст под ней — иначе на 520px
+     внутренние половинки по ~140px рвут текст. Шахматка тут выключена.
+     Держится до 1200 включительно, дальше начинается десктоп с пиннингом. */
+  @media (min-width: 520px) {
+    .intro__pin {
+      padding: 80px 28px 64px;
+    }
+    .intro__inner {
+      --intro-pad: 28px;
+    }
+    .intro__head {
+      margin-bottom: 36px;
+    }
+    .intro__title {
+      font-size: 26px;
+    }
+    .intro__row {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      /* строки одинаковой высоты по tallest в ряду */
+      grid-auto-rows: 1fr;
+    }
+    .intro__card {
+      grid-template-columns: 1fr;
+      /* медиа в своей строке, текст забирает остаток высоты */
+      grid-template-rows: auto 1fr;
+      align-items: stretch;
+      align-content: stretch;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 20px;
+    }
+    .intro__media {
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+    }
+    .intro__slot:nth-child(even) .intro__media {
+      order: 0;
+    }
+    .intro__stats {
+      gap: 28px 40px;
+      margin-top: 44px;
+    }
+    .intro__stat-num {
+      font-size: 56px;
+    }
+  }
+
+  /* ================= 768 ================= */
+  @media (min-width: 768px) {
+    .intro__pin {
+      padding: 96px 32px 72px;
+    }
+    .intro__inner {
+      --intro-pad: 32px;
+    }
+    .intro__title {
+      font-size: 30px;
+    }
+    .intro__row {
+      gap: 18px;
+    }
+    .intro__card {
+      gap: 14px;
+      padding: 14px;
+    }
+    .intro__media {
+      aspect-ratio: 16 / 9;
+    }
+    .intro__text {
+      font-size: 15px;
+    }
+    .intro__stat-num {
+      font-size: 62px;
+    }
+  }
+
+  /* ================= 1024 =================
+     Ещё планшетный режим. Горизонтальная карточка возвращается: при ширине
+     карточки ~460px половинки по ~215px текст держат, снова включается
+     шахматка. Пиннинг и GSAP стартуют только с 1201. */
+  @media (min-width: 1024px) {
+    .intro__pin {
+      padding: 104px 40px 80px;
+    }
+    .intro__inner {
+      --intro-pad: 40px;
+    }
+    .intro__title {
+      font-size: 32px;
+    }
+    .intro__row {
+      gap: 20px;
+    }
+    .intro__card {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto;
+      align-items: center;
+      gap: 16px;
+      padding: 14px;
+    }
+    .intro__media {
+      aspect-ratio: 1 / 1;
+    }
+    .intro__slot:nth-child(even) .intro__media {
+      order: 2;
+    }
+    .intro__stats {
+      margin-top: 52px;
+      gap: 32px 56px;
+    }
+    .intro__stat-num {
+      font-size: 68px;
+    }
+  }
+
+  /* ================= ДЕСКТОП ≥1201 ================= */
+  @media (min-width: 1201px) {
+    .intro {
+      height: 580vh;
+      /* на десктопе карточка узкая — даём строке запас */
+      --intro-lines: 5;
+    }
+    .intro__pin {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+      padding: 0;
+      /* центрируем ограниченную сцену по вертикали */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .intro__inner {
+      --intro-pad: 48px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      /* РЯД + ЦИФРЫ центрируются как единый блок.
+         Заголовок абсолютный — на раскладку не влияет */
+      justify-content: center;
+      gap: clamp(20px, 3vh, 40px);
+      width: 100%;
+      max-width: 1400px;
+      /* фиксированная сцена: от неё считаются все проценты */
+      height: min(100vh, 900px);
+      max-height: 100%;
+      margin: 0 auto;
+      padding: 0 var(--intro-pad);
+    }
+
+    /* --- Заголовок: слева сверху, уменьшается через GSAP.
+       position: absolute — после фейда не оставляет пустоту в потоке --- */
+    .intro__head {
+      position: absolute;
+      left: var(--intro-pad);
+      right: var(--intro-pad);
+      top: clamp(24px, 6%, 72px);
+      max-width: 62%;
+      margin: 0;
+      text-align: left;
+      transform-origin: left top;
+      z-index: 3;
+    }
+    .intro__title {
+      font-size: clamp(28px, 3.3vw, 54px);
+      line-height: 1.16;
+    }
+    .intro__link {
+      margin-top: 16px;
+      font-size: 15px;
+    }
+
+    /* --- Стартовая точка полёта (справа снизу), не видна --- */
+    .intro__start {
+      display: block;
+      position: absolute;
+      right: var(--intro-pad);
+      bottom: 18%;
+      width: min(26%, 340px);
+      aspect-ratio: 1.6 / 1;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* --- Точка «пролёта»: тут карточка максимально увеличена ---
+       Хочешь сильнее — увеличь width/height. --- */
+    .intro__stage {
+      display: block;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(54%, 680px);
+      height: min(42%, 400px);
+      transform: translate(-50%, -50%);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* --- Ряд карточек: в потоке, в середине сцены --- */
+    .intro__row {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    /* До инициализации GSAP карточки не видны: иначе первая мелькает
+       в своём слоте, пока не встала в правый нижний угол */
+    .intro__card {
+      position: relative;
+      z-index: 1;
+      opacity: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr;
+      align-content: stretch;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 20px;
+      transform-origin: center center;
+      will-change: transform;
+    }
+    .intro__media {
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+    }
+    .intro__slot:nth-child(even) .intro__media {
+      order: 0;
+    }
+    .intro__text {
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    /* --- Цифры: в потоке ПОД карточками, свой слот — конечная точка --- */
+    .intro__stats {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      /* запас до карточек: цифры увеличиваются на 35%, им нужно место */
+      margin-top: clamp(12px, 3vh, 40px);
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      gap: clamp(20px, 3vw, 48px);
+      /* Рост при увеличении идёт ВНИЗ от верхней кромки. С origin bottom
+         цифры уходили вверх, наезжали на карточки и скрывались под ними */
+      transform-origin: left top;
+    }
+    .intro__stat {
+      align-items: flex-start;
+    }
+    .intro__stat-num {
+      font-size: clamp(64px, 8vw, 140px);
+      line-height: 0.86;
+    }
+    .intro__stat-label {
+      margin-top: 12px;
+      font-size: 15px;
+      color: #2c3e50;
+    }
+  }
+
+  /* ================= 1280 ================= */
+  @media (min-width: 1280px) {
+    .intro__inner {
+      --intro-pad: 56px;
+    }
+    .intro__head {
+      max-width: 58%;
+    }
+    .intro__row {
+      gap: 16px;
+    }
+    .intro__card {
+      padding: 14px;
+      gap: 14px;
+    }
+    .intro__text {
+      font-size: 14px;
+    }
+  }
+
+  /* ================= 1600 ================= */
+  @media (min-width: 1600px) {
+    .intro__inner {
+      --intro-pad: 64px;
+      max-width: 1560px;
+      height: min(100vh, 960px);
+    }
+    .intro__title {
+      font-size: clamp(34px, 2.6vw, 56px);
+    }
+    .intro__row {
+      gap: 18px;
+    }
+    .intro__card {
+      padding: 16px;
+    }
+  }
+
+  /* ================= ДЕСКТОП, НИЗКИЕ ЭКРАНЫ ================= */
+  @media (min-width: 1201px) and (max-height: 760px) {
+    .intro {
+      --intro-lines: 4;
+    }
+    .intro__inner {
+      gap: clamp(12px, 2vh, 26px);
+    }
+    .intro__head {
+      top: 114px;
+    }
+    .intro__title {
+      font-size: clamp(22px, 2.6vw, 40px);
+    }
+    .intro__link {
+      margin-top: 10px;
+    }
+    .intro__start {
+      bottom: 14%;
+    }
+    .intro__stats {
+      margin-top: clamp(8px, 2vh, 24px);
+      gap: clamp(16px, 2vw, 32px);
+    }
+    .intro__stat-num {
+      font-size: clamp(44px, 5.6vw, 92px);
+    }
+    .intro__stat-label {
+      margin-top: 8px;
+      font-size: 13px;
+    }
+  }
+
+  @media (min-width: 1201px) and (max-height: 620px) {
+    .intro {
+      --intro-lines: 4;
+    }
+    .intro__inner {
+      height: 100vh;
+      gap: 10px;
+    }
+    .intro__head {
+      top: 16px;
+      max-width: 54%;
+    }
+    .intro__title {
+      font-size: clamp(18px, 2vw, 28px);
+      line-height: 1.2;
+    }
+    .intro__link {
+      margin-top: 6px;
+      font-size: 13px;
+    }
+    .intro__card {
+      gap: 10px;
+      padding: 10px;
+      border-radius: 16px;
+    }
+    .intro__media {
+      aspect-ratio: 16 / 10;
+      border-radius: 10px;
+    }
+    .intro__text {
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .intro__stats {
+      margin-top: 8px;
+    }
+    .intro__stat-num {
+      font-size: clamp(34px, 4.4vw, 64px);
+    }
+    .intro__stat-label {
+      margin-top: 6px;
+      font-size: 12px;
+    }
+  }
+
+  /* ================= УВАЖАЕМ СНИЖЕННУЮ МОТОРНУЮ АКТИВНОСТЬ ================= */
+  @media (min-width: 1201px) and (prefers-reduced-motion: reduce) {
+    .intro {
+      height: auto;
+    }
+    .intro__pin {
+      position: static;
+      height: auto;
+      padding: 96px 0 72px;
+      overflow: visible;
+      display: block;
+    }
+    .intro__inner {
+      display: block;
+      height: auto;
+      max-height: none;
+      padding: 0 var(--intro-pad);
+    }
+    .intro__head {
+      position: static;
+      max-width: 100%;
+      margin-bottom: 36px;
+    }
+    .intro__card {
+      opacity: 1;
+    }
+    .intro__stats {
+      margin-top: 48px;
+      transform-origin: left bottom;
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* Пиннинг + таймлайн только там, где ряд из 4 карточек реально живёт.
+     До 1200 — планшетная раскладка в две колонки. */
+  const DESKTOP = '(min-width: 1201px)';
+
+  function initSection(root) {
+    if (root._introMm) {
+      root._introMm.revert();
+      root._introMm = null;
+    }
+
+    const pin = root.querySelector('[data-intro-pin]');
+    const head = root.querySelector('[data-intro-head]');
+    const start = root.querySelector('[data-intro-start]');
+    const stage = root.querySelector('[data-intro-stage]');
+    const stats = root.querySelector('[data-intro-stats]');
+    const cards = Array.from(root.querySelectorAll('[data-intro-card]'));
+
+    if (!pin || !start || !stage || !stats || !cards.length) return;
+
+    const mm = gsap.matchMedia();
+    root._introMm = mm;
+
+    mm.add(DESKTOP, () => {
+      /* Сниженная моторика: показываем статично, таймлайн не строим */
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.set(cards, { opacity: 1, clearProps: 'transform' });
+        return;
+      }
+
+      let deltas = [];
+      let statsFrom = { x: 0, y: 0, scale: 1 };
+      let statsTo = { x: 0, y: 0, scale: 1.35 };
+
+      /* Замеры перед каждым refresh: переживают ресайз и смену шрифтов */
+      const measure = () => {
+        // снимаем трансформации, чтобы замерить «естественные» позиции
+        gsap.set(cards, { x: 0, y: 0, scale: 1, zIndex: 1 });
+        gsap.set(stats, { x: 0, y: 0, scale: 1 });
+
+        const startRect = start.getBoundingClientRect();
+        const stageRect = stage.getBoundingClientRect();
+        const pinRect = pin.getBoundingClientRect();
+
+        const startCx = startRect.left + startRect.width / 2;
+        const startCy = startRect.top + startRect.height / 2;
+        const stageCx = stageRect.left + stageRect.width / 2;
+        const stageCy = stageRect.top + stageRect.height / 2;
+
+        deltas = cards.map((card) => {
+          const r = card.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+
+          return {
+            // старт: общая точка справа снизу, без увеличения
+            from: {
+              x: startCx - cx,
+              y: startCy - cy,
+              scale: Math.min(startRect.width / r.width, startRect.height / r.height, 1),
+            },
+            // середина пути: центр экрана, карточка увеличена
+            mid: {
+              x: stageCx - cx,
+              y: stageCy - cy,
+              scale: Math.min(stageRect.width / r.width, stageRect.height / r.height),
+            },
+          };
+        });
+
+        /* --- ЦИФРЫ ---
+           Конечная точка — ИХ ЖЕ СЛОТ под карточками (x/y = 0), а не центр
+           экрана: центр занят рядом карточек (z-index: 2) и цифры после
+           полёта оказывались под ними. Старт — за нижним краем сцены,
+           подъём вверх + рост до 1.35 на месте. Финал всегда виден. */
+        const statsRect = stats.getBoundingClientRect();
+
+        statsTo = { x: 0, y: 0, scale: 1.35 };
+        statsFrom = {
+          x: 0,
+          y: Math.max(80, pinRect.bottom - statsRect.top),
+          scale: 0.86,
+        };
+      };
+
+      /* --- Параметры таймлайна --- */
+      const HEAD_DUR = 1.25;   // сколько уходит заголовок
+      const CARD_START = 0.5;  // первая карточка летит, пока текст ещё уходит
+      const STEP = 1.15;       // шаг между карточками (даёт перекрытие)
+      const FLY = 0.65;        // старт → центр
+      const LAND = 0.72;       // центр → слот
+      const timelineEnd = CARD_START + (cards.length - 1) * STEP + FLY + LAND;
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: root,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.7,
+          invalidateOnRefresh: true,
+          onRefreshInit: measure,
+        },
+      });
+
+      /* --- 1. Заголовок уменьшается и уходит --- */
+      tl.to(head, { scale: 0.38, y: -24, opacity: 0, duration: HEAD_DUR }, 0);
+
+      /* --- 2. Цифры: поднимаются из-под нижнего края сцены и увеличиваются
+             на своём месте под карточками --- */
+      tl.fromTo(
+        stats,
+        {
+          x: () => statsFrom.x,
+          y: () => statsFrom.y,
+          scale: () => statsFrom.scale,
+          opacity: 0,
+        },
+        {
+          x: 0,
+          y: 0,
+          scale: () => statsTo.scale,
+          opacity: 1,
+          duration: Math.max(1, timelineEnd - 0.4),
+          ease: 'power2.out',
+        },
+        0.4
+      );
+
+      /* --- 3. Стартовое состояние: все карточки в точке старта,
+             видна только первая --- */
+      cards.forEach((card, i) => {
+        tl.set(
+          card,
+          {
+            x: () => (deltas[i] ? deltas[i].from.x : 0),
+            y: () => (deltas[i] ? deltas[i].from.y : 0),
+            scale: () => (deltas[i] ? deltas[i].from.scale : 1),
+            opacity: i === 0 ? 1 : 0,
+            zIndex: 1,
+          },
+          0
+        );
+      });
+
+      /* --- 4. Полёт: старт → центр с увеличением → свой слот --- */
+      cards.forEach((card, i) => {
+        const t = CARD_START + i * STEP;
+        const val = (part, key, fallback) =>
+          () => (deltas[i] ? deltas[i][part][key] : fallback);
+
+        tl.set(card, { zIndex: 20 }, t)
+          .to(
+            card,
+            {
+              x: val('mid', 'x', 0),
+              y: val('mid', 'y', 0),
+              scale: val('mid', 'scale', 1),
+              duration: FLY,
+              ease: 'sine.out',
+            },
+            t
+          )
+          .to(
+            card,
+            { x: 0, y: 0, scale: 1, duration: LAND, ease: 'sine.inOut' },
+            t + FLY
+          )
+          .set(card, { zIndex: 1 }, t + FLY + LAND);
+
+        // Следующая проявляется на стартовой точке, пока эта ещё летит
+        const next = cards[i + 1];
+        if (next) {
+          tl.to(next, { opacity: 1, duration: 0.4, ease: 'sine.out' }, t + 0.3);
+        }
+      });
+
+      // Второй проход после инициализации — страхует от замера по недогруженной раскладке
+      requestAnimationFrame(() => ScrollTrigger.refresh());
+
+      /* Страховка: если ScrollTrigger не поднялся — секция показывается статично */
+      const guard = window.setTimeout(() => {
+        if (!ScrollTrigger.getAll().length) {
+          gsap.set([head, ...cards], { clearProps: 'all' });
+          gsap.set(cards, { opacity: 1 });
+        }
+      }, 2000);
+
+      return () => {
+        window.clearTimeout(guard);
+        if (tl.scrollTrigger) tl.scrollTrigger.kill();
+        tl.kill();
+      };
+    });
+
+    ScrollTrigger.refresh();
+  }
+
+  function initIntro() {
+    document.querySelectorAll('[data-intro]').forEach(initSection);
+  }
+
+  initIntro();
+  document.addEventListener('astro:page-load', initIntro);
+
+  // Пересчёт после подгрузки шрифтов — иначе позиции замерятся по другой строке
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
+  }
+  window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
+</script>

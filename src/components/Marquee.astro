@@ -14,54 +14,149 @@ interface Props {
   items: MarqueeItem[];
   speed?: number;
   direction?: number;
+  title?: string;
 }
 
-const { items, speed = 70, direction = -1 } = Astro.props;
+const {
+  items,
+  speed = 70,
+  direction = -1,
+  title = 'Популярные процедуры:',
+} = Astro.props;
 ---
 
-<div class="mq-wrapper" data-marquee-wrapper data-speed={speed}>
-  <div class="mq-track" data-marquee-track data-direction={direction}>
-    <div class="mq-row">
-      {items.map(item => {
-        // Оптимизируем картинку заранее, если она есть
-        const imgData = item.type === 'image' && item.src ? getImage(item.src) : null;
+<div class="mq" data-marquee>
+  <p class="mq__title" data-mq-draw>
+    <span class="mq__title-text">
+      <svg class="mq__underline" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path
+          class="mq__underline-path"
+          pathLength="1"
+          vector-effect="non-scaling-stroke"
+          d="M 4 13 C 46 8, 100 7, 152 8 C 206 9, 258 12, 298 10"
+        />
+      </svg>
+      {title}
+    </span>
+  </p>
 
-        return item.type === 'text' ? (
-          <a href={item.href || '#'} class="mq-btn">{item.label}</a>
-        ) : (
-          <div class="mq-img">
-            {imgData ? (
-              <Image 
-                src={imgData} 
-                alt={item.alt || ''} 
-                widths={[200, 400]} 
-                sizes="(max-width: 991px) 160px, (max-width: 767px) 130px, 200px"
-                loading="lazy"
-              />
-            ) : item.src ? (
-              <img src={item.src} alt={item.alt || ''} loading="lazy" />
-            ) : null}
-          </div>
-        );
-      })}
+  <div class="mq-wrapper" data-marquee-wrapper data-speed={speed}>
+    <div class="mq-track" data-marquee-track data-direction={direction}>
+      <div class="mq-row">
+        {items.map(item => {
+          // Оптимизируем картинку заранее, если она есть
+          const imgData = item.type === 'image' && item.src ? getImage(item.src) : null;
+
+          return item.type === 'text' ? (
+            <a href={item.href || '#'} class="mq-btn">{item.label}</a>
+          ) : (
+            <div class="mq-img">
+              {imgData ? (
+                <Image
+                  src={imgData}
+                  alt={item.alt || ''}
+                  widths={[150, 300]}
+                  sizes="(max-width: 767px) 110px, (max-width: 991px) 130px, 150px"
+                  loading="lazy"
+                />
+              ) : item.src ? (
+                <img src={item.src} alt={item.alt || ''} loading="lazy" />
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
     </div>
   </div>
 </div>
 
 <style is:global>
-  .mq-wrapper {
-    grid-column-gap: 24px;
-    grid-row-gap: 24px;
-    flex-flow: column;
-    justify-content: center;
-    align-items: flex-start;
-    width: 100%;
-    height: 134px;
+  /* ---------- Общая строка: заголовок слева + лента ---------- */
+  .mq {
     display: flex;
+    align-items: center;
+    gap: clamp(20px, 2.5vw, 40px);
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 28px 40px;
+    box-sizing: border-box;
+  }
+
+  .mq__title {
+    flex: 0 0 auto;
+    margin: 0;
+    font-family: 'Philosopher', Georgia, serif;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: #2c3e50;
+    white-space: nowrap;
+  }
+
+  /* ---------- Карандашное подчёркивание ---------- */
+  .mq__title-text {
     position: relative;
+    display: inline-block;
+  }
+
+  /* Полоса идёт под текстом с зазором ~0.45em и чуть выходит за края */
+  .mq__underline {
+    position: absolute;
+    left: -3%;
+    bottom: -0.45em;
+    width: 106%;
+    height: 0.5em;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .mq__underline-path {
+    fill: none;
+    /* currentColor — наследует цвет заголовка.
+       Для графита задайте здесь #8a7d6b */
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    /* pathLength="1" → длина пути = 1; штрих во всю длину,
+       offset 1 уводит его за начало — линия не видна */
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    opacity: 0.9;
+  }
+
+  /* Рисуется ОДИН раз, когда заголовок попадает в кадр.
+     Задержка 0.3s — чтобы глаз сначала зацепился за текст */
+  .mq__title.is-drawn .mq__underline-path {
+    animation: mq-draw 0.6s cubic-bezier(0.12, 0.82, 0.24, 1) 0.3s forwards;
+  }
+
+  /* Рывок в начале, торможение к концу: так ведёт рука,
+     когда подчёркивает быстро и небрежно */
+  @keyframes mq-draw {
+    0%   { stroke-dashoffset: 1; }
+    14%  { stroke-dashoffset: 0.78; }
+    34%  { stroke-dashoffset: 0.49; }
+    62%  { stroke-dashoffset: 0.2; }
+    100% { stroke-dashoffset: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mq__title.is-drawn .mq__underline-path {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* ---------- Лента ---------- */
+  .mq-wrapper {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
-    mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 90%, transparent);
   }
 
   .mq-track {
@@ -78,55 +173,57 @@ const { items, speed = 70, direction = -1 } = Astro.props;
 
   .mq-row {
     box-sizing: border-box;
-    grid-column-gap: 24px;
-    grid-row-gap: 24px;
+    gap: 16px;
     flex-flow: row;
     flex: none;
     justify-content: space-between;
     align-items: center;
-    height: 60px;
-    padding-right: 24px;
+    height: 46px;
+    padding-right: 16px; /* = gap: держит шов незаметным при сбросе */
     display: flex;
     position: relative;
     overflow: visible;
   }
 
+  /* ---------- Таблетка ---------- */
   .mq-btn {
-    background-color: #f3f0ea;
-    opacity: 0.9;
-    color: #3d3d3d;
-    text-align: center;
-    border: 1px solid #3d3d3d;
-    border-radius: 30px;
+    display: inline-flex;
     flex: none;
     justify-content: center;
     align-items: center;
-    height: 60px;
-    padding-left: 36px;
-    padding-right: 36px;
+    height: 46px;
+    padding: 0 24px;
+    background-color: #dccfb6;
+    color: #2c3e50;
+    border: 0;
+    border-radius: 23px;
     font-family: 'Montserrat', sans-serif;
-    font-size: 22px;
-    font-weight: 300;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.1;
     text-decoration: none;
-    transition: opacity 0.2s, background-color 0.2s;
     white-space: nowrap;
-    display: inline-flex;
-    line-height: normal;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   .mq-btn:hover {
-    opacity: 1;
-    background-color: #e8e4d9;
+    background-color: #e5ddce;
   }
 
-  /* Обновленные стили для картинок */
+  .mq-btn:focus-visible {
+    outline: 2px solid #2c3e50;
+    outline-offset: 3px;
+  }
+
+  /* ---------- Картинка в таблетке ---------- */
   .mq-img {
-    border-radius: 30px;
     flex: none;
-    width: 200px;
-    height: 60px;
-    overflow: hidden; /* Важно, чтобы картинка не вылезала за скругления */
+    width: 150px;
+    height: 46px;
+    border-radius: 23px;
+    overflow: hidden;
     position: relative;
+    background: #b6c3dc;
   }
 
   .mq-img img {
@@ -136,28 +233,31 @@ const { items, speed = 70, direction = -1 } = Astro.props;
     display: block;
   }
 
-  /* ==================== ПЛАНШЕТЫ (≤ 991px) ==================== */
+  /* ==================== ПЛАНШЕТЫ (768–991) ==================== */
   @media screen and (max-width: 991px) {
-    .mq-wrapper { grid-column-gap: 16px; grid-row-gap: 16px; height: 110px; }
-    .mq-row { grid-column-gap: 16px; grid-row-gap: 16px; height: 48px; padding-right: 16px; }
-    .mq-btn { height: 48px; padding-left: 24px; padding-right: 24px; font-size: 18px; border-radius: 24px; }
-    .mq-img { width: 160px; height: 48px; border-radius: 24px; }
+    .mq { gap: 20px; padding: 24px 32px; }
+    .mq__title { font-size: 18px; }
+    .mq-row { gap: 14px; height: 42px; padding-right: 14px; }
+    .mq-btn { height: 42px; padding: 0 20px; font-size: 15px; border-radius: 21px; }
+    .mq-img { width: 130px; height: 42px; border-radius: 21px; }
   }
 
-  /* ==================== МОБИЛЬНЫЕ УСТРОЙСТВА (≤ 767px) ==================== */
+  /* ==================== 620–767 ==================== */
   @media screen and (max-width: 767px) {
-    .mq-wrapper { grid-column-gap: 12px; grid-row-gap: 12px; height: 90px; -webkit-mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent); mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent); }
-    .mq-row { grid-column-gap: 12px; grid-row-gap: 12px; height: 40px; padding-right: 12px; }
-    .mq-btn { height: 40px; padding-left: 20px; padding-right: 20px; font-size: 16px; border-radius: 20px; }
-    .mq-img { width: 130px; height: 40px; border-radius: 20px; }
+    .mq { gap: 16px; padding: 20px 24px; }
+    .mq__title { font-size: 16px; }
+    .mq-wrapper {
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 92%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 5%, #000 92%, transparent);
+    }
+    .mq-row { gap: 12px; height: 38px; padding-right: 12px; }
+    .mq-btn { height: 38px; padding: 0 16px; font-size: 14px; border-radius: 19px; }
+    .mq-img { width: 110px; height: 38px; border-radius: 19px; }
   }
 
-  /* ==================== МАЛЕНЬКИЕ МОБИЛЬНЫЕ (≤ 480px) ==================== */
-  @media screen and (max-width: 480px) {
-    .mq-wrapper { height: 80px; }
-    .mq-row { height: 36px; }
-    .mq-btn { height: 36px; padding-left: 16px; padding-right: 16px; font-size: 14px; }
-    .mq-img { width: 110px; height: 36px; }
+  /* ==================== ≤ 619 — компонент скрыт ==================== */
+  @media screen and (max-width: 619.98px) {
+    .mq { display: none; }
   }
 </style>
 
@@ -175,13 +275,17 @@ const { items, speed = 70, direction = -1 } = Astro.props;
         this.lastTimestamp = 0;
 
         if (!this.initializedResize) {
-          window.addEventListener('resize', () => this.updateWidths());
+          window.addEventListener('resize', () => {
+            this.updateWidths();
+            // Компонент мог быть скрыт (display: none) при первой попытке —
+            // пробуем поднять ленту снова, когда он снова стал видимым
+            if (this.tracks.length === 0) this.init();
+          });
           this.initializedResize = true;
         }
 
         document.querySelectorAll('[data-marquee-track]').forEach((trackEl) => {
           if (trackEl.getAttribute('data-init') === 'true') return;
-          trackEl.setAttribute('data-init', 'true');
 
           const direction = parseFloat(trackEl.getAttribute('data-direction') || '-1');
           const wrapper = trackEl.closest('[data-marquee-wrapper]');
@@ -190,14 +294,18 @@ const { items, speed = 70, direction = -1 } = Astro.props;
           const originalRow = trackEl.querySelector('.mq-row');
           if (!originalRow) return;
 
+          // Скрытый компонент имеет нулевую ширину — инициализируемся позже,
+          // когда он появится в вьюпорте
+          const rowWidth = (originalRow as HTMLElement).offsetWidth;
+          if (rowWidth === 0) return;
+
+          trackEl.setAttribute('data-init', 'true');
+
           // Клонируем ряд 20 раз для создания бесконечной ленты
           const cloneCount = 20;
           for (let i = 0; i < cloneCount; i++) {
             trackEl.appendChild(originalRow.cloneNode(true));
           }
-
-          const rowWidth = (originalRow as HTMLElement).offsetWidth;
-          if (rowWidth === 0) return;
 
           const track = {
             element: trackEl as HTMLElement,
@@ -252,7 +360,7 @@ const { items, speed = 70, direction = -1 } = Astro.props;
           this.lastTimestamp = now;
 
           this.tracks.forEach((track) => {
-            // Проверяем, что элемент всё еще в DOM (актуально для SPA)
+            // Проверяем, что элемент всё ещё в DOM (актуально для SPA)
             if (track.paused || !track.element.isConnected) return;
 
             track.currentX += track.speed * deltaSec * track.direction;
@@ -281,8 +389,41 @@ const { items, speed = 70, direction = -1 } = Astro.props;
     };
   }
 
+  // ── Карандашное подчёркивание: один проход, при первом появлении в кадре ──
+  function initPencil() {
+    document.querySelectorAll('[data-mq-draw]').forEach((el) => {
+      if ((el as HTMLElement).dataset.drawn === '1') return;
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        (el as HTMLElement).dataset.drawn = '1';
+        el.classList.add('is-drawn');
+        return;
+      }
+
+      if (!('IntersectionObserver' in window)) {
+        el.classList.add('is-drawn');
+        return;
+      }
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            io.disconnect();
+            (el as HTMLElement).dataset.drawn = '1';
+            el.classList.add('is-drawn');
+          });
+        },
+        { threshold: 0.6 }
+      );
+
+      io.observe(el);
+    });
+  }
+
   document.addEventListener('astro:page-load', () => {
     (window as any).MarqueeController.init();
+    initPencil();
   });
 
   document.addEventListener('astro:before-swap', () => {

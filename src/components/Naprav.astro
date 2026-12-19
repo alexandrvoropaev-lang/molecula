@@ -1,0 +1,784 @@
+---
+/**
+ * napravlenia.astro — секция «Направления»
+ * Десктоп ≥1024: слева текст (sticky, 40%), справа колонка карточек (60%).
+ * Reveal: GSAP + проверка позиций через gsap.ticker (не зависит от способа прокрутки).
+ * Мобилка ≤1023: карточки — scroll-snap слайдер (стрелки + прогресс-бар), без плитки тегов.
+ */
+
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+// ЗАМЕНИТЕ НА РЕАЛЬНЫЕ пути, если картинки лежат в подпапке src/assets/
+import imgEstet from '../assets/estet.png';
+import imgApparat from '../assets/apparat.png';
+import imgUkol from '../assets/ukol.png';
+import imgLazer from '../assets/lazer.png';
+
+interface DirectionTag {
+  title: string;
+  href: string;
+}
+
+interface DirectionItem {
+  title: string;
+  description: string;
+  href: string;
+  image: ImageMetadata;
+  tags: DirectionTag[];
+}
+
+interface Props {
+  title?: string;
+  lead?: string;
+  linkLabel?: string;
+  items?: DirectionItem[];
+}
+
+// ЗАМЕНИТЕ НА РЕАЛЬНЫЕ — тексты направлений, ссылки и теги
+// Картинки: estet.png → косметология, apparat.png → дерматология,
+//           ukol.png → трихология, lazer.png → лазерные технологии
+const directionsStub: DirectionItem[] = [
+    {
+    title: 'Лазерная косметология',
+    description:
+      'Александритовый лазер с длиной волны 755 нм для эпиляции, карбоновый пилинг, лазерное удаление татуировок и перманентного макияжа...',
+    href: '/uslugi/lazernaya-cosmetologia/',
+    image: imgLazer,
+    tags: [
+      { title: 'Лазерная эпиляция', href: '/uslugi/lazernaya-cosmetologia/epilyacziya/' },
+      { title: 'Карбоновый пилинг', href: '/uslugi/lazernaya-cosmetologia/karbonovyj-piling/' },
+      { title: 'Удаление тату', href: '/uslugi/lazernaya-cosmetologia/udalenie-tatuirovok/' },
+         { title: 'Фотоэпиляция', href: '/uslugi/lazernaya-cosmetologia/fotoepilyacziya/' },
+      { title: 'Сосудистые звёздочки', href: '/uslugi/lazernaya-cosmetologia/udalenie-melkih-sosudov/' },
+      { title: 'Перманентный макияж', href: '/uslugi/lazernaya-cosmetologia/udalenie-permanentnogo-makiyazha-lazerom/' },
+   
+    ],
+  },
+
+  {
+    title: 'Аппаратная косметология',
+    description:
+      'Микроигольчатый PF-лифтинг, фотоомоложение, лечение купероза, микротоковая миостимуляция, аппаратный лимфодренаж...',
+    href: '/uslugi/apparatnaya-cosmetologia/',
+    image: imgApparat,
+    tags: [
+      { title: 'Микроигольчатый RF-лифтинг', href: '/uslugi/apparatnaya-cosmetologia/lifting-inus/' },
+      { title: 'УЗ чистка лица', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/' },
+      { title: 'Инвазивный RF-лифтинг', href: '/uslugi/apparatnaya-cosmetologia/invazivnyj-rf-lifting/' },
+      { title: 'Микротоки', href: '/uslugi/apparatnaya-cosmetologia/microtoki/' },
+      { title: 'Аппаратный лимфодренаж', href: '/uslugi/apparatnaya-cosmetologia/limfodrenage/' },
+{ title: 'Фотоомоложение', href: '/uslugi/lazernaya-cosmetologia/fotoomolozhenie/' },
+    ],
+  },
+  {
+    title: 'Инъекционная косметология',
+    description:
+      'Биоревитализация, контурная пластика, 3D-моделирование, биоармирование, коррекция морщин, лечение гипергидроза, мезотерапия, плазмотерапия...',
+    href: '/uslugi/ineczionnaya-cosmetologia/',
+    image: imgUkol,
+    tags: [
+      { title: 'Биоревитализация', href: '/uslugi/trihologiya/trihoskopiya/' },
+      { title: 'Мезотерапия', href: '/uslugi/trihologiya/vypadenie-volos/' },
+      { title: 'Нитевой лифтинг', href: '/uslugi/trihologiya/alopeciya/' },
+      { title: 'Интралипотерапия', href: '/uslugi/trihologiya/seboreya/' },
+      { title: 'PRP-терапия', href: '/uslugi/trihologiya/prp-terapiya/' },
+      { title: 'Лечение гипергидроза', href: '/uslugi/trihologiya/mezoterapiya-golovy/' },
+       { title: 'Контурная пластика', href: '/uslugi/ineczionnaya-cosmetologia/konturnaya-plastika-gub/' },
+        { title: 'Ботулинотерапия', href: '/uslugi/ineczionnaya-cosmetologia/botox/' },
+    ],
+  },
+    {
+    title: 'Эстетическая косметология',
+    description:
+      'Косметологическая чистка лица, химические пилинги, лечение и профилактика акне, профессиональные уходовые процедуры, криотерапия жидким азотом...',
+    href: '/uslugi/esteticheskaya-cosmetologia/',
+    image: imgEstet,
+    tags: [
+      { title: 'Чистка лица', href: '/uslugi/esteticheskaya-cosmetologia/chistka-liza/' },
+      { title: 'Пилинг', href: '/uslugi/esteticheskaya-cosmetologia/pilingi/' },
+      { title: 'Криотерапия', href: '/uslugi/esteticheskaya-cosmetologia/krioterapia/' },
+      { title: 'Лечение акне', href: '/uslugi/esteticheskaya-cosmetologia/ugrevaya-bolezn/' },
+
+    ],
+  },
+
+];
+
+const {
+  title = 'Врачебная косметология в Курске — клиника «Молекула»',
+  lead = '«Молекула» — место, где рождается ваша уверенность. Мы создали пространство полной заботы, чтобы вы могли расслабиться, восстановить силы и довериться экспертам. Наша философия заключается в том, что истинная красота — это отражение внутренней гармонии и любви к себе. Здесь вы обретете не только желанные перемены, которые подчеркнут вашу уникальную привлекательность, но и чувство благополучия, которое останется с вами навсегда!',
+  linkLabel = 'Подробнее о направлении',
+  items = directionsStub,
+} = Astro.props;
+---
+
+<!-- ===== СЕКЦИЯ «НАПРАВЛЕНИЯ» ===== -->
+<section class="napr pt-[26px] pb-[56px] lg:pt-[80px] lg:pb-[80px]" data-napr>
+  <div class="mx-auto max-w-[1400px] px-6">
+    <!-- ===== СЕТКА 40 / 60: ЗАГОЛОВОК + ТЕКСТ (sticky) / КАРТОЧКИ ===== -->
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12">
+      <!-- --- Левая колонка: заголовок + текст, sticky на десктопе --- -->
+      <div class="napr__intro lg:sticky lg:top-[104px] lg:self-start">
+        <h1 class="mb-6 text-left lg:mb-8">{title}</h1>
+<p class="text-[15px] leading-[1.7] text-[#5a6b7a] lg:text-[16px]">
+  «Молекула» — место, где рождается ваша уверенность. Мы создали пространство полной заботы, чтобы вы могли расслабиться, восстановить силы и довериться экспертам. Наша философия заключается в том, что истинная красота — это отражение внутренней гармонии и любви к себе. Здесь вы обретете не только желанные перемены, которые подчеркнут вашу уникальную привлекательность, но и чувство благополучия, которое останется с вами навсегда!
+</p>
+      </div>
+
+      <!-- --- Правая колонка: трек карточек --- -->
+      <div class="napr__slider">
+        <div class="napr__track" data-napr-track>
+          {items.map((item) => (
+            <article class="napr__card" data-napr-card>
+              <!-- Верхний блок: круг с ореолом + заголовок и описание -->
+              <div class="napr__top">
+                <div class="napr__media-box">
+                  <div class="napr__media">
+                    <span class="napr__halo" aria-hidden="true"></span>
+                    <div class="napr__media-circle">
+                      <Image
+                        src={item.image}
+                        alt={item.title}
+                        loading="lazy"
+                        widths={[160, 320]}
+                        sizes="150px"
+                        class="h-[72%] w-[72%] object-contain"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="napr__headline">
+                  <h3 class="napr__card-title">{item.title}</h3>
+                  <p class="napr__card-desc">{item.description}</p>
+                </div>
+              </div>
+
+              <!-- Плитка тегов: только десктоп, не больше 3 рядов -->
+              <div class="napr__tags">
+                {item.tags.map((tag) => (
+                  <a href={tag.href} class="napr__tag">
+                   <svg
+  class="napr__tag-icon"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  aria-hidden="true"
+>
+  <path d="M12 5v14" />
+  <path d="M5 12h14" />
+</svg>
+                    {tag.title}
+                  </a>
+                ))}
+              </div>
+
+              <!-- Футер: ссылка + анимированная стрелка -->
+              <a href={item.href} class="napr__link">
+                <span class="napr__link-text">{linkLabel}</span>
+                <span class="napr__arrow" aria-hidden="true">
+                  <svg class="napr__arrow-i napr__arrow-i--a" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14" />
+                    <path d="m13 6 6 6-6 6" />
+                  </svg>
+                  <svg class="napr__arrow-i napr__arrow-i--b" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14" />
+                    <path d="m13 6 6 6-6 6" />
+                  </svg>
+                </span>
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <!-- --- Контролы слайдера (только мобилка) --- -->
+      <div class="napr__controls">
+        <button type="button" class="napr__arrow-btn" data-napr-prev aria-label="Назад">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
+        <div class="napr__progress">
+          <div class="napr__progress-bar" data-napr-progress></div>
+        </div>
+        <button type="button" class="napr__arrow-btn" data-napr-next aria-label="Вперёд">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m9 18 6-6-6-6"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ===== ТРЕК: МОБИЛКА — SCROLL-SNAP СЛАЙДЕР ===== */
+  .napr__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 86%;
+    align-items: stretch;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .napr__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ===== КАРТОЧКА ===== */
+  .napr__card {
+    display: flex;
+    flex-direction: column;
+    scroll-snap-align: start;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    box-shadow: 0 2px 16px rgba(44, 62, 80, 0.05);
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .napr__card:hover {
+    border-color: #dbe4f2;
+    box-shadow: 0 12px 32px rgba(44, 62, 80, 0.1);
+  }
+
+  /* ===== ВЕРХНИЙ БЛОК ===== */
+  .napr__top {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .napr__media-box {
+    display: flex;
+    justify-content: center;
+    padding: 20px 16px;
+    background: #f6f8fb;
+    border-radius: 12px;
+  }
+
+  /* ===== ОРЕОЛ ВОКРУГ КАРТИНКИ ===== */
+  .napr__media {
+    position: relative;
+    width: 128px;
+    height: 128px;
+    flex-shrink: 0;
+  }
+  .napr__halo {
+    position: absolute;
+    inset: -18px;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle at 50% 50%,
+      rgba(160, 185, 228, 0) 56%,
+      rgba(160, 185, 228, 0.55) 76%,
+      rgba(160, 185, 228, 0.18) 85%,
+      rgba(160, 185, 228, 0) 95%
+    );
+    filter: blur(3px);
+    pointer-events: none;
+  }
+  .napr__media-circle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    background: #fff;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(160, 185, 228, 0.18), 0 8px 24px rgba(44, 62, 80, 0.06);
+  }
+  .napr__media-circle img {
+    display: block;
+  }
+
+  /* ===== ЗАГОЛОВОК И ОПИСАНИЕ ===== */
+  .napr__card-title {
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.25;
+    color: #2c3e50;
+  }
+  .napr__card-desc {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #5a6b7a;
+  }
+
+  /* ===== ТЕГИ: на мобилке скрыты ===== */
+  .napr__tags {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .napr__tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    font-size: 12px;
+    color: #5a6b7a;
+    text-decoration: none;
+    white-space: nowrap;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 9999px;
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+  .napr__tag:hover {
+    color: #2c3e50;
+    border-color: #a0b9e4;
+    background: #f6f8fb;
+  }
+  .napr__tag-icon {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    color: #a0b9e4;
+  }
+
+  /* ===== ФУТЕР: ССЫЛКА + СТРЕЛКА ===== */
+  .napr__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid #f0f0f0;
+    text-decoration: none;
+  }
+  .napr__link-text {
+    position: relative;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2c3e50;
+    transition: color 0.25s ease;
+  }
+  .napr__link-text::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 0;
+    height: 1px;
+    background: currentColor;
+    transition: width 0.3s ease;
+  }
+  .napr__link:hover .napr__link-text {
+    color: #7f9cd6;
+  }
+  .napr__link:hover .napr__link-text::after {
+    width: 100%;
+  }
+
+  .napr__arrow {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    overflow: hidden;
+    color: #a0b9e4;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 9999px;
+    transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+  }
+  .napr__arrow-i {
+    position: absolute;
+    transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.3s ease;
+  }
+  .napr__arrow-i--b {
+    transform: translateX(-26px);
+    opacity: 0;
+  }
+  .napr__link:hover .napr__arrow {
+    color: #fff;
+    background: #a0b9e4;
+    border-color: #a0b9e4;
+  }
+  .napr__link:hover .napr__arrow-i--a {
+    transform: translateX(26px);
+    opacity: 0;
+  }
+  .napr__link:hover .napr__arrow-i--b {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  /* ===== КОНТРОЛЫ СЛАЙДЕРА ===== */
+  .napr__controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    grid-column: 1 / -1;
+  }
+  .napr__arrow-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    flex-shrink: 0;
+    color: #a0b9e4;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: color 0.2s ease, opacity 0.2s ease;
+  }
+  .napr__arrow-btn:hover {
+    color: #7f9cd6;
+  }
+  .napr__arrow-btn.is-disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .napr__progress {
+    position: relative;
+    flex: 1;
+    height: 2px;
+    overflow: hidden;
+    background: #e8e2d8;
+    border-radius: 1px;
+  }
+  .napr__progress-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
+    background: #2c3e50;
+    transition: left 0.3s ease, width 0.3s ease;
+  }
+
+  /* ===== ДЕСКТОП ===== */
+@media (min-width: 1024px) {
+  /* Трек — обычный поток: карточки липнут и перекрывают друг друга */
+  .napr__track {
+    display: block;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+  .napr__controls {
+    display: none;
+  }
+
+  /* Главное отличие от прежней версии */
+.napr__card {
+  position: sticky;
+  top: 104px;
+  margin-bottom: 20px;
+  padding: 20px;
+  /* сжимается к верхней кромке — как в эталоне */
+  transform-origin: 50% 50%;
+}
+
+/* Вуаль «глубины»: проявляется, когда сверху наезжает следующая карточка.
+   Значение управляется из JS через --napr-dim */
+.napr__card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #2c3e50;
+  opacity: var(--napr-dim, 0);
+  pointer-events: none;
+}
+
+.napr__card:last-child {
+  margin-bottom: 0;
+}
+
+  /* Ниже — без изменений: верхний блок, теги, кегли */
+  .napr__top {
+    flex-direction: row;
+    align-items: center;
+    gap: 48px;
+    padding: 24px;
+    background: #f6f8fb;
+    border-radius: 12px;
+  }
+  .napr__media-box {
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+  }
+  .napr__media {
+    width: 148px;
+    height: 148px;
+  }
+  .napr__headline {
+    min-width: 0;
+    max-width: 560px;
+  }
+  .napr__card-title {
+    font-size: 26px;
+  }
+  .napr__card-desc {
+    margin-top: 12px;
+    font-size: 15px;
+  }
+  .napr__tags {
+    display: flex;
+    margin-top: 20px;
+    margin-bottom: 16px;
+    max-height: 124px;
+    overflow: hidden;
+  }
+}
+@media (max-width: 750px) {
+  .napr__intro p {
+    display: none;
+  }
+  .napr__intro h1 {
+    margin-bottom: 0;
+  }
+}
+</style>
+
+<script>
+  const DESKTOP = '(min-width: 1024px)';
+  const OFFSET = 48;         // выезд снизу, px
+  const ENTER_RANGE = 0.14;  // за какую долю вьюпорта карточка доезжает
+  const SHRINK = 0.08;       // сжатие карточки под следующей (0.06 = до 94%)
+  const SINK = 24;           // просадка вниз, px
+  const VEIL = 0.02;         // затемнение
+  const STACK_START = 0.2;   // с какой доли перекрытия включается эффект (0.5 = половина)
+
+  let started = false;
+  const lastState = new WeakMap();
+
+  function run() {
+    const root = document.querySelector('[data-napr]');
+    if (!root) return;
+
+    const mql = window.matchMedia(DESKTOP);
+
+    const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+    const clear = () => {
+      root.querySelectorAll('[data-napr-card]').forEach((c) => {
+        c.style.transform = '';
+        c.style.opacity = '';
+        c.style.removeProperty('--napr-dim');
+      });
+    };
+
+    const frame = () => {
+      requestAnimationFrame(frame);
+      if (!mql.matches) return;
+
+      const vh = window.innerHeight;
+      const range = Math.max(1, vh * ENTER_RANGE);
+
+      const cards = Array.from(root.querySelectorAll('[data-napr-card]'));
+      const rects = cards.map((c) => c.getBoundingClientRect());
+
+      // прогресс въезда: 0 — карточка на нижней кромке, 1 — доехала
+      const progress = rects.map((r) => clamp01((vh - r.top) / range));
+
+      cards.forEach((card, i) => {
+        const p = progress[i];
+
+        // Сколько текущей карточки уже перекрыто следующей:
+        // 0 — следующая ещё ниже её низа, 1 — следующая встала ровно на её верх
+        const nextRect = rects[i + 1];
+        let cover = 0;
+        if (nextRect) {
+          const h = rects[i].height || 1;
+          cover = clamp01((rects[i].bottom - nextRect.top) / h);
+        }
+
+        // «Стопка» включается только после STACK_START перекрытия
+        const stacked = clamp01((cover - STACK_START) / (1 - STACK_START));
+
+        const scale = 1 - SHRINK * stacked;
+        const y = (1 - p) * OFFSET + stacked * SINK;
+        const dim = VEIL * stacked;
+
+        const state = `${p.toFixed(3)}|${stacked.toFixed(3)}`;
+        if (lastState.get(card) === state) return;
+        lastState.set(card, state);
+
+        if (p >= 1 && stacked <= 0) {
+          card.style.transform = '';
+          card.style.opacity = '';
+        } else {
+          card.style.transform =
+            `translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+          card.style.opacity = p >= 1 ? '' : p.toFixed(3);
+        }
+
+        card.style.setProperty('--napr-dim', dim.toFixed(3));
+      });
+    };
+
+    frame();
+
+    const onModeChange = () => {
+      if (!mql.matches) clear();
+    };
+
+    if (mql.addEventListener) mql.addEventListener('change', onModeChange);
+    else mql.addListener(onModeChange);
+
+    root.dataset.naprAnim = 'scrub-stack';
+  }
+
+  function start() {
+    if (started) return;
+    started = true;
+    run();
+  }
+
+  start();
+  document.addEventListener('astro:page-load', start);
+
+  if (!document.querySelector('[data-napr]')) {
+    document.addEventListener('DOMContentLoaded', () => run(), { once: true });
+  }
+
+  /* ================= МОБИЛЬНАЯ ПАГИНАЦИЯ: СТРЕЛКИ + ПРОГРЕСС =================
+     Привязана к карточкам: каждая стрелка скроллит трек ровно на одну карточку
+     (к её left-краю, с учётом scroll-snap), а прогресс-бар работает как бегунок
+     скроллбара — синхронизирован с реальным scrollLeft в обе стороны (можно
+     свайпать пальцем, стрелки и полоса обновятся). */
+  function initNaprPager() {
+    document.querySelectorAll('[data-napr]').forEach((root) => {
+      if (root.dataset.naprPager === '1') return;
+
+      const track = root.querySelector('[data-napr-track]');
+      const prev = root.querySelector('[data-napr-prev]');
+      const next = root.querySelector('[data-napr-next]');
+      const bar = root.querySelector('[data-napr-progress]');
+      const cards = track ? Array.from(track.querySelectorAll('[data-napr-card]')) : [];
+
+      if (!track || !prev || !next || !cards.length) return;
+      root.dataset.naprPager = '1';
+
+      const desktopMql = window.matchMedia(DESKTOP);
+      const reduceMql = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      let raf = 0;
+      let pendingIdx = null;
+
+      const maxScroll = () => Math.max(0, track.scrollWidth - track.clientWidth);
+
+      /* Левая кромка карточки i в координатах скролла трека */
+      const cardLeft = (i) => {
+        const card = cards[Math.max(0, Math.min(cards.length - 1, i))];
+        return card.getBoundingClientRect().left
+          - track.getBoundingClientRect().left
+          + track.scrollLeft;
+      };
+
+      /* Ближайшая к левому краю карточка */
+      const currentIndex = () => {
+        const x = track.scrollLeft;
+        let best = 0;
+        let bestD = Infinity;
+        cards.forEach((_, i) => {
+          const d = Math.abs(cardLeft(i) - x);
+          if (d < bestD) { bestD = d; best = i; }
+        });
+        return best;
+      };
+
+      const targetFor = (i) => Math.min(cardLeft(i), maxScroll());
+
+      const update = () => {
+        raf = 0;
+
+        const max = maxScroll();
+        const x = track.scrollLeft;
+
+        // если пришли к цели — снимаем «ожидающий» индекс
+        if (pendingIdx !== null && Math.abs(x - targetFor(pendingIdx)) <= 2) {
+          pendingIdx = null;
+        }
+
+        const eff = pendingIdx !== null ? pendingIdx : currentIndex();
+
+        // Бегунок: ширина = доля видимой области, left = положение в прокрутке
+        if (bar) {
+          const total = track.scrollWidth || 1;
+          const widthPct = Math.max(8, Math.min(100, (track.clientWidth / total) * 100));
+          const leftPct = max > 0 ? (x / max) * (100 - widthPct) : 0;
+          bar.style.width = widthPct.toFixed(2) + '%';
+          bar.style.left = leftPct.toFixed(2) + '%';
+        }
+
+        const atStart = eff <= 0;
+        const atEnd = eff >= cards.length - 1;
+
+        prev.classList.toggle('is-disabled', atStart);
+        next.classList.toggle('is-disabled', atEnd);
+        prev.setAttribute('aria-disabled', atStart ? 'true' : 'false');
+        next.setAttribute('aria-disabled', atEnd ? 'true' : 'false');
+      };
+
+      const schedule = () => {
+        if (!raf) raf = requestAnimationFrame(update);
+      };
+
+      const go = (dir) => {
+        const base = pendingIdx !== null ? pendingIdx : currentIndex();
+        const i = base + dir;
+        if (i < 0 || i >= cards.length) return;
+        pendingIdx = i;
+        track.scrollTo({
+          left: targetFor(i),
+          behavior: reduceMql.matches ? 'auto' : 'smooth',
+        });
+        schedule();
+      };
+
+      prev.addEventListener('click', () => go(-1));
+      next.addEventListener('click', () => go(1));
+
+      // Ручной свайп/скролл: полоса и стрелки следуют за scrollLeft
+      track.addEventListener('scroll', schedule, { passive: true });
+      if ('onscrollend' in window) {
+        track.addEventListener('scrollend', schedule, { passive: true });
+      }
+
+      // Смена ширины/ориентации/шрифтов меняет scrollWidth
+      window.addEventListener('resize', schedule);
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(schedule).observe(track);
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(schedule).catch(() => {});
+      }
+      window.addEventListener('load', schedule, { once: true });
+
+      // Вход/выход из десктопного режима
+      const onMode = () => {
+        pendingIdx = null;
+        schedule();
+      };
+      if (desktopMql.addEventListener) desktopMql.addEventListener('change', onMode);
+      else desktopMql.addListener(onMode);
+
+      update();
+    });
+  }
+
+  initNaprPager();
+  document.addEventListener('astro:page-load', () => initNaprPager());
+</script>

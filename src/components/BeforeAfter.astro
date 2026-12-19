@@ -136,46 +136,111 @@ const { title = 'До и после', cases } = Astro.props;
   /* ================= СЛАЙДЕР ================= */
   .ba__slider {
     overflow: hidden;
-    padding-bottom: 10px; 
+    padding-bottom: 10px;
   }
   .ba__slide {
     height: auto;
   }
 
   /* ================= КАРТОЧКА ================= */
+  /* Внешняя рамка (десктоп): 6px, белая. На белом фоне секции её держит
+     тень — тонкий контур по краю + мягкое пятно под карточкой. */
   .ba__card {
+    position: relative;
     display: flex;
     flex-direction: column;
     background: #f7f9fc;
-    border: 2px solid #c8ad8c; 
-    border-radius: 12px;       
-    overflow: hidden;          
-    box-shadow: 0 8px 24px rgba(44, 62, 80, 0.08); 
+    border: 6px solid #fff;
+    border-radius: 16px;
+    overflow: hidden;
     height: 100%;
+    box-shadow:
+      0 0 0 1px rgba(44, 62, 80, 0.07),   /* тонкий контур, чтобы рамка читалась */
+      0 2px 6px rgba(44, 62, 80, 0.06),
+      0 12px 30px rgba(44, 62, 80, 0.12); /* основная мягкая тень */
   }
 
-  /* Фото До/После */
+  /* Смягчение внутреннего стыка рамки и контента */
+  .ba__card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 10px; /* 16px радиуса - 6px рамки */
+    box-shadow: inset 0 0 8px 1px rgba(44, 62, 80, 0.10);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* Фото До/После: внутренний контур (десктоп) 4px, тоже белый */
   .ba__images {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 2px;
-    background: #c8ad8c; 
-    border-bottom: 2px solid #c8ad8c; 
+    column-gap: 4px;          /* вертикальный разделитель 4px */
+    padding-bottom: 4px;      /* горизонтальный разделитель 4px (вместо border-bottom) */
+    background: #fff;
+    flex-shrink: 0;
+    box-sizing: border-box;
+  }
+
+  /* Размытие внутреннего контура: вертикальная линия */
+  .ba__images::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 4px;
+    transform: translateX(-50%);
+    background: #fff;
+    box-shadow: 0 0 6px 1px rgba(44, 62, 80, 0.22);
+    filter: blur(1.5px);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Размытие внутреннего контура: горизонтальная линия */
+  .ba__images::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: #fff;
+    box-shadow: 0 0 6px 1px rgba(44, 62, 80, 0.22);
+    filter: blur(1.5px);
+    pointer-events: none;
+    z-index: 2;
   }
   
   /* Контейнер для картинки + подписи */
   .ba__img-wrap {
+    position: relative;
     display: flex;
     flex-direction: column;
-    background: #f7f9fc; 
+    background: #f7f9fc;
+    overflow: hidden;
+    z-index: 1;
   }
 
   .ba__img-wrap img {
+    display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 3 / 4;
     object-fit: cover;
-    display: block;
+  }
+
+  /* ================= ХОВЕР (только десктоп) ================= */
+  /* Только яркость — без масштаба, ничего не выходит за рамку. */
+  @media (hover: hover) and (pointer: fine) and (min-width: 769px) {
+    .ba__img-wrap img {
+      transition: filter .35s ease;
+    }
+    .ba__img-wrap:hover img {
+      filter: brightness(1.07);
+    }
   }
 
   /* Подписи До/После */
@@ -297,6 +362,30 @@ const { title = 'До и после', cases } = Astro.props;
     .ba__title {
       margin-bottom: 24px;
     }
+
+    /* Внешняя рамка на мобильных: 4px */
+    .ba__card {
+      border-width: 4px;
+      border-radius: 14px;
+    }
+    .ba__card::after {
+      border-radius: 10px; /* 14px - 4px */
+    }
+
+    /* Внутренний контур на мобильных: 2px */
+    .ba__images {
+      column-gap: 2px;
+      padding-bottom: 2px;
+    }
+    .ba__images::before {
+      width: 2px;
+      filter: blur(1px);
+    }
+    .ba__images::after {
+      height: 2px;
+      filter: blur(1px);
+    }
+
     .ba__info {
       padding: 20px;
       gap: 12px;
@@ -321,6 +410,13 @@ const { title = 'До и после', cases } = Astro.props;
     .ba__label {
       padding: 10px 0;
       font-size: 13px;
+    }
+  }
+
+  /* ================= БЕЗ АНИМАЦИЙ ================= */
+  @media (prefers-reduced-motion: reduce) {
+    .ba__img-wrap img {
+      transition: none;
     }
   }
 </style>
@@ -397,8 +493,8 @@ const { title = 'До и после', cases } = Astro.props;
         const width = (spv / total) * 100;
         const left = (pos / total) * 100;
         
-        barEl.style.width = width + '%';
         barEl.style.left = left + '%';
+        barEl.style.width = width + '%';
       }
     });
   }

@@ -72,11 +72,16 @@ const slides = [
                 class="hero-slider__video"
                 muted
                 playsinline
+                webkit-playsinline
                 preload="metadata"
+                poster={s.video.posterDesktop}
+                disablepictureinpicture
                 aria-hidden="true"
                 tabindex="-1"
                 data-desktop={s.video.desktop}
                 data-mobile={s.video.mobile}
+                data-poster-desktop={s.video.posterDesktop}
+                data-poster-mobile={s.video.posterMobile}
               ></video>
 
               {theme === 'light' && <div class="hero-slider__scrim" aria-hidden="true"></div>}
@@ -158,11 +163,22 @@ const slides = [
 <style is:global>
   /* ================== SLIDER ================== */
   .hero-slider {
+    /* ---- Настройки «карточки» (только десктоп) ---- */
+    --hero-max: 1350px;   /* уже, чем контейнер меню (1400px) */
+    --hero-inset: 40px;   /* боковые отступы до края экрана */
+    --hero-radius: 32px;  /* скругление */
+    --hero-feather-x: 90px;
+    --hero-feather-y: 70px;
+
     position: relative;
     width: 100%;
-    height: 600px;
+    /* первая строка — фолбэк для браузеров без svh */
+    height: 580px;
+    height: clamp(520px, 66svh, 600px);
+    box-sizing: border-box;
     overflow: hidden;
     background: #eef4fb;
+    isolation: isolate;
   }
 
   .hero-slider .swiper-wrapper,
@@ -174,8 +190,8 @@ const slides = [
     position: relative;
     display: flex;
     align-items: flex-start;
-    padding-top: 90px;
-    padding-bottom: 110px;
+    padding-top: 80px;
+    padding-bottom: 88px;
     box-sizing: border-box;
   }
 
@@ -246,14 +262,15 @@ const slides = [
     max-width: 1400px;
     margin: 0 auto;
     padding: 0 40px;
+    box-sizing: border-box;
   }
   .hero-slider__title {
     font-family: 'Philosopher', serif;
     font-weight: 400;
     color: #383838;
-    font-size: 54px;
+    font-size: 44px;
     line-height: 1.1;
-    max-width: 640px;
+    max-width: 680px;
     margin: 0;
   }
   .hero-slider__text {
@@ -302,12 +319,12 @@ const slides = [
   /* ================== ПАГИНАЦИЯ ================== */
   .hero-slider__controls {
     position: absolute;
-    left: 50%;
+    left: 0;
+    right: 0;
     bottom: 60px;
-    transform: translateX(-50%);
-    width: 100%;
-    max-width: 1400px;
+    width: auto;
     padding: 0 40px;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -359,7 +376,7 @@ const slides = [
   .hero-slider__toggle[data-state="paused"] .hero-slider__icon-pause { display: none; }
   .hero-slider__toggle[data-state="paused"] .hero-slider__icon-play { display: block; }
 
-    .hero-slider__nav-group {
+  .hero-slider__nav-group {
     display: inline-flex;
     gap: 6px;
     margin-left: 14px;
@@ -413,9 +430,15 @@ const slides = [
 
   /* ================== ПЛАНШЕТ ================== */
   @media (max-width: 1024px) {
+    .hero-slider {
+      --hero-inset: 32px;
+      --hero-radius: 28px;
+      height: 500px;
+      height: clamp(440px, 62svh, 520px);
+    }
     .hero-slider__title { font-size: 52px; max-width: 600px; }
-    .hero-slider { height: 550px; }
-       /* Светлая подложка под шапку — только на мобильных */
+
+    /* Светлая подложка под шапку — только на мобильных */
     .hero-slider__slide--light .hero-slider__bg::after {
       content: '';
       position: absolute;
@@ -436,8 +459,23 @@ const slides = [
   /* ================== МОБИЛЬНЫЙ ================== */
   @media (max-width: 768px) {
     .hero-slider {
-      height: 500px;
+      /* Фолбэк для браузеров без aspect-ratio */
+      height: clamp(420px, 60svh, 480px);
     }
+
+    /* Высота hero = пропорция мобильного видео 9:16 (720×1280).
+       Видео и мобильный постер совпадают с коробкой по пропорциям,
+       поэтому object-fit: cover больше ничего не обрезает — кадр как в оригинале.
+       На низких экранах max-height чуть подрезает кадр, чтобы hero не занял весь экран. */
+    @supports (aspect-ratio: 9 / 16) {
+      .hero-slider {
+        height: auto;
+        aspect-ratio: 9 / 16;
+        max-height: 88vh;
+        max-height: 88svh;
+      }
+    }
+
     .hero-slider .swiper-slide {
       align-items: center;
       padding-top: 60px;
@@ -445,7 +483,7 @@ const slides = [
     }
     .hero-slider__bg img,
     .hero-slider__video {
-      object-position: center top;
+      object-position: center;
     }
     .hero-slider__scrim {
       background: linear-gradient(
@@ -504,7 +542,7 @@ const slides = [
       width: 30px;
       height: 30px;
     }
-     .hero-slider__nav-group {
+    .hero-slider__nav-group {
       margin-left: 10px;
       gap: 4px;
     }
@@ -513,16 +551,41 @@ const slides = [
       height: 30px;
     }
   }
- 
-    /* ================== ДЕСКТОП: белая вуаль на видео ================== */
-  @media (min-width: 769px) {
+
+  /* ================== ДЕСКТОП: карточка поуже меню ================== */
+  @media (min-width: 1025px) {
+    /* ---- Слайдер становится карточкой со скруглением ---- */
+    .hero-slider {
+      width: calc(100% - var(--hero-inset) * 2);
+      max-width: var(--hero-max);
+      margin: 0 auto;
+      border-radius: var(--hero-radius);
+
+      /* ---- Растворение краёв ----
+         Две линейные маски (по X и по Y) пересекаются: получается
+         мягкая рамка со всех четырёх сторон. */
+      -webkit-mask-image:
+        linear-gradient(to right, transparent 0, #000 var(--hero-feather-x), #000 calc(100% - var(--hero-feather-x)), transparent 100%),
+        linear-gradient(to bottom, transparent 0, #000 var(--hero-feather-y), #000 calc(100% - var(--hero-feather-y)), transparent 100%);
+      -webkit-mask-size: 100% 100%;
+      -webkit-mask-repeat: no-repeat;
+      -webkit-mask-composite: source-in;
+
+      mask-image:
+        linear-gradient(to right, transparent 0, #000 var(--hero-feather-x), #000 calc(100% - var(--hero-feather-x)), transparent 100%),
+        linear-gradient(to bottom, transparent 0, #000 var(--hero-feather-y), #000 calc(100% - var(--hero-feather-y)), transparent 100%);
+      mask-size: 100% 100%;
+      mask-repeat: no-repeat;
+      mask-composite: intersect;
+    }
+
     /* Вуаль на весь слайд */
     .hero-slider__slide--light .hero-slider__bg::after {
       content: '';
       position: absolute;
       inset: 0;
       /* тут меняем плотность вуали */
-      background: rgba(255, 255, 255, .62); 
+      background: rgba(255, 255, 255, .62);
       pointer-events: none;
     }
 
@@ -566,7 +629,6 @@ const slides = [
   import Swiper from 'swiper/bundle';
 
   const MOBILE_MQ = window.matchMedia('(max-width: 768px)');
-  const REDUCED_MQ = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function initHeroSlider() {
     const el = document.querySelector('.hero-slider');
@@ -585,49 +647,117 @@ const slides = [
     const barEl = el.querySelector('.hero-slider__progress-bar');
     const toggleBtn = el.querySelector('.hero-slider__toggle');
 
-    // Запоминаем слайды ДО инициализации Swiper, чтобы не поймать клоны loop-режима
-    const slideEls = [...el.querySelectorAll('.swiper-wrapper > .swiper-slide')];
+    // Слайды запоминаем ДО инициализации Swiper и без loop-клонов:
+    // иначе после повторной инициализации индексы разъезжаются с realIndex
+    // и play() достаётся чужому (незагруженному) видео.
+    const slideEls = Array.from(el.querySelectorAll('.swiper-wrapper > .swiper-slide'))
+      .filter((s) => !s.classList.contains('swiper-slide-duplicate'));
+
     const videos = slideEls.map((s) => s.querySelector('video'));
     const total = slideEls.length;
 
     if (totalEl) totalEl.textContent = String(total).padStart(2, '0');
 
+    // ---- Состояние ----
+    let swiper = null;
+    let manualPause = false;
+    let watchdog = 0;
+    let gestureArmed = false;
+
+    function videoAt(i) { return videos[i] || null; }
+    function currentVideo() { return swiper ? videoAt(swiper.realIndex) : null; }
+    function setBar(percent) { if (barEl) barEl.style.width = percent + '%'; }
+
+    // prefers-reduced-motion здесь НЕ учитываем: на Windows и Android он
+    // включён у очень большой доли пользователей (системная настройка
+    // «эффекты анимации» / энергосбережение), и видео не запускалось вообще.
+    function allowed() {
+      return !manualPause && !document.hidden;
+    }
+
     // ---- Источники видео ----
     // <source media> внутри <video> браузеры игнорируют, поэтому подставляем вручную
     function applySrc(video) {
       if (!video) return;
+
+      // muted и playsinline строго ДО src/load(): иначе Safari считает видео
+      // «со звуком» и отклоняет autoplay.
+      video.muted = true;
+      video.defaultMuted = true;
+      video.setAttribute('muted', '');
+      video.playsInline = true;
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', '');
+
       const want = MOBILE_MQ.matches ? video.dataset.mobile : video.dataset.desktop;
       if (want && video.dataset.applied !== want) {
         video.dataset.applied = want;
+        video.dataset.retried = '';
         video.src = want;
         video.load();
       }
-      // Страховка: атрибут muted не всегда доезжает до DOM
-      video.muted = true;
-      video.playsInline = true;
+
+      // Атрибут poster в <video> не умеет media-запросы — подставляем
+      // мобильный/десктопный постер по тому же брейкпоинту, что и src.
+      const wantPoster = MOBILE_MQ.matches
+        ? video.dataset.posterMobile
+        : video.dataset.posterDesktop;
+      if (wantPoster && video.dataset.posterApplied !== wantPoster) {
+        video.dataset.posterApplied = wantPoster;
+        video.poster = wantPoster;
+      }
     }
 
-    videos.forEach(applySrc);
-
-    // ---- Состояние ----
-    let manualPause = false;
-   
-    let watchdog = null;
-       function allowed() {
-      return !manualPause && !document.hidden && !REDUCED_MQ.matches;
+    // ---- Запуск ----
+    function markPlaying(v) {
+      if (v) v.classList.add('is-playing');
     }
 
-    function videoAt(i) {
-      return videos[i] || null;
+    function startVideo(v) {
+      if (!v) return;
+
+      v.muted = true;
+      v.defaultMuted = true;
+      if (v.preload !== 'auto') v.preload = 'auto'; // preload="metadata" не даёт кадров
+
+      if (v.ended) {
+        try { v.currentTime = 0; } catch (e) {}
+      }
+
+      // Уже играет — только показываем: класс мог потеряться при переинициализации
+      if (!v.paused && !v.ended) {
+        markPlaying(v);
+        return;
+      }
+
+      const p = v.play();
+      if (p && typeof p.then === 'function') {
+        // Событие playing легко пропустить (слушатели могли навеситься позже),
+        // поэтому проявление видео вешаем на сам промис play().
+        p.then(() => markPlaying(v)).catch(() => armGestureRetry());
+      }
     }
 
-    function setBar(percent) {
-      if (barEl) barEl.style.width = percent + '%';
+    // Браузер запретил autoplay (энергосбережение, лимит трафика,
+    // iOS Low Power Mode) — ждём первый жест пользователя и пробуем снова.
+    function armGestureRetry() {
+      if (gestureArmed) return;
+      gestureArmed = true;
+
+      const retry = () => {
+        gestureArmed = false;
+        sync(swiper);
+      };
+
+      ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach((evt) => {
+        window.addEventListener(evt, retry, { capture: true, passive: true, once: true, signal });
+      });
     }
 
-    let swiper;
-
+    // ---- Синхронизация состояния ----
     function sync(sw) {
+      if (!sw) return;
+
       const v = videoAt(sw.realIndex);
       const on = allowed();
 
@@ -635,9 +765,7 @@ const slides = [
         // На слайде с видео автопрокрутка не нужна — ждём события ended
         sw.autoplay.stop();
         if (on) {
-          v.play().catch(() => {
-            // iOS Low Power Mode и подобное — остаётся постер
-          });
+          startVideo(v);
         } else {
           v.pause();
         }
@@ -656,18 +784,104 @@ const slides = [
       }
     }
 
+    // ---- Страховка: слайд не должен висеть с постером вечно ----
+    function giveUp(sw, v) {
+      if (sw) sw.autoplay.start(); // пусть слайд уедет по обычному таймеру
+      if (v) {
+        v.pause();
+        v.classList.remove('is-playing'); // остаётся постер
+      }
+    }
+
+    function armWatchdog(sw, v) {
+      clearTimeout(watchdog);
+      if (!sw || !v) return;
+
+      let attempts = 0;
+
+      const check = () => {
+        if (!allowed()) return;                    // пользователь поставил паузу — не лезем
+        if (!v.paused || v.ended) return;          // играет или уже доиграло
+        if (videoAt(sw.realIndex) !== v) return;   // слайд уже другой
+
+        attempts += 1;
+
+        const dead = v.error || v.networkState === 3; // NETWORK_NO_SOURCE
+        if (dead || attempts > 3) {
+          giveUp(sw, v);
+          return;
+        }
+
+        // Данные есть, но видео стоит — пробуем запустить ещё раз.
+        // Буферизацию сюда не путаем: при буферизации paused === false.
+        startVideo(v);
+        watchdog = setTimeout(check, 4000);
+      };
+
+      watchdog = setTimeout(check, 8000);
+    }
+
+    // ---- Обработчики видео: строго ДО инициализации Swiper ----
+    videos.forEach((v) => {
+      if (!v) return;
+
+      v.addEventListener('playing', () => {
+        if (!v.paused) markPlaying(v);
+      }, { signal });
+
+      // Прогресс-бар отражает реальное положение видео, а не номер слайда
+      v.addEventListener('timeupdate', () => {
+        if (!swiper || videoAt(swiper.realIndex) !== v) return;
+        if (!v.duration || !isFinite(v.duration)) return;
+        setBar((v.currentTime / v.duration) * 100);
+      }, { signal });
+
+      v.addEventListener('ended', () => {
+        if (!swiper || videoAt(swiper.realIndex) !== v) return;
+        clearTimeout(watchdog);
+        if (!allowed()) return;
+        swiper.slideNext();
+      }, { signal });
+
+      v.addEventListener('error', () => {
+        v.classList.remove('is-playing'); // остаётся постер
+
+        // Один раз пробуем второй файл (mobile/desktop) — вдруг битый только один
+        if (v.dataset.retried !== '1') {
+          v.dataset.retried = '1';
+          const alt = MOBILE_MQ.matches ? v.dataset.desktop : v.dataset.mobile;
+          if (alt && v.dataset.applied !== alt) {
+            v.dataset.applied = alt;
+            v.src = alt;
+            v.load();
+            if (currentVideo() === v && allowed()) startVideo(v);
+            return;
+          }
+        }
+
+        if (currentVideo() === v) giveUp(swiper, v);
+      }, { signal });
+    });
+
+    videos.forEach(applySrc);
+
+    // ---- Слайд ----
     function onSlide(sw) {
       const i = sw.realIndex;
-
       clearTimeout(watchdog);
 
-      // Гасим все видео и сбрасываем на начало — они лежат друг на друге (fade)
-      videos.forEach((v) => {
-        if (!v) return;
+      // Гасим остальные видео и сбрасываем на начало — они лежат друг на друге (fade)
+      videos.forEach((v, idx) => {
+        if (!v || idx === i) return;
         v.pause();
         try { v.currentTime = 0; } catch (e) {}
         v.classList.remove('is-playing');
       });
+
+      // На текущем видео показываем постер до первых кадров;
+      // если оно уже играет, startVideo вернёт класс синхронно — мигания не будет.
+      const cur = videoAt(i);
+      if (cur) cur.classList.remove('is-playing');
 
       if (currentEl) currentEl.textContent = String(i + 1).padStart(2, '0');
 
@@ -676,17 +890,7 @@ const slides = [
 
       sync(sw);
 
-      // Страховка: если видео не пошло, слайд не должен висеть вечно
-      const v = videoAt(i);
-      if (v) {
-        watchdog = setTimeout(() => {
-          if (!allowed()) return;              // пауза пользователя — не вмешиваемся
-          if (v.paused || v.readyState < 3) {
-            console.warn('[hero] видео не запустилось, переключаем слайд');
-            sw.slideNext();
-          }
-        }, 10000);
-      }
+      if (cur) armWatchdog(sw, cur);
     }
 
     swiper = new Swiper(el, {
@@ -703,36 +907,6 @@ const slides = [
       },
     });
 
-    // ---- События видео ----
-    videos.forEach((v) => {
-      if (!v) return;
-
-      v.addEventListener('playing', () => {
-        v.classList.add('is-playing');
-      }, { signal });
-
-      // Прогресс-бар отражает реальное положение видео, а не номер слайда
-      v.addEventListener('timeupdate', () => {
-        if (videoAt(swiper.realIndex) !== v || !v.duration) return;
-        setBar((v.currentTime / v.duration) * 100);
-      }, { signal });
-
-      v.addEventListener('ended', () => {
-        if (videoAt(swiper.realIndex) !== v) return;
-        clearTimeout(watchdog);
-        if (!allowed()) return;
-        swiper.slideNext();
-      }, { signal });
-
-      v.addEventListener('error', () => {
-        v.classList.remove('is-playing'); // остаётся постер
-        if (videoAt(swiper.realIndex) !== v) return;
-        setTimeout(() => {
-          if (allowed()) swiper.slideNext();
-        }, 2000);
-      }, { signal });
-    });
-
     // ---- Управление ----
     if (toggleBtn) {
       toggleBtn.addEventListener('click', () => {
@@ -743,6 +917,7 @@ const slides = [
 
     el.querySelectorAll('.hero-slider__nav').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (!swiper) return;
         if (btn.dataset.dir === 'prev') {
           swiper.slidePrev();
         } else {
@@ -751,16 +926,25 @@ const slides = [
       }, { signal });
     });
 
-
-
     document.addEventListener('visibilitychange', () => {
+      if (!swiper) return;
+
+      if (document.hidden) {
+        clearTimeout(watchdog);
+        videos.forEach((v) => { if (v) v.pause(); });
+        return;
+      }
+
+      // После возврата на вкладку autoplay мог быть заблокирован — пробуем снова
       sync(swiper);
+      const v = currentVideo();
+      if (v) armWatchdog(swiper, v);
     }, { signal });
 
     // Переключение десктоп/мобильный источник при смене размера окна
     MOBILE_MQ.addEventListener('change', () => {
       videos.forEach(applySrc);
-      sync(swiper);
+      if (swiper) onSlide(swiper);
     }, { signal });
   }
 

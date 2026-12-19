@@ -1,12 +1,19 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import PageHero from '../../../components/PageHero.astro';
-import ServiceCards from '../../../components/ServiceCards.astro';
 import OnlineBooking from '../../../components/OnlineBooking.astro';
-import { getServicesByDirection } from '../../../data/services';
 
-// Данные для карточек (взяты из Directions.astro)
-const services = getServicesByDirection('dermatologiya');
+// ❌ СТАРЫЙ КОМПОНЕНТ И ДАННЫЕ — ОТКЛЮЧЕНЫ
+// import ServiceCards from '../../../components/ServiceCards.astro';
+// import { getServicesByDirection } from '../../../data/services';
+
+// ✅ НОВЫЙ КОМПОНЕНТ И ДАННЫЕ
+import ServiceCardsNew from '../../../components/ServiceCardsNew.astro';
+import { getServiceCategory, type ServiceCard } from '../../../data/servicesNew';
+
+// id категории из servicesNew.ts (НЕ slug страницы!)
+const category = getServiceCategory('dermatologia');
+const cards: ServiceCard[] = category?.cards ?? [];
 ---
 
 <Layout
@@ -21,8 +28,11 @@ const services = getServicesByDirection('dermatologiya');
   <section class="direction-page">
     <div class="direction-page__container">
       
-      <!-- Сетка карточек (без moreLink, чтобы убрать карточку "Подробнее") -->
-      <ServiceCards services={services} />
+      <!-- ❌ СТАРЫЙ компонент (закомментирован) -->
+      <!-- <ServiceCards services={services} /> -->
+
+      <!-- ✅ НОВЫЙ компонент -->
+      <ServiceCardsNew category="dermatologia" />
 
       <!-- Текстовый блок с логикой раскрытия -->
       <div class="direction-text">
